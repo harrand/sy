@@ -538,8 +538,9 @@ ast_structure_parse_state : enum
 
 ast_enumeration_parse_state : enum
 {
-	.wip := 1;
-	.finalised := 2;
+	.awaitunderlying := 1;
+	.wip := 2;
+	.finalised := 3;
 };
 
 ast_assembly_parse_state : enum

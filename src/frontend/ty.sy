@@ -814,10 +814,10 @@ tyconv : enum
 	.ptr2u64 := 1;
 	// u64 -> pointer conversion
 	.u642ptr := 2;
-	// enum -> s64 conversion
-	.enum2s64 := 3;
-	// s64 -> enum conversion
-	.s642enum := 4;
+	// enum -> underlying conversion
+	.enum2underlying := 3;
+	// underlying -> enum conversion
+	.underlying2enum := 4;
 	// pointer -> function conversion
 	.ptr2fn := 5;
 	// function -> pointer conversion
@@ -967,15 +967,15 @@ ty_converts_to : func(from : ty, to : ty -> tyconv)
 		}
 	}
 
-	// enum -> s64
-	if(ty_is_enumeration(from) && (ty_strip(to) == ty.s64) && either_is_weak)
+	// enum -> underlying
+	if(ty_is_enumeration(from) && (ty_strip(to) == ty_strip(from_underlying)) && either_is_weak)
 	{
-		return tyconv.enum2s64;
+		return tyconv.enum2underlying;
 	}
-	// s64 -> enum
-	if((ty_strip(from) == ty.s64) && ty_is_enumeration(to) && either_is_weak)
+	// underlying -> enum
+	if((ty_strip(from) == ty_strip(to_underlying)) && ty_is_enumeration(to) && either_is_weak)
 	{
-		return tyconv.s642enum;
+		return tyconv.underlying2enum;
 	}
 
 	// pointer -> u64

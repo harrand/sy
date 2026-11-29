@@ -555,6 +555,10 @@ grammar_typename : func(-> v0)
 		zero, _cast(ast_cast_parse_state.wip));
 	grammar_associate(rule_symbol2typenamewip);
 
+	state1(_token(token_tag.symbol),
+		zero, _enumeration(ast_enumeration_parse_state.awaitunderlying));
+	grammar_associate(rule_symbol2typenamewip);
+
 	//state1(_token(token_tag.symbol),
 	//	zero, _assembly(ast_assembly_parse_state.awaitreturntype));
 	//grammar_associate(rule_symbol2typenamewip);
@@ -832,9 +836,31 @@ grammar_enum : func(-> v0)
 			_token(token_tag.keyword_enum), zero);
 	grammar_associate(rule_shift2);
 
+	// no explicit underlying type
 	state4(_token(token_tag.symbol), _token(token_tag.col), _token(token_tag.keyword_enum), _token(token_tag.obrace),
 		zero, zero);
 	grammar_associate(rule_symbol_col_keywordenum_obrace2enumerationwip);
+
+	// explicit underlying type
+	state4(_token(token_tag.symbol), _token(token_tag.col), _token(token_tag.keyword_enum), _token(token_tag.oparen),
+		zero, zero);
+	grammar_associate(rule_symbol_col_keywordenum_oparen2enumerationawaitunderlying);
+
+	state1(_enumeration(ast_enumeration_parse_state.awaitunderlying),
+		zero, zero);
+	grammar_associate(rule_stash);
+
+	state1(_typename(ast_typename_parse_state.finalised),
+		zero, _enumeration(ast_enumeration_parse_state.awaitunderlying));
+	grammar_associate(rule_unstash);
+
+	state2(_enumeration(ast_enumeration_parse_state.awaitunderlying), _typename(ast_typename_parse_state.finalised),
+		_token(token_tag.cparen), zero);
+	grammar_associate(rule_shift2);
+
+	state4(_enumeration(ast_enumeration_parse_state.awaitunderlying), _typename(ast_typename_parse_state.finalised), _token(token_tag.cparen), _token(token_tag.obrace),
+		zero, zero);
+	grammar_associate(rule_enumerationawaitunderlying_typenamefinalised_obrace_cparen2enumerationwip);
 
 	state1(_enumeration(ast_enumeration_parse_state.wip),
 		zero, zero);
