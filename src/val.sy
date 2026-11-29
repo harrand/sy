@@ -2134,7 +2134,23 @@ val_from_node_expr_enum_field : func(type : ty, rhs_symbol_node : ast mut?, ctx 
 		putsrc(ctx->src, ctx->node->src_beg@u64, ctx->node->src_end@u64, putcol.red_underline);
 		err_end();
 	}
-	irval_qimm([entry_value], val_scalar_get_irval(out));
+	underlying_integral_size ::= ty_integral_size(ty_underlying(type));
+	if(underlying_integral_size == 1)
+	{
+		irval_bimm([entry_value], val_scalar_get_irval(out));
+	}
+	if(underlying_integral_size == 2)
+	{
+		irval_wimm([entry_value], val_scalar_get_irval(out));
+	}
+	if(underlying_integral_size == 4)
+	{
+		irval_dimm([entry_value], val_scalar_get_irval(out));
+	}
+	if(underlying_integral_size == 8)
+	{
+		irval_qimm([entry_value], val_scalar_get_irval(out));
+	}
 	[val_scalar_get_displacement(out)] = 0;
 };
 
