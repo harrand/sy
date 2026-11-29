@@ -588,6 +588,14 @@ ty_from_typename_node_array : func(ctx : source_context mut? -> ty)
 	underlying_ctx : source_context mut := [ctx];
 	underlying_ctx.node = ast_typename_array_get_element_type(ctx->node);
 	underlying ::= ty_from_typename_node(ref underlying_ctx);
+
+	if(underlying == ty.invalid)
+	{
+		err_begin();
+		putzstr("array element type was invalid at \0");
+		putsrc(ctx->src, underlying_ctx.node->src_beg@u64, underlying_ctx.node->src_end@u64, putcol.red_underline);
+		err_end();
+	}
 	len_expr_node ::= ast_typename_array_get_length_expr(ctx->node);
 
 	len_val : val mut;
@@ -598,7 +606,7 @@ ty_from_typename_node_array : func(ctx : source_context mut? -> ty)
 	if((len_val.tag != val_tag.scalar))
 	{
 		err_begin();
-		putzstr("array length did not yield a scalar\n\0");
+		putzstr("array length did not yield a scalar at \0");
 		putsrc(ctx->src, len_expr_node->src_beg@u64, len_expr_node->src_end@u64, putcol.red_underline);
 		err_end();
 	}
@@ -633,6 +641,14 @@ ty_from_typename_node_pointer : func(ctx : source_context mut? -> ty)
 	underlying_ctx : source_context mut := [ctx];
 	underlying_ctx.node = ast_typename_pointer_get_pointee_type(ctx->node);
 	underlying ::= ty_from_typename_node(ref underlying_ctx);
+
+	if(underlying == ty.invalid)
+	{
+		err_begin();
+		putzstr("pointer underlying-type was invalid at \0");
+		putsrc(ctx->src, underlying_ctx.node->src_beg@u64, underlying_ctx.node->src_end@u64, putcol.red_underline);
+		err_end();
+	}
 	
 	u : tydata mut;
 	u.tag = tydata_tag.pointer;
@@ -653,6 +669,14 @@ ty_from_typename_node_function : func(ctx : source_context mut? -> ty)
 	ret_ctx.node = ast_typename_function_get_return_typename(ctx->node);
 	retty ::= ty_from_typename_node(ref ret_ctx);
 
+	if(retty == ty.invalid)
+	{
+		err_begin();
+		putzstr("function type return was invalid at \0");
+		putsrc(ctx->src, ret_ctx.node->src_beg@u64, ret_ctx.node->src_end@u64, putcol.red_underline);
+		err_end();
+	}
+
 	u : tydata mut;
 	u.tag = tydata_tag.function;
 	u.name = zero;
@@ -666,7 +690,17 @@ ty_from_typename_node_function : func(ctx : source_context mut? -> ty)
 	{
 		member_decl_ctx : source_context mut := [ctx];
 		member_decl_ctx.node = ast_decl_get_typename(member_decl_nodes # i);
-		[u.members # i] = ty_from_typename_node(ref member_decl_ctx);
+		cur_mem_ty ::= ty_from_typename_node(ref member_decl_ctx);
+		if(cur_mem_ty == ty.invalid)
+		{
+			err_begin();
+			putzstr("function type parameter \0");
+			putuint(i);
+			putzstr(" was invalid at \0");
+			putsrc(ctx->src, member_decl_ctx.node->src_beg@u64, member_decl_ctx.node->src_end@u64, putcol.red_underline);
+			err_end();
+		}
+		[u.members # i] = cur_mem_ty;
 	}
 	u.array_len = 0;
 	u.reference = ctx->node;
@@ -899,6 +933,16 @@ ty_converts_to : func(from : ty, to : ty -> tyconv)
 		{
 			return tyconv.ptr2ptr;
 		}
+	}
+	// ptr -> fn
+	if((ty_is_pointer(from) && ty_is_function(to)) && either_is_weak)
+	{
+		return tyconv.ptr2fn;
+	}
+	// fn -> ptr
+	if((ty_is_function(from) && ty_is_pointer(to)) && either_is_weak)
+	{
+		return tyconv.fn2ptr;
 	}
 	if((from_isz > 0) && (to_isz > 0))
 	{
