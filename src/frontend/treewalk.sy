@@ -100,6 +100,20 @@ treewalk_stmt_enumeration : func(stmt : ast mut?, s : source -> v0)
 	underlying_ctx.parent_fn = zero;
 	underlying_ctx.type_only = true;
 	enumty.underlying = ty_from_typename_node(ref underlying_ctx);
+	if(enumty.underlying == ty.invalid)
+	{
+		err_begin();
+		putzstr("underlying type of enum yielded invalid type at \0");
+		putsrc(s, underlying_ctx.node->src_beg@u64, underlying_ctx.node->src_end@u64, putcol.red_underline);
+		err_end();
+	}
+	if(ty_integral_size(enumty.underlying) == 0)
+	{
+		err_begin();
+		putzstr("underlying type of enum does not seem to be an integral type \0");
+		putsrc(s, underlying_ctx.node->src_beg@u64, underlying_ctx.node->src_end@u64, putcol.red_underline);
+		err_end();
+	}
 
 	enumty.members_count = ast_enumeration_get_entries_count(stmt)@u64;
 	enumty.members = arena_alloc(global_arena, enumty.members_count * sizeof ty);
