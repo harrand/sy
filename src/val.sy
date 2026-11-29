@@ -2134,7 +2134,7 @@ val_from_node_expr_enum_field : func(type : ty, rhs_symbol_node : ast mut?, ctx 
 		putsrc(ctx->src, ctx->node->src_beg@u64, ctx->node->src_end@u64, putcol.red_underline);
 		err_end();
 	}
-	underlying_integral_size ::= ty_integral_size(ty_underlying(type));
+	underlying_integral_size ::= abi_sizeof(abi_tag.sy64, ty_underlying(type));
 	if(underlying_integral_size == 1)
 	{
 		irval_bimm([entry_value], val_scalar_get_irval(out));

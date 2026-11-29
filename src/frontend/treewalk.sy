@@ -107,7 +107,7 @@ treewalk_stmt_enumeration : func(stmt : ast mut?, s : source -> v0)
 		putsrc(s, underlying_ctx.node->src_beg@u64, underlying_ctx.node->src_end@u64, putcol.red_underline);
 		err_end();
 	}
-	if(ty_integral_size(enumty.underlying) == 0)
+	if((ty_integral_size(enumty.underlying) == 0) && !ty_is_pointer(enumty.underlying) && !ty_is_enumeration(enumty.underlying))
 	{
 		err_begin();
 		putzstr("underlying type of enum does not seem to be an integral type \0");
@@ -133,6 +133,20 @@ treewalk_stmt_enumeration : func(stmt : ast mut?, s : source -> v0)
 		init_val : val mut;
 		val_from_node(ref init_ctx, ref init_val);
 		// assume we end up with a qimm
+		if(init_val.tag != val_tag.scalar)
+		{
+			err_begin();
+			putzstr("enum entry initialiser is non-scalar at \0");
+			putsrc(init_ctx.src, init_ctx.node->src_beg@u64, init_ctx.node->src_end@u64, putcol.red_underline);
+			err_end();
+		}
+		if(val_scalar_get_irval(ref init_val)->tag != irval_tag.imm)
+		{
+			err_begin();
+			putzstr("enum entry initialiser is a non-immediate scalar at \0");
+			putsrc(init_ctx.src, init_ctx.node->src_beg@u64, init_ctx.node->src_end@u64, putcol.red_underline);
+			err_end();
+		}
 		[enumty.members # i] = [irval_imm_get_integer(val_scalar_get_irval(ref init_val))]@ty;
 	}
 	enumty.reference = stmt;
