@@ -850,6 +850,14 @@ rule_symbol_col_keywordenum_obrace2enumerationwip : func(nodes : ast mut?, nodes
 	[ast_enumeration_get_parse_state(out)] = ast_enumeration_parse_state.wip;
 	[ast_enumeration_get_name(out)] = parse_state.src->src # (out->src_beg);
 	[ast_enumeration_get_name_len(out)] = (out->src_end - out->src_beg)@u64;
+	default_enum_underlying_typename : ast mut := zero;
+	default_enum_underlying_typename.tag = ast_tag.typename;
+	[ast_typename_get_tag(ref default_enum_underlying_typename)] = ast_typename_tag.base;
+	[ast_typename_get_quals(ref default_enum_underlying_typename)] = zero;
+	[ast_typename_get_parse_state(ref default_enum_underlying_typename)] = ast_typename_parse_state.finalised;
+	[ast_typename_base_get_basename(ref default_enum_underlying_typename)] = "s64";
+	[ast_typename_base_get_basename_len(ref default_enum_underlying_typename)] = 3;
+	ast_add_child(out, ref default_enum_underlying_typename);
 };
 
 rule_enumerationwip_cbrace2enumerationfinalised : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? -> v0)

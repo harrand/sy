@@ -893,14 +893,19 @@ ast_enumeration_get_parse_state : func(n : ast mut? -> ast_enumeration_parse_sta
 	return ref(n->d3)@ast_enumeration_parse_state mut?;
 };
 
+ast_enumeration_get_underlying_type : func(n : ast mut? -> ast mut?)
+{
+	return n->children # 0;
+};
+
 ast_enumeration_get_entries_count : func(n : ast mut? -> u32)
 {
-	return n->children_count;
+	return n->children_count - 1@u32;
 };
 
 ast_enumeration_get_entries : func(n : ast mut? -> ast mut?)
 {
-	return n->children # 0;
+	return n->children # 1;
 };
 
 ast_assembly_get_name : func(n : ast mut? -> u8 mut? mut?)

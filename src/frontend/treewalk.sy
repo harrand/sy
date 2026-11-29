@@ -93,7 +93,14 @@ treewalk_stmt_enumeration : func(stmt : ast mut?, s : source -> v0)
 	enumty.tag = tydata_tag.enumeration;
 	enumty.name = [ast_enumeration_get_name(stmt)];
 	enumty.name_len = [ast_enumeration_get_name_len(stmt)];
-	enumty.underlying = ty.s64;
+
+	underlying_ctx : source_context mut;
+	underlying_ctx.src = s;
+	underlying_ctx.node = ast_enumeration_get_underlying_type(stmt);
+	underlying_ctx.parent_fn = zero;
+	underlying_ctx.type_only = true;
+	enumty.underlying = ty_from_typename_node(ref underlying_ctx);
+
 	enumty.members_count = ast_enumeration_get_entries_count(stmt)@u64;
 	enumty.members = arena_alloc(global_arena, enumty.members_count * sizeof ty);
 	i : u64 mut;
