@@ -1870,33 +1870,54 @@ val_from_node_expr_cast : func(ctx : source_context mut?, out : val mut?  -> v0)
 	castee_ctx : source_context mut := [ctx];
 	castee_ctx.node = castee_node;
 	castee_val : val mut;
-	val_from_node(ref castee_ctx, ref castee_val);
-	// get the castee (as a scalar/aggregate)
-	val_load_if_pointer(ref castee_val, ref castee_val);
+
+	castee_is_zero ::= ast_is_expr(castee_node, ast_expr_tag.zero_value);
+	if(!castee_is_zero)
+	{
+		val_from_node(ref castee_ctx, ref castee_val);
+		// get the castee (as a scalar/aggregate)
+		val_load_if_pointer(ref castee_val, ref castee_val);
+	}
 
 	cast_to_node ::= ast_cast_get_cast_typename(ctx->node);
 	cast_to_ctx : source_context mut := [ctx];
 	cast_to_ctx.node = cast_to_node;
 
-	to : ty mut := ty.invalid;
-	// weakening idiom (foo@_ means cast to itself, but with weakness applied)
+	is_weakening_idiom : bool mut := false;
 	if([ast_typename_get_tag(cast_to_node)] == ast_typename_tag.base)
 	{
-		if(streql([ast_typename_base_get_basename(cast_to_node)], [ast_typename_base_get_basename_len(cast_to_node)], "_", 1))
-		{
-			to = ty_add_weak(castee_val.type);
-		}
+		is_weakening_idiom = streql([ast_typename_base_get_basename(cast_to_node)], [ast_typename_base_get_basename_len(cast_to_node)], "_", 1);
 	}
+
+	to : ty mut := ty.invalid;
 	if(to == ty.invalid)
 	{
 		to = ty_from_typename_node(ref cast_to_ctx);
 	}
-	if(to == ty.invalid)
+	if((to == ty.invalid) && !is_weakening_idiom)
 	{
 		err_begin();
 		putzstr("cast target is not a valid type at \0");
 		putsrc(ctx->src, cast_to_node->src_beg@u64, cast_to_node->src_end@u64, putcol.red_underline);
 		err_end();
+	}
+
+	if(is_weakening_idiom)
+	{
+		if(castee_is_zero)
+		{
+			err_begin();
+			putzstr("it is invalid to try to weaken 'zero' because 'zero' is typeless, you must provide an explicit typename at \0");
+			putsrc(ctx->src, cast_to_node->src_beg@u64, cast_to_node->src_end@u64, putcol.red_underline);
+			err_end();
+		}
+		to = ty_add_weak(castee_val.type);
+	}
+
+	if(castee_is_zero)
+	{
+		val_zero_as(to, out);
+		return;
 	}
 
 	if(ctx->type_only)
