@@ -24,12 +24,12 @@ x64val_reg_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	}
 };
 
-x64val_segreg_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
+x64val_memsreg_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 {
 	$warning_begin();
-	$print("x64val_segreg_dump_to is currently placeholder");
+	$print("x64val_memsreg_dump_to is currently placeholder");
 	$warning_end();
-	bwrite_zstr(w, "segreg\0");
+	bwrite_zstr(w, "memsreg\0");
 };
 
 x64val_memreg_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
@@ -175,7 +175,7 @@ x64val_dump_to_tbl ::= func(w : bwriter mut?, v : x64val mut? -> v0)[countof x64
 	.1 := x64val_imm_dump_to;
 	.2 := x64val_reg_dump_to;
 	.3 := x64val_memreg_dump_to;
-	.4 := x64val_segreg_dump_to;
+	.4 := x64val_memsreg_dump_to;
 	.5 := x64val_riprelimm_dump_to;
 	.6 := x64val_fnref_dump_to;
 	.7 := x64val_globref_dump_to;
