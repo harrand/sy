@@ -187,6 +187,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 	curinst : x64inst mut := zero;
 	curop_is_mem : bool mut := false;
 	curop_mem_sz : u64 mut := 0;
+	curop_mem_seg : x64_sreg mut := zero;
 	curop : x64val mut := zero;
 	curop_disp : x64val mut := zero;
 	curop_disp_is_negative : bool mut := false;
@@ -207,6 +208,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 			curinst = zero;
 			curop_is_mem = false;
 			curop_mem_sz = 0;
+			curop_mem_seg = zero;
 			curop = zero;
 		}
 		// comment: skip till you see \n
@@ -296,12 +298,25 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 				curname_zstrlen ::= zstrlen(curname_zstr);
 				if(strstartswith(code # cursor, code_len - cursor, curname_zstr, zstrlen(curname_zstr)))
 				{
-					if(strstartswith(code # (cursor + curname_zstrlen), code_len - (cursor + curname_zstrlen), " PTR [", 6))
+					//if(strstartswith(code # (cursor + curname_zstrlen), code_len - (cursor + curname_zstrlen), " PTR [", 6))
+					if(strstartswith(code # (cursor + curname_zstrlen), code_len - (cursor + curname_zstrlen), " PTR ", 5))
 					{
 						// ok we really should expect a memory operand.
 						curop_is_mem = true;
 						curop_mem_sz = 8 << i;
-						cursor = cursor + curname_zstrlen + 6;
+						cursor = cursor + curname_zstrlen + 5;
+						// check for segmentation
+						for(j = 1; j < countof typeof(x64_sreg); j = j + 1)
+						{
+							cur_sreg_name_zstr ::= [x64sreg_name # j];
+							cur_sreg_name_zstrlen ::= zstrlen(cur_sreg_name_zstr);
+							if(strstartswith(code # cursor, code_len - cursor, cur_sreg_name_zstr, cur_sreg_name_zstrlen))
+							{
+								curop_mem_seg = j@s64@x64_sreg;
+								cursor = cursor + cur_sreg_name_zstrlen;
+							}
+						}
+						cursor = cursor + 1;
 					}
 				}
 			}
@@ -444,7 +459,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 			{
 				curop_cpy ::= curop;
 				curop.tag = x64val_tag.memreg;
-				[x64val_memreg_get_segmentation(ref curop)] = zero;
+				[x64val_memreg_get_segmentation(ref curop)] = curop_mem_seg;
 				[x64val_memreg_get_base(ref curop)] = [x64val_reg_get_reg(ref curop_cpy)];
 				[x64val_memreg_get_base_size(ref curop)] = [x64val_reg_get_size(ref curop_cpy)];
 				[x64val_memreg_get_index(ref curop)] = zero;
@@ -470,6 +485,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 			curop = zero;
 			curop_is_mem = false;
 			curop_mem_sz = 0;
+			curop_mem_seg = zero;
 			curop_disp = zero;
 		}
 	}
@@ -483,7 +499,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 			{
 				curop_cpy2 ::= curop;
 				curop.tag = x64val_tag.memreg;
-				[x64val_memreg_get_segmentation(ref curop)] = zero;
+				[x64val_memreg_get_segmentation(ref curop)] = curop_mem_seg;
 				[x64val_memreg_get_base_size(ref curop)] = [x64val_reg_get_size(ref curop_cpy2)];
 				[x64val_memreg_get_index(ref curop)] = zero;
 				[x64val_memreg_get_index_size(ref curop)] = zero;
