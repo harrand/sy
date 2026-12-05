@@ -91,6 +91,7 @@ x64_push_generic : func(v : x64val mut? -> v0)
 
 		rsp_memreg : x64val mut;
 		rsp_memreg.tag = x64val_tag.memreg;
+		[x64val_memreg_get_segmentation(ref rsp_memreg)] = zero;
 		[x64val_memreg_get_base(ref rsp_memreg)] = x64_reg.rsp;
 		[x64val_memreg_get_base_size(ref rsp_memreg)] = 64;
 		[x64val_memreg_get_index_size(ref rsp_memreg)] = 0;
@@ -115,6 +116,7 @@ x64_pop_generic : func(v : x64val mut? -> v0)
 		// pop does not support xmm registers. manually do it.
 		rsp_memreg : x64val mut;
 		rsp_memreg.tag = x64val_tag.memreg;
+		[x64val_memreg_get_segmentation(ref rsp_memreg)] = zero;
 		[x64val_memreg_get_base(ref rsp_memreg)] = x64_reg.rsp;
 		[x64val_memreg_get_base_size(ref rsp_memreg)] = 64;
 		[x64val_memreg_get_index_size(ref rsp_memreg)] = 0;
@@ -776,6 +778,7 @@ irinst_lower_x64_stack : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst 
 	// make sure fnx64->stack is aligned to our desired alignment!
 	stackpos : x64val mut;
 	stackpos.tag = x64val_tag.memreg;
+	[x64val_memreg_get_segmentation(ref stackpos)] = zero;
 	[x64val_memreg_get_base(ref stackpos)] = x64_reg.rbp;
 	[x64val_memreg_get_base_size(ref stackpos)] = 64;
 	[x64val_memreg_get_index_size(ref stackpos)] = 0;

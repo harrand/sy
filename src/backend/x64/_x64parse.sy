@@ -444,6 +444,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 			{
 				curop_cpy ::= curop;
 				curop.tag = x64val_tag.memreg;
+				[x64val_memreg_get_segmentation(ref curop)] = zero;
 				[x64val_memreg_get_base(ref curop)] = [x64val_reg_get_reg(ref curop_cpy)];
 				[x64val_memreg_get_base_size(ref curop)] = [x64val_reg_get_size(ref curop_cpy)];
 				[x64val_memreg_get_index(ref curop)] = zero;
@@ -482,7 +483,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 			{
 				curop_cpy2 ::= curop;
 				curop.tag = x64val_tag.memreg;
-				[x64val_memreg_get_base(ref curop)] = [x64val_reg_get_reg(ref curop_cpy2)];
+				[x64val_memreg_get_segmentation(ref curop)] = zero;
 				[x64val_memreg_get_base_size(ref curop)] = [x64val_reg_get_size(ref curop_cpy2)];
 				[x64val_memreg_get_index(ref curop)] = zero;
 				[x64val_memreg_get_index_size(ref curop)] = zero;

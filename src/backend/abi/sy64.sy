@@ -459,14 +459,14 @@ abi_volatile_fp_registers_count_x64_sy64 : func(-> u64)
 
 sy64_nonvolatile_registers ::= x64val[8]
 {
-	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r12; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r13; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r14; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r15; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
+	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r12; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r13; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r14; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r15; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
 };
 
 abi_nonvolatile_registers_begin_x64_sy64 : func(-> x64val?)
@@ -481,14 +481,14 @@ abi_nonvolatile_registers_count_x64_sy64 : func(-> u64)
 
 sy64_nonvolatile_fp_registers ::= x64val[8]
 {
-	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r12; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r13; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r14; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r15; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
+	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r12; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r13; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r14; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r15; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
 };
 
 abi_nonvolatile_fp_registers_begin_x64_sy64 : func(-> x64val?)
@@ -503,14 +503,14 @@ abi_nonvolatile_fp_registers_count_x64_sy64 : func(-> u64)
 
 sy64_general_registers ::= x64val[8]
 {
-	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r12; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r13; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r14; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r15; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
+	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r12; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r13; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r14; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r15; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
 };
 
 abi_general_registers_begin_x64_sy64 : func(-> x64val?)
@@ -525,14 +525,14 @@ abi_general_registers_count_x64_sy64 : func(-> u64)
 
 sy64_general_fp_registers ::= x64val[8]
 {
-	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r12; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r13; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r14; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r15; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
+	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r12; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r13; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r14; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r15; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
 };
 
 abi_general_fp_registers_begin_x64_sy64 : func(-> x64val?)
@@ -547,14 +547,14 @@ abi_general_fp_registers_count_x64_sy64 : func(-> u64)
 
 sy64_param_registers ::= x64val[8]
 {
-	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rbx; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rcx; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rdi; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rsi; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
+	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rbx; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rcx; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rdi; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rsi; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
 };
 
 
@@ -570,14 +570,14 @@ abi_param_registers_count_x64_sy64 : func(-> u64)
 
 sy64_param_fp_registers ::= x64val[8]
 {
-	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rcx; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rbx; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rdi; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rsi; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
+	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rcx; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rbx; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.2 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rdi; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.3 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rsi; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.4 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r8; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.5 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r9; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.6 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r10; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.7 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.r11; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
 };
 
 
@@ -593,8 +593,8 @@ abi_param_fp_registers_count_x64_sy64 : func(-> u64)
 
 sy64_output_registers ::= x64val[2]
 {
-	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rax; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rdx; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
+	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rax; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rdx; .r2 := zero; .v1 := 64; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
 };
 
 abi_output_registers_begin_x64_sy64 : func(-> x64val?)
@@ -609,8 +609,8 @@ abi_output_registers_count_x64_sy64 : func(-> u64)
 
 sy64_output_fp_registers ::= x64val[2]
 {
-	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rax; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
-	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rdx; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero;};
+	.0 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rax; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
+	.1 := x64val{.tag := x64val_tag.reg; .r1 := x64_reg.rdx; .r2 := zero; .v1 := 128; .v2 := zero; .v3 := zero; .v4 := zero; .v5 := zero; .v6 := zero; .v7 := zero; .s1 := zero;};
 };
 
 abi_output_fp_registers_begin_x64_sy64 : func(-> x64val?)

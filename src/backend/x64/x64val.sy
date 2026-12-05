@@ -7,16 +7,26 @@ x64val_tag : enum
 	.reg := 2;
 	// memory operand: r1 = base_reg, v1 = base_reg_size (0/8/16/32/64), r2 = index_reg, v2 = index_reg_size (0/8/16/32/64), v3 = scale (0/1/2/4/8), v4 = displacement, v5 = displacement_size (8/32), v6 = memsize (8/16/32/64)
 	.memreg := 3;
-	.memsreg := 4;
 	// rip-instruction-relative memory operand: v1 = instruction delta
 	// converted to a 32-bit-displacement immediate (i.e rel32)
-	.riprelimm := 5;
+	.riprelimm := 4;
 	// function reference: v1 = function index in the program
-	.fnref := 6;
+	.fnref := 5;
 	// global data reference: v1 = global index, v2 = memory size (not necessarily the size of the global data), v3 = displacement (in bytes)
-	.globref := 7;
+	.globref := 6;
 	// non-encodeable custom userdata: user-defined
-	.custom := 8;
+	.custom := 7;
+};
+
+x64_sreg : enum
+{
+	.stack := 0;
+	.cs := 1;
+	.ss := 2;
+	.ds := 3;
+	.es := 4;
+	.fs := 5;
+	.gs := 6;
 };
 
 x64_reg : enum
@@ -52,6 +62,7 @@ x64val : struct
 	v5 : u64;
 	v6 : u64;
 	v7 : u64;
+	s1 : x64_sreg;
 };
 
 x64val_is_valid : func(v : x64val mut? -> bool)
@@ -234,6 +245,11 @@ x64val_reg_get_reg : func(v : x64val mut? -> x64_reg mut?)
 x64val_reg_get_size : func(v : x64val mut? -> u64 mut?)
 {
 	return ref(v->v1);
+};
+
+x64val_memreg_get_segmentation : func(v : x64val mut? -> x64_sreg mut?)
+{
+	return ref(v->s1);
 };
 
 x64val_memreg_get_base : func(v : x64val mut? -> x64_reg mut?)
@@ -683,11 +699,10 @@ x64val_equal_to_tbl ::= func(lhs : x64val mut?, rhs : x64val mut? -> bool)[count
 	.1 := x64val_equal_to_tbl_imm;
 	.2 := x64val_equal_to_tbl_reg;
 	.3 := x64val_equal_to_tbl_memreg;
-	.4 := x64val_equal_to_tbl_memsreg;
-	.5 := x64val_equal_to_tbl_riprelimm;
-	.6 := x64val_equal_to_tbl_fnref;
-	.7 := x64val_equal_to_tbl_globref;
-	.8 := zero;
+	.4 := x64val_equal_to_tbl_riprelimm;
+	.5 := x64val_equal_to_tbl_fnref;
+	.6 := x64val_equal_to_tbl_globref;
+	.7 := zero;
 };
 
 x64val_equal_to_tbl_invalid : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
@@ -705,17 +720,10 @@ x64val_equal_to_tbl_reg : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
 	return ([x64val_reg_get_reg(lhs)] == [x64val_reg_get_reg(rhs)]) && (([x64val_reg_get_size(lhs)] > 64) == ([x64val_reg_get_size(rhs)] > 64));
 };
 
-x64val_equal_to_tbl_memsreg : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
-{
-	$warning_begin();
-	$print("x64val_equal_to_tbl_memsreg is not-yet-implemented");
-	$warning_end();
-	return false;
-};
-
 x64val_equal_to_tbl_memreg : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
 {
-	return ([x64val_memreg_get_memsize(lhs)] == [x64val_memreg_get_memsize(rhs)])
+	return ([x64val_memreg_get_segmentation(lhs)] == [x64val_memreg_get_segmentation(rhs)])
+		&& ([x64val_memreg_get_memsize(lhs)] == [x64val_memreg_get_memsize(rhs)])
 		&& ([x64val_memreg_get_base(lhs)] == [x64val_memreg_get_base(rhs)])
 		&& ([x64val_memreg_get_base_size(lhs)] == [x64val_memreg_get_base_size(rhs)])
 		&& ([x64val_memreg_get_index(lhs)] == [x64val_memreg_get_index(rhs)])
@@ -885,4 +893,15 @@ x64reg_name ::= u8?[120]
 					.117 := "xip\0";
 						.118 := "yip\0";
 							.119 := "zip\0";
+};
+
+x64sreg_name ::= u8?[7]
+{
+	.0 := "\0";
+	.1 := "cs:\0";
+	.2 := "ss:\0";
+	.3 := "ds:\0";
+	.4 := "es:\0";
+	.5 := "fs:\0";
+	.6 := "gs:\0";
 };

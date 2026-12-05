@@ -308,6 +308,7 @@ irfunc_post_graph_colouring_patch_x64 : func(state : lower_x64_register_allocati
 		if(node->colour_tag == igraph_node_x64_colour_tag.stack_spill)
 		{
 			node->replacement.tag = x64val_tag.memreg;
+			[x64val_memreg_get_segmentation(ref (node->replacement))] = zero;
 			[x64val_memreg_get_base(ref (node->replacement))] = x64_reg.rbp;
 			[x64val_memreg_get_base_size(ref (node->replacement))] = 64;
 			[x64val_memreg_get_index_size(ref (node->replacement))] = 0;
@@ -405,6 +406,7 @@ ir_lower_replace_values_within_vmemreg : func(v : x64val mut?, vreg_idx_to_repla
 	the_mem_size ::= x64val_get_size(v);
 	the_disp : s32 mut := [x64val_vmemreg_get_displacement(v)];
 	v->tag = x64val_tag.memreg;
+	[x64val_memreg_get_segmentation(v)] = zero;
 	[x64val_memreg_get_size(v)] = the_mem_size;
 	[x64val_memreg_get_displacement_size(v)] = 32;
 	// patch up the base register
