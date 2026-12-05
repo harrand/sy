@@ -7,15 +7,16 @@ x64val_tag : enum
 	.reg := 2;
 	// memory operand: r1 = base_reg, v1 = base_reg_size (0/8/16/32/64), r2 = index_reg, v2 = index_reg_size (0/8/16/32/64), v3 = scale (0/1/2/4/8), v4 = displacement, v5 = displacement_size (8/32), v6 = memsize (8/16/32/64)
 	.memreg := 3;
+	.segreg := 4;
 	// rip-instruction-relative memory operand: v1 = instruction delta
 	// converted to a 32-bit-displacement immediate (i.e rel32)
-	.riprelimm := 4;
+	.riprelimm := 5;
 	// function reference: v1 = function index in the program
-	.fnref := 5;
+	.fnref := 6;
 	// global data reference: v1 = global index, v2 = memory size (not necessarily the size of the global data), v3 = displacement (in bytes)
-	.globref := 6;
+	.globref := 7;
 	// non-encodeable custom userdata: user-defined
-	.custom := 7;
+	.custom := 8;
 };
 
 x64_reg : enum
@@ -485,6 +486,22 @@ x64val_satisfies_optype_encodeably : func(v : x64val mut?, type : x64enc_operand
 	{
 		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rcx);
 	}
+	if(type == x64enc_operand_type.al)
+	{
+		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+	}
+	if(type == x64enc_operand_type.ax)
+	{
+		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 16) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+	}
+	if(type == x64enc_operand_type.eax)
+	{
+		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 32) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+	}
+	if(type == x64enc_operand_type.rax)
+	{
+		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 64) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+	}
 	if(x64val_is_encodeable_memory(v))
 	{
 		if(sz == 8)
@@ -564,6 +581,22 @@ x64val_satisfies_optype : func(v : x64val mut?, type : x64enc_operand_type -> bo
 	if(type == x64enc_operand_type.cl)
 	{
 		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rcx);
+	}
+	if(type == x64enc_operand_type.al)
+	{
+		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+	}
+	if(type == x64enc_operand_type.ax)
+	{
+		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 16) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+	}
+	if(type == x64enc_operand_type.eax)
+	{
+		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 32) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+	}
+	if(type == x64enc_operand_type.rax)
+	{
+		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 64) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
 	}
 	sz ::= x64val_get_size(v);
 	if((v->tag == x64val_tag.fnref))
@@ -650,10 +683,11 @@ x64val_equal_to_tbl ::= func(lhs : x64val mut?, rhs : x64val mut? -> bool)[count
 	.1 := x64val_equal_to_tbl_imm;
 	.2 := x64val_equal_to_tbl_reg;
 	.3 := x64val_equal_to_tbl_memreg;
-	.4 := x64val_equal_to_tbl_riprelimm;
-	.5 := x64val_equal_to_tbl_fnref;
-	.6 := x64val_equal_to_tbl_globref;
-	.7 := zero;
+	.4 := x64val_equal_to_tbl_segreg;
+	.5 := x64val_equal_to_tbl_riprelimm;
+	.6 := x64val_equal_to_tbl_fnref;
+	.7 := x64val_equal_to_tbl_globref;
+	.8 := zero;
 };
 
 x64val_equal_to_tbl_invalid : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
@@ -669,6 +703,14 @@ x64val_equal_to_tbl_imm : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
 x64val_equal_to_tbl_reg : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
 {
 	return ([x64val_reg_get_reg(lhs)] == [x64val_reg_get_reg(rhs)]) && (([x64val_reg_get_size(lhs)] > 64) == ([x64val_reg_get_size(rhs)] > 64));
+};
+
+x64val_equal_to_tbl_segreg : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
+{
+	$warning_begin();
+	$print("x64val_equal_to_tbl_segreg is not-yet-implemented");
+	$warning_end();
+	return false;
 };
 
 x64val_equal_to_tbl_memreg : func(lhs : x64val mut?, rhs : x64val mut? -> bool)

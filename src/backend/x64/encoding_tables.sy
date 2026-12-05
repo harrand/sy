@@ -70,6 +70,14 @@ x64enc_operand_type : enum
 	.imm32 := 18;
 	.imm64 := 19;
 	.cl := 20;
+	.al := 21;
+	.ax := 22;
+	.eax := 23;
+	.rax := 24;
+	.moffs8 := 25;
+	.moffs16 := 26;
+	.moffs32 := 27;
+	.moffs64 := 28;
 };
 
 x64enc_clobber : enum
@@ -388,6 +396,184 @@ encoding_tbl_mov ::= x64enc_table_entry[13]
 		.writes := x64enc_clobber[2]
 		{
 			.0 := x64enc_clobber.op0; .1 := zero;
+		};
+	};
+};
+
+encoding_tbl_movseg ::= x64enc_table_entry[8]
+{
+	// MOV AL, moffs8
+	.0 := x64enc_table_entry
+	{
+		.opcode := 0xa0;
+		.legacy_prefixes := zero;
+		.rex_prefix := zero;
+		.ext := zero;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.al;
+			.1 := x64enc_operand_type.moffs8;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.mem; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.al; .1 := zero; 
+		};
+	};
+	// MOV AX, moffs16
+	.1 := x64enc_table_entry
+	{
+		.opcode := 0xa1;
+		.legacy_prefixes := x64enc_legacy_prefix[4]
+		{
+			.0 := x64enc_legacy_prefix.operand_size_override; .1 := zero; .2 := zero; .3 := zero;
+		};
+		.rex_prefix := zero;
+		.ext := zero;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.ax;
+			.1 := x64enc_operand_type.moffs16;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.mem; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.ax; .1 := zero; 
+		};
+	};
+	// MOV EAX, moffs32
+	.2 := x64enc_table_entry
+	{
+		.opcode := 0xa1;
+		.legacy_prefixes := zero;
+		.rex_prefix := zero;
+		.ext := zero;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.eax;
+			.1 := x64enc_operand_type.moffs32;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.mem; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.eax; .1 := zero; 
+		};
+	};
+	// MOV RAX, moffs64
+	.3 := x64enc_table_entry
+	{
+		.opcode := 0xa1;
+		.legacy_prefixes := zero;
+		.rex_prefix := x64enc_rex_prefix.rex_w;
+		.ext := zero;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.rax;
+			.1 := x64enc_operand_type.moffs64;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.mem; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.rax; .1 := zero; 
+		};
+	};
+	// MOV moffs8, AL
+	.4 := x64enc_table_entry
+	{
+		.opcode := 0xa2;
+		.legacy_prefixes := zero;
+		.rex_prefix := zero;
+		.ext := zero;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.moffs8;
+			.1 := x64enc_operand_type.al;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.al; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.mem; .1 := zero; 
+		};
+	};
+	// MOV moffs16, AX
+	.5 := x64enc_table_entry
+	{
+		.opcode := 0xa3;
+		.legacy_prefixes := x64enc_legacy_prefix[4]
+		{
+			.0 := x64enc_legacy_prefix.operand_size_override; .1 := zero; .2 := zero; .3 := zero;
+		};
+		.rex_prefix := zero;
+		.ext := zero;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.moffs16;
+			.1 := x64enc_operand_type.ax;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.ax; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.mem; .1 := zero; 
+		};
+	};
+	// MOV moffs32, EAX
+	.6 := x64enc_table_entry
+	{
+		.opcode := 0xa3;
+		.legacy_prefixes := zero;
+		.rex_prefix := zero;
+		.ext := zero;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.moffs32;
+			.1 := x64enc_operand_type.eax;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.eax; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.mem; .1 := zero; 
+		};
+	};
+	// MOV moffs64, RAX
+	.7 := x64enc_table_entry
+	{
+		.opcode := 0xa3;
+		.legacy_prefixes := zero;
+		.rex_prefix := x64enc_rex_prefix.rex_w;
+		.ext := zero;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.moffs64;
+			.1 := x64enc_operand_type.rax;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.rax; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.mem; .1 := zero; 
 		};
 	};
 };
