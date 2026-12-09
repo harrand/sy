@@ -711,6 +711,14 @@ grammar_typename : func(->)
 		zero, zero);
 	grammar_associate(rule_stash);
 
+	state1(_typename(ast_typename_parse_state.functionawaitreturntype),
+		_token(token_tag.cparen), zero);
+	grammar_associate(rule_shift1);
+
+	state2(_typename(ast_typename_parse_state.functionawaitreturntype), _token(token_tag.cparen),
+		zero, zero);
+	grammar_associate(rule_typenamefunctionawaitreturntype_cparen2typenamewip);
+
 	state1(_typename(ast_typename_parse_state.finalised),
 		zero, _typename(ast_typename_parse_state.functionawaitreturntype));
 	grammar_associate(rule_unstash);
