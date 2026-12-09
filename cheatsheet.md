@@ -14,7 +14,7 @@ linux_exit : asm(edi : s32 ->)
 };
 
 $entrypoint $bare
-_init : func(-> v0)
+_init : func(->)
 {
 	// code goes here...
 	linux_exit(0);
@@ -50,7 +50,7 @@ collect_args_linux : asm(_ : u64 weak, _ : u64 weak, _ : u64 weak ->)
 };
 
 $entrypoint $bare
-_init : func(-> v0)
+_init : func(->)
 {
 	// optional: make these global variables instead for easy access.
 	argc : s64 mut;
@@ -103,7 +103,7 @@ syscall6 : asm(rax : u64 weak, rdi : u64 weak, rsi : u64 weak, rdx : u64 weak, r
 };
 
 // example: 'mmap'
-linux_mmap : func(addr : v0? weak, length : u64, prot : s32, flags : s32, fd : s32, offset : s64 -> v0? weak)
+linux_mmap : func(addr : v0? weak, length : u64, prot : s32, flags : s32, fd : s32, offset : s64 -> u8? weak)
 {
 	return syscall6(9, addr@u64, length, prot, flags, fd, offset);
 };

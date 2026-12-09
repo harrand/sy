@@ -26,7 +26,7 @@ linux_exit : asm(edi : s32 ->)
 };
 
 $entrypoint $bare
-main : func(-> v0)
+main : func(->)
 {
 	linux_exit(0);
 };
