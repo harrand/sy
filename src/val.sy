@@ -1936,7 +1936,7 @@ val_from_node_expr_field : func(ctx : source_context mut?, out : val mut? -> v0)
 	// check if lhs is a symbol that matches an enum name
 	lhs_node ::= ast_field_get_lhs(ctx->node);
 	rhs_node ::= ast_field_get_rhs(ctx->node);
-	is_ptr_field : bool mut := [ast_field_get_parse_state(ctx->node)] == ast_field_parse_state.finalisedarrow;
+	is_ptr_field : bool mut := false;
 	if(ast_is_expr(lhs_node, ast_expr_tag.symbol) && !is_ptr_field)
 	{
 		lhs_as_type ::= ty_find_by_name([ast_symbol_get_data(lhs_node)], [ast_symbol_get_data_len(lhs_node)]);

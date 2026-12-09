@@ -472,9 +472,7 @@ ast_call_parse_state : enum
 ast_field_parse_state : enum
 {
 	.wipdot := 1;
-	.wiparrow := 2;
-	.finaliseddot := 3;
-	.finalisedarrow := 4;
+	.finalised := 2;
 };
 
 ast_typename_parse_state : enum

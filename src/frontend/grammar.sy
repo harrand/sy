@@ -1149,10 +1149,6 @@ grammar_field : func(-> v0)
 		zero, zero);
 	grammar_associate(rule_stash);
 
-	state1(_field(ast_field_parse_state.wiparrow),
-		zero, zero);
-	grammar_associate(rule_stash);
-
 	// now we dont do this for every expr. just expr.symbol (for normal member access)
 	// and expr.call for a call to a member function call (not a method - a data member that is a function reference)
 	// feel free to add error rules for all other expr tags
@@ -1165,7 +1161,7 @@ grammar_field : func(-> v0)
 
 	state2(_field(ast_field_parse_state.wipdot), _expr(ast_expr_tag.symbol),
 		zero, zero);
-	grammar_associate(rule_fieldwipdot_exprsymbol2fieldfinaliseddotexpr);
+	grammar_associate(rule_fieldwipdot_exprsymbol2fieldfinalisedexpr);
 
 	// foo.bar(...)
 	// call of a function reference datamember
@@ -1175,7 +1171,7 @@ grammar_field : func(-> v0)
 	
 	state2(_field(ast_field_parse_state.wipdot), _expr(ast_expr_tag.call),
 		zero, zero);
-	grammar_associate(rule_fieldwipdot_exprcall2fieldfinaliseddotexpr);
+	grammar_associate(rule_fieldwipdot_exprcall2fieldfinalisedexpr);
 };
 
 grammar_if : func(-> v0)

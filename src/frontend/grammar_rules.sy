@@ -953,7 +953,7 @@ rule_exprx_dot2fieldwipdot : func(nodes : ast mut?, nodes_count : u64, out_resul
 	ast_add_child(out, ref outcpy);
 };
 
-rule_fieldwipdot_exprsymbol2fieldfinaliseddotexpr : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? -> v0)
+rule_fieldwipdot_exprsymbol2fieldfinalisedexpr : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? -> v0)
 {
 	out_result->type = grammar_result_type.reduce;
 	out_result->shift_or_delete_count = 1;
@@ -963,11 +963,11 @@ rule_fieldwipdot_exprsymbol2fieldfinaliseddotexpr : func(nodes : ast mut?, nodes
 	out ::= nodes # 0;
 	out->tag = ast_tag.expr;
 	[ast_expr_get_tag(out)] = ast_expr_tag.field;
-	[ast_field_get_parse_state(out)] = ast_field_parse_state.finaliseddot;
+	[ast_field_get_parse_state(out)] = ast_field_parse_state.finalised;
 	ast_add_child(out, expr_node);
 };
 
-rule_fieldwipdot_exprcall2fieldfinaliseddotexpr : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? -> v0)
+rule_fieldwipdot_exprcall2fieldfinalisedexpr : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? -> v0)
 {
 	out_result->type = grammar_result_type.reduce;
 	out_result->shift_or_delete_count = 1;
@@ -977,7 +977,7 @@ rule_fieldwipdot_exprcall2fieldfinaliseddotexpr : func(nodes : ast mut?, nodes_c
 	out ::= nodes # 0;
 	out->tag = ast_tag.expr;
 	[ast_expr_get_tag(out)] = ast_expr_tag.field;
-	[ast_field_get_parse_state(out)] = ast_field_parse_state.finaliseddot;
+	[ast_field_get_parse_state(out)] = ast_field_parse_state.finalised;
 	ast_add_child(out, expr_node);
 };
 
