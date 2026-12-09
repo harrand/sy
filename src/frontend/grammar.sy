@@ -1,4 +1,4 @@
-grammar_install : func(-> v0)
+grammar_install : func(->)
 {
 	// the 'grammar' global variable is a hashtable (grammar_hashtable) of fixed capacity. it is assumed we will never need to resize it.
 	grammar_return();
@@ -68,7 +68,7 @@ grammar_install : func(-> v0)
 	foreach_stmt(grammar_commit_stmt);
 };
 
-grammar_return : func(-> v0)
+grammar_return : func(->)
 {
 	state1(_token(token_tag.keyword_return),
 		_token(token_tag.semicol), zero);
@@ -83,7 +83,7 @@ grammar_return : func(-> v0)
 	grammar_associate(rule_stash);
 };
 
-grammar_return_expr : func(t : ast_expr_tag -> v0)
+grammar_return_expr : func(t : ast_expr_tag ->)
 {
 	state1(_expr(t),
 		_token(token_tag.semicol), _token(token_tag.keyword_return));
@@ -98,7 +98,7 @@ grammar_return_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_keywordreturn_exprx_semicol2returnstmt);
 };
 
-grammar_attrib : func(-> v0)
+grammar_attrib : func(->)
 {
 	state1(_token(token_tag.dollar),
 		_token(token_tag.symbol), zero);
@@ -122,7 +122,7 @@ grammar_attrib : func(-> v0)
 	grammar_associate(rule_attrib_functionfinalised2functionfinalised);
 };
 
-grammar_builtin : func(-> v0)
+grammar_builtin : func(->)
 {
 	// attrib oparen => builtin call
 	state1(_token(token_tag.oparen),
@@ -134,7 +134,7 @@ grammar_builtin : func(-> v0)
 	grammar_associate(rule_attrib_oparen2callwip);
 };
 
-grammar_unreachable : func(-> v0)
+grammar_unreachable : func(->)
 {
 	state1(_token(token_tag.keyword_unreachable),
 		_token(token_tag.semicol), zero);
@@ -145,7 +145,7 @@ grammar_unreachable : func(-> v0)
 	grammar_associate(rule_keywordunreachable_semicol2unreachablestmt);
 };
 
-grammar_basic_exprs : func(-> v0)
+grammar_basic_exprs : func(->)
 {
 	// symbol expression
 	state1(_token(token_tag.symbol),
@@ -183,14 +183,14 @@ grammar_basic_exprs : func(-> v0)
 	grammar_associate(rule_keywordzero2zeroexpr);
 };
 
-grammar_parentheses : func(-> v0)
+grammar_parentheses : func(->)
 {
 	state1(_token(token_tag.oparen),
 		zero, zero);
 	grammar_associate(rule_stash);
 };
 
-grammar_parenthesise_expr : func(t : ast_expr_tag -> v0)
+grammar_parenthesise_expr : func(t : ast_expr_tag ->)
 {
 	state1(_expr(t),
 		_token(token_tag.cparen), _token(token_tag.oparen));
@@ -205,14 +205,14 @@ grammar_parenthesise_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_oparen_exprx_cparen2expr);
 };
 
-grammar_deref : func(-> v0)
+grammar_deref : func(->)
 {
 	state1(_token(token_tag.obrack),
 		zero, zero);
 	grammar_associate(rule_stash);
 };
 
-grammar_deref_expr : func(t : ast_expr_tag -> v0)
+grammar_deref_expr : func(t : ast_expr_tag ->)
 {
 	// try not to early munch exprs here. make sure the lookahead is cbrack
 	// btw yes we do stash obrack and treat that as our equivalent of an ast_deref_tag
@@ -232,7 +232,7 @@ grammar_deref_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_obrack_exprx_cbrack2dereferenceexpr);
 };
 
-grammar_sizeof : func(-> v0)
+grammar_sizeof : func(->)
 {
 	state1(_token(token_tag.keyword_sizeof),
 		zero, zero);
@@ -247,7 +247,7 @@ grammar_sizeof : func(-> v0)
 	grammar_associate(rule_keywordsizeof_typenamefinalised2sizeofexpr);
 };
 
-grammar_alignof : func(-> v0)
+grammar_alignof : func(->)
 {
 	state1(_token(token_tag.keyword_alignof),
 		zero, zero);
@@ -262,7 +262,7 @@ grammar_alignof : func(-> v0)
 	grammar_associate(rule_keywordalignof_typenamefinalised2alignofexpr);
 };
 
-grammar_countof : func(-> v0)
+grammar_countof : func(->)
 {
 	state1(_token(token_tag.keyword_countof),
 		zero, zero);
@@ -277,14 +277,14 @@ grammar_countof : func(-> v0)
 	grammar_associate(rule_keywordcountof_typenamefinalised2countofexpr);
 };
 
-grammar_typeof : func(-> v0)
+grammar_typeof : func(->)
 {
 	state1(_token(token_tag.keyword_typeof),
 		zero, zero);
 	grammar_associate(rule_stash);
 };
 
-grammar_typeof_expr : func(t : ast_expr_tag -> v0)
+grammar_typeof_expr : func(t : ast_expr_tag ->)
 {
 	state1(_expr(t),
 		zero, _token(token_tag.keyword_typeof));
@@ -295,7 +295,7 @@ grammar_typeof_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_keywordtypeof_exprx2typenamewip);
 };
 
-grammar_cast_expr : func(t : ast_expr_tag -> v0)
+grammar_cast_expr : func(t : ast_expr_tag ->)
 {
 	// expr@typename
 	state1(_expr(t),
@@ -307,7 +307,7 @@ grammar_cast_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_exprx_cast2castwip);
 };
 
-grammar_cast : func( -> v0)
+grammar_cast : func( ->)
 {
 	state1(_cast(ast_cast_parse_state.wip),
 		zero, zero);
@@ -322,7 +322,7 @@ grammar_cast : func( -> v0)
 	grammar_associate(rule_castwip_typenamefinalised2castexpr);
 };
 
-grammar_stmtify_expr : func(t : ast_expr_tag -> v0)
+grammar_stmtify_expr : func(t : ast_expr_tag ->)
 {
 	state1(_expr(t),
 		_token(token_tag.semicol), zero);
@@ -333,7 +333,7 @@ grammar_stmtify_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_exprx_semicol2exprstmt);
 };
 
-grammar_setup_base_operators : func(-> v0)
+grammar_setup_base_operators : func(->)
 {
 	i : u64 mut;
 	for(i = 0; i < countof typeof ast_operator_tokens; i = i + 1)
@@ -344,14 +344,14 @@ grammar_setup_base_operators : func(-> v0)
 	}
 };
 
-grammar_setup_base_operator : func(t : token_tag -> v0)
+grammar_setup_base_operator : func(t : token_tag ->)
 {
 	state1(_token(t),
 		zero, zero);
 	grammar_associate(rule_stash);
 };
 
-grammar_setup_base_operator_expr : func(t : token_tag -> v0)
+grammar_setup_base_operator_expr : func(t : token_tag ->)
 {
 	i : u64 mut;
 	j : u64 mut;
@@ -433,7 +433,7 @@ grammar_setup_base_operator_expr : func(t : token_tag -> v0)
 	}
 };
 
-grammar_region : func(-> v0)
+grammar_region : func(->)
 {
 	// compare happens to be an operator so it has some rules that we
 	// need to work around. unstash it from its wip-biop state if we see 'eqeq symbol eqeq'
@@ -471,14 +471,14 @@ grammar_region : func(-> v0)
 	grammar_associate(rule_regionwip_cbrace_semicol2region_stmt);
 };
 
-grammar_commit_stmt : func(t : ast_stmt_tag -> v0)
+grammar_commit_stmt : func(t : ast_stmt_tag ->)
 {
 	state1(_stmt(t),
 		zero, zero);
 	grammar_associate(rule_commit);
 };
 
-grammar_callee_expr : func(t : ast_expr_tag -> v0)
+grammar_callee_expr : func(t : ast_expr_tag ->)
 {
 	state1(_expr(t),
 		_token(token_tag.oparen), zero);
@@ -489,7 +489,7 @@ grammar_callee_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_exprx_oparen2callwip);
 };
 
-grammar_call : func(-> v0)
+grammar_call : func(->)
 {
 	state1(_call(ast_call_parse_state.wip),
 		zero, zero);
@@ -504,7 +504,7 @@ grammar_call : func(-> v0)
 	grammar_associate(rule_callwip_cparen2callexpr);
 };
 
-grammar_call_param : func(-> v0)
+grammar_call_param : func(->)
 {
 	state1(_call(ast_call_parse_state.awaitnext),
 		_token(token_tag.comma), zero);
@@ -520,7 +520,7 @@ grammar_call_param : func(-> v0)
 
 };
 
-grammar_call_param_expr : func(t : ast_expr_tag -> v0)
+grammar_call_param_expr : func(t : ast_expr_tag ->)
 {
 	state1(_expr(t),
 		_token(token_tag.comma), _call(ast_call_parse_state.wip));
@@ -535,7 +535,7 @@ grammar_call_param_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_callwip_exprx2callawaitnext);
 };
 
-grammar_typename : func(-> v0)
+grammar_typename : func(->)
 {
 	// under some circumstances we want to treat a symbol as the start of a typename
 	// (normally if some certain node is stashtop)
@@ -729,7 +729,7 @@ grammar_typename : func(-> v0)
 	grammar_associate(rule_typenamewip2finalised);
 };
 
-grammar_typename_array_length_expr : func(t : ast_expr_tag -> v0)
+grammar_typename_array_length_expr : func(t : ast_expr_tag ->)
 {
 	// we need to be quite careful here
 	// we dont want to munch before a biop for example
@@ -748,7 +748,7 @@ grammar_typename_array_length_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_typenamearrayawaitlength_exprx_cbrack2typenamewip);
 };
 
-grammar_decl_explicitly_typed : func(-> v0)
+grammar_decl_explicitly_typed : func(->)
 {
 	state1(_token(token_tag.symbol),
 		_token(token_tag.col), zero);
@@ -802,7 +802,7 @@ grammar_decl_explicitly_typed : func(-> v0)
 	grammar_associate(rule_declfinalised_semicol2declstmt);
 };
 
-grammar_decl_deducibly_typed : func(-> v0)
+grammar_decl_deducibly_typed : func(->)
 {
 	state2(_token(token_tag.symbol), _token(token_tag.col),
 		_token(token_tag.init), zero);
@@ -813,7 +813,7 @@ grammar_decl_deducibly_typed : func(-> v0)
 	grammar_associate(rule_symbol_col_init2declawaitinitexpr);
 };
 
-grammar_decl_init_expr : func(t : ast_expr_tag -> v0)
+grammar_decl_init_expr : func(t : ast_expr_tag ->)
 {
 	i : u64 mut;
 
@@ -830,7 +830,7 @@ grammar_decl_init_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_declawaitinitexpr_exprx2declfinalised);
 };
 
-grammar_enum : func(-> v0)
+grammar_enum : func(->)
 {
 	state2(_token(token_tag.symbol), _token(token_tag.col),
 			_token(token_tag.keyword_enum), zero);
@@ -884,7 +884,7 @@ grammar_enum : func(-> v0)
 	grammar_associate(rule_enumerationfinalised_semicol2enumerationstmt);
 };
 
-grammar_func : func(-> v0)
+grammar_func : func(->)
 {
 	state1(_decl(ast_decl_parse_state.finalised),
 		_token(token_tag.obrace), zero);
@@ -916,7 +916,7 @@ grammar_func : func(-> v0)
 	grammar_associate(rule_functionfinalised_semicol2functionstmt);
 };
 
-grammar_struct : func(-> v0)
+grammar_struct : func(->)
 {
 	state2(_token(token_tag.symbol), _token(token_tag.col),
 		_token(token_tag.keyword_struct), zero);
@@ -947,7 +947,7 @@ grammar_struct : func(-> v0)
 	grammar_associate(rule_structurefinalised_semicol2structurestmt);
 };
 
-grammar_asm : func(-> v0)
+grammar_asm : func(->)
 {
 	state2(_token(token_tag.symbol), _token(token_tag.col),
 		_token(token_tag.keyword_asm), zero);
@@ -1070,7 +1070,7 @@ grammar_asm : func(-> v0)
 	grammar_associate(rule_assemblyfinalised_semicol2assemblystmt);
 };
 
-grammar_init : func(-> v0)
+grammar_init : func(->)
 {
 	state1(_token(token_tag.dot),
 		_token(token_tag.symbol), zero);
@@ -1093,7 +1093,7 @@ grammar_init : func(-> v0)
 	grammar_associate(rule_stash);
 };
 
-grammar_init_expr : func(t : ast_expr_tag -> v0)
+grammar_init_expr : func(t : ast_expr_tag ->)
 {
 	state1(_expr(t),
 		_token(token_tag.semicol), _init(ast_init_parse_state.wip));
@@ -1108,7 +1108,7 @@ grammar_init_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_initwip_exprx_semicol2initstmt);
 };
 
-grammar_blkinit : func(-> v0)
+grammar_blkinit : func(->)
 {
 	state1(_typename(ast_typename_parse_state.finalised),
 		_token(token_tag.obrace), zero);
@@ -1131,7 +1131,7 @@ grammar_blkinit : func(-> v0)
 	grammar_associate(rule_blkinitwip_cbrace2blkinitexpr);
 };
 
-grammar_field_expr : func(t : ast_expr_tag -> v0)
+grammar_field_expr : func(t : ast_expr_tag ->)
 {
 	// x.y
 	state1(_expr(t),
@@ -1143,7 +1143,7 @@ grammar_field_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_exprx_dot2fieldwipdot);
 };
 
-grammar_field : func(-> v0)
+grammar_field : func(->)
 {
 	state1(_field(ast_field_parse_state.wipdot),
 		zero, zero);
@@ -1174,7 +1174,7 @@ grammar_field : func(-> v0)
 	grammar_associate(rule_fieldwipdot_exprcall2fieldfinalisedexpr);
 };
 
-grammar_if : func(-> v0)
+grammar_if : func(->)
 {
 	state1(_token(token_tag.keyword_if),
 		zero , zero);
@@ -1197,7 +1197,7 @@ grammar_if : func(-> v0)
 	grammar_associate(rule_ifwip_cbrace2ifstmt);
 };
 
-grammar_if_expr : func(t : ast_expr_tag -> v0)
+grammar_if_expr : func(t : ast_expr_tag ->)
 {
 	state1(_expr(t),
 		_token(token_tag.obrace), _token(token_tag.keyword_if));
@@ -1224,7 +1224,7 @@ grammar_if_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_keywordstaticif_exprx_obrace2ifwip);
 };
 
-grammar_else : func(-> v0)
+grammar_else : func(->)
 {
 	state1(_stmt(ast_stmt_tag.if_blk),
 		_token(token_tag.keyword_else), zero);
@@ -1259,7 +1259,7 @@ grammar_else : func(-> v0)
 	grammar_associate(rule_ifstmt_elsestmt2ifstmt);
 };
 
-grammar_while : func(-> v0)
+grammar_while : func(->)
 {
 	state1(_token(token_tag.keyword_while),
 		zero , zero);
@@ -1278,7 +1278,7 @@ grammar_while : func(-> v0)
 	grammar_associate(rule_whilewip_cbrace2whilestmt);
 };
 
-grammar_while_expr : func(t : ast_expr_tag -> v0)
+grammar_while_expr : func(t : ast_expr_tag ->)
 {
 	state1(_expr(t),
 		_token(token_tag.obrace), _token(token_tag.keyword_while));
@@ -1293,7 +1293,7 @@ grammar_while_expr : func(t : ast_expr_tag -> v0)
 	grammar_associate(rule_keywordwhile_exprx_obrace2whilewip);
 };
 
-grammar_for : func(-> v0)
+grammar_for : func(->)
 {
 	state1(_token(token_tag.keyword_for),
 		zero, zero);
@@ -1328,7 +1328,7 @@ grammar_for : func(-> v0)
 	grammar_associate(rule_forwip_cbrace2forstmt);
 };
 
-grammar_for_expr : func(t : ast_expr_tag -> v0)
+grammar_for_expr : func(t : ast_expr_tag ->)
 {
 	state2(_expr(t), _token(token_tag.semicol),
 		zero, _for(ast_for_parse_state.awaitinit));

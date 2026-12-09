@@ -287,7 +287,7 @@ file_write : func(f : file, in : u8 mut?, in_size  : u64 -> err)
 };
 
 // internal impl details.
-__linux_stat2file_stats : func(s : linux_stat_t?, out : file_stats mut? -> v0)
+__linux_stat2file_stats : func(s : linux_stat_t?, out : file_stats mut? ->)
 {
 	out.size = s.st_size@u64;
 	out.type = file_type.notfound;

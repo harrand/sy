@@ -1,4 +1,4 @@
-memcopy : func(dst : u8 mut? weak, src : u8? weak, len : u64 -> v0)
+memcopy : func(dst : u8 mut? weak, src : u8? weak, len : u64 ->)
 {
 	prepad : u64 mut := -(dst@u64) & 15;
 
@@ -35,7 +35,7 @@ cpy128_aligned : asm(_ : v0? weak, _ : v0? weak ->)
 	movdqa XMMWORD PTR [rax], xmm0
 };
 
-memcopy128_aligned : func(dst : u64 mut? weak, src : u64? weak, len : u64 -> v0)
+memcopy128_aligned : func(dst : u64 mut? weak, src : u64? weak, len : u64 ->)
 {
 	i : u64 mut;
 	for(i = 0; i < (len / 8); i = i + 2)
@@ -52,7 +52,7 @@ cpy128_unaligned : asm(_ : v0? weak, _ : v0? weak ->)
 	movdqu XMMWORD PTR [rax], xmm0
 };
 
-memcopy128_unaligned : func(dst : u64 mut? weak, src : u64? weak, len : u64 -> v0)
+memcopy128_unaligned : func(dst : u64 mut? weak, src : u64? weak, len : u64 ->)
 {
 	i : u64 mut;
 	for(i = 0; i < (len / 8); i = i + 2)
@@ -61,7 +61,7 @@ memcopy128_unaligned : func(dst : u64 mut? weak, src : u64? weak, len : u64 -> v
 	}
 };
 
-memcopy128_backwards_unaligned : func(dst : u64 mut? weak, src : u64? weak, len : u64 -> v0)
+memcopy128_backwards_unaligned : func(dst : u64 mut? weak, src : u64? weak, len : u64 ->)
 {
 	i : s64 mut weak;
 	for(i = (len / 8) - 2; i >= 0; i = i - 2)
@@ -70,7 +70,7 @@ memcopy128_backwards_unaligned : func(dst : u64 mut? weak, src : u64? weak, len 
 	}
 };
 
-memcopy128_backwards_aligned : func(dst : u64 mut? weak, src : u64? weak, len : u64 -> v0)
+memcopy128_backwards_aligned : func(dst : u64 mut? weak, src : u64? weak, len : u64 ->)
 {
 	i : s64 mut weak;
 	for(i = (len / 8) - 2; i >= 0; i = i - 2)
@@ -79,7 +79,7 @@ memcopy128_backwards_aligned : func(dst : u64 mut? weak, src : u64? weak, len : 
 	}
 };
 
-memcopy64 : func(dst : u64 mut? weak, src : u64? weak, len : u64 -> v0)
+memcopy64 : func(dst : u64 mut? weak, src : u64? weak, len : u64 ->)
 {
 	i : u64 mut;
 	for(i = 0; i < (len / 8); i = i + 1)
@@ -88,7 +88,7 @@ memcopy64 : func(dst : u64 mut? weak, src : u64? weak, len : u64 -> v0)
 	}
 };
 
-memcopy8 : func(dst : u8 mut? weak, src : u8? weak, len : u64 -> v0)
+memcopy8 : func(dst : u8 mut? weak, src : u8? weak, len : u64 ->)
 {
 	i : u64 mut;
 	for(i = 0; i < len; i = i + 1)
@@ -97,7 +97,7 @@ memcopy8 : func(dst : u8 mut? weak, src : u8? weak, len : u64 -> v0)
 	}
 };
 
-memcopy8_backwards : func(dst : u8 mut? weak, src : u8? weak, len : u64 -> v0)
+memcopy8_backwards : func(dst : u8 mut? weak, src : u8? weak, len : u64 ->)
 {
 	i : s64 mut weak;
 	for(i = len - 1; i >= 0; i = i - 1)
@@ -106,7 +106,7 @@ memcopy8_backwards : func(dst : u8 mut? weak, src : u8? weak, len : u64 -> v0)
 	}
 };
 
-memcopy64_backwards : func(dst : u64 mut? weak, src : u64? weak, len : u64 -> v0)
+memcopy64_backwards : func(dst : u64 mut? weak, src : u64? weak, len : u64 ->)
 {
 	i : s64 mut weak;
 	for(i = (len / 8) - 1; i >= 0; i = i - 1)
@@ -115,7 +115,7 @@ memcopy64_backwards : func(dst : u64 mut? weak, src : u64? weak, len : u64 -> v0
 	}
 };
 
-memcopy_backwards : func(dst : u8 mut? weak, src : u8? weak, len : u64 -> v0)
+memcopy_backwards : func(dst : u8 mut? weak, src : u8? weak, len : u64 ->)
 {
 	postpad : u64 mut := (dst@u64 + len) & 15;
 

@@ -3,7 +3,7 @@ int3 : asm(->)
 	int3
 };
 
-exit_failure : func(-> v0)
+exit_failure : func(->)
 {
 	static_if(is_debug)
 	{
@@ -15,7 +15,7 @@ exit_failure : func(-> v0)
 	}
 };
 
-warn_begin : func(-> v0)
+warn_begin : func(->)
 {
 	linux_write(1, "syc ", 4);
 	colour_yellow();
@@ -23,12 +23,12 @@ warn_begin : func(-> v0)
 	colour_reset();
 };
 
-warn_end : func(-> v0)
+warn_end : func(->)
 {
 	linux_write(1, "\n", 1);
 };
 
-err_begin : func(-> v0)
+err_begin : func(->)
 {
 	linux_write(1, "\nsyc ", 5);
 	colour_red();
@@ -36,13 +36,13 @@ err_begin : func(-> v0)
 	colour_reset();
 };
 
-err_end : func(-> v0)
+err_end : func(->)
 {
 	linux_write(1, "\n", 1);
 	exit_failure();
 };
 
-panic_begin : func(-> v0)
+panic_begin : func(->)
 {
 	linux_write(1, "\nsyc ", 5);
 	colour_dark_red();
@@ -50,13 +50,13 @@ panic_begin : func(-> v0)
 	colour_reset();
 };
 
-panic_end : func(-> v0)
+panic_end : func(->)
 {
 	linux_write(1, "\n", 1);
 	exit_failure();
 };
 
-msg_begin : func(-> v0)
+msg_begin : func(->)
 {
 	linux_write(1, "\nsyc ", 5);
 	colour_blue();
@@ -64,7 +64,7 @@ msg_begin : func(-> v0)
 	colour_reset();
 };
 
-msg_end : func(-> v0)
+msg_end : func(->)
 {
 	linux_write(1, "\n", 1);
 };

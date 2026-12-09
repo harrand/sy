@@ -24,7 +24,7 @@ grammar_entry : struct
 // this is just a compile-time buffer used to store the grammar state. alot of functions e.g stateN and parse_state_load will modify this. it is expected to change very, very frequently.
 cur_entry : grammar_entry mut;
 
-grammar_state_dump : func(-> v0)
+grammar_state_dump : func(->)
 {
 	i : u64 mut;
 	for(i = 0; i < countof typeof(cur_entry.uids); i = i + 1)
@@ -44,7 +44,7 @@ grammar_hashtable_elem : struct
 	key : grammar_entry;
 	hash : u64;
 	occupied : bool;
-	rule : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? -> v0);
+	rule : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? ->);
 };
 
 grammar_hashtable_elem_is_valid : func(e : grammar_hashtable_elem mut? -> bool)
@@ -111,7 +111,7 @@ grammar_find_idx : func(key : grammar_entry? -> u64)
 };
 
 // find the rule associated with the current loaded grammar state
-grammar_find_rule : func(-> func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? -> v0))
+grammar_find_rule : func(-> func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? ->))
 {
 	key ::= ref cur_entry;
 	idx ::= grammar_find_idx(key);
@@ -124,7 +124,7 @@ grammar_find_rule : func(-> func(nodes : ast mut?, nodes_count : u64, out_result
 };
 
 // associate the current grammar state with a rule. will panic if the state already has a rule associated with it.
-grammar_associate : func(rule : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? -> v0) -> v0)
+grammar_associate : func(rule : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? ->) ->)
 {
 	key ::= ref cur_entry;
 	if(grammar.elements_count >= (grammar.elements_cap - 1))
@@ -148,14 +148,14 @@ grammar_associate : func(rule : func(nodes : ast mut?, nodes_count : u64, out_re
 	slot.rule = rule;
 };
 
-grammar_setup : func(-> v0)
+grammar_setup : func(->)
 {
 	grammar.elements_cap = 131072; // 2<<17 aka 65536 * 2
 	grammar.elements = arena_alloc(global_arena, grammar.elements_cap * sizeof grammar_hashtable_elem);
 	grammar_install();
 };
 
-state4 : func(uid0 : u8 weak, uid1 : u8 weak, uid2 : u8 weak, uid3 : u8 weak, lookahead : u8 weak, stashv : u8 weak -> v0)
+state4 : func(uid0 : u8 weak, uid1 : u8 weak, uid2 : u8 weak, uid3 : u8 weak, lookahead : u8 weak, stashv : u8 weak ->)
 {
 	[cur_entry.uids # 0] = uid0;
 	[cur_entry.uids # 1] = uid1;
@@ -168,7 +168,7 @@ state4 : func(uid0 : u8 weak, uid1 : u8 weak, uid2 : u8 weak, uid3 : u8 weak, lo
 	cur_entry.stash = stashv;
 };
 
-state3 : func(uid0 : u8 weak, uid1 : u8 weak, uid2 : u8 weak, lookahead : u8 weak, stashv : u8 weak -> v0)
+state3 : func(uid0 : u8 weak, uid1 : u8 weak, uid2 : u8 weak, lookahead : u8 weak, stashv : u8 weak ->)
 {
 	[cur_entry.uids # 0] = uid0;
 	[cur_entry.uids # 1] = uid1;
@@ -181,7 +181,7 @@ state3 : func(uid0 : u8 weak, uid1 : u8 weak, uid2 : u8 weak, lookahead : u8 wea
 	cur_entry.stash = stashv;
 };
 
-state2 : func(uid0 : u8 weak, uid1 : u8 weak, lookahead : u8 weak, stashv : u8 weak -> v0)
+state2 : func(uid0 : u8 weak, uid1 : u8 weak, lookahead : u8 weak, stashv : u8 weak ->)
 {
 	[cur_entry.uids # 0] = uid0;
 	[cur_entry.uids # 1] = uid1;
@@ -194,7 +194,7 @@ state2 : func(uid0 : u8 weak, uid1 : u8 weak, lookahead : u8 weak, stashv : u8 w
 	cur_entry.stash = stashv;
 };
 
-state1 : func(uid0 : u8 weak, lookahead : u8 weak, stashv : u8 weak -> v0)
+state1 : func(uid0 : u8 weak, lookahead : u8 weak, stashv : u8 weak ->)
 {
 	[cur_entry.uids # 0] = uid0;
 	[cur_entry.uids # 1] = 0;

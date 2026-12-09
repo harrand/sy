@@ -1,4 +1,4 @@
-irfunc_liveness_analysis_block_setup_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? -> v0)
+irfunc_liveness_analysis_block_setup_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? ->)
 {
 	i : u64 mut;
 	curblk_idx : u64 mut := 0;
@@ -258,7 +258,7 @@ irfunc_liveness_analysis_converge_liveinout : func(state : lower_x64_register_al
 	return no_changes;
 };
 
-irfunc_liveness_analysis_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? -> v0)
+irfunc_liveness_analysis_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? ->)
 {
 	// time measurements
 	t : u64 mut := nanotime();
@@ -351,7 +351,7 @@ irfunc_liveness_analysis_x64 : func(state : lower_x64_register_allocation_state 
 	compile_timings.assembly_liveness_analysis = compile_timings.assembly_liveness_analysis + (nanotime() - t);
 };
 
-x64func_dump_with_liveness : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? -> v0)
+x64func_dump_with_liveness : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? ->)
 {
 	s : u64 mut;
 	i : u64 mut;

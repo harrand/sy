@@ -16,7 +16,7 @@ irglob : struct
 	//patches_cap : u64;
 };
 
-irglob_add_reloc : func(glob : irglob mut?, reloc : irreloc mut? -> v0)
+irglob_add_reloc : func(glob : irglob mut?, reloc : irreloc mut? ->)
 {
 	irreloc_list_append(ref(glob.relocs), reloc);
 };

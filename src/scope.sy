@@ -88,7 +88,7 @@ scope_find_variable : func(s : scope_t mut?, name : u8?, name_len : u64 -> varia
 	return zero;
 };
 
-scope_add_variable : func(scope : scope_t mut?, var : variable_t mut? -> v0)
+scope_add_variable : func(scope : scope_t mut?, var : variable_t mut? ->)
 {
 	if(scope.vars == zero)
 	{
@@ -122,7 +122,7 @@ scope_find_function : func(s : scope_t mut?, name : u8?, name_len : u64 -> funct
 	return zero;
 };
 
-scope_add_function : func(scope : scope_t mut?, fn : function_t mut? -> v0)
+scope_add_function : func(scope : scope_t mut?, fn : function_t mut? ->)
 {
 	name ::= [ast_function_get_name(fn.node)];
 	name_len ::= [ast_function_get_name_len(fn.node)];
@@ -171,7 +171,7 @@ scope_find_assembly : func(s : scope_t mut?, name : u8?, name_len : u64 -> assem
 	return zero;
 };
 
-scope_add_assembly : func(scope : scope_t mut?, as : assembly_t mut? -> v0)
+scope_add_assembly : func(scope : scope_t mut?, as : assembly_t mut? ->)
 {
 	if(scope.asms == zero)
 	{

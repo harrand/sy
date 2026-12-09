@@ -75,7 +75,7 @@ irinst_could_have_side_effects : func(inst : irinst mut? -> bool)
 	return inst.tag == irinst_tag.call;
 };
 
-irinst_add_operand : func(inst : irinst mut?, op : irval mut? -> v0)
+irinst_add_operand : func(inst : irinst mut?, op : irval mut? ->)
 {
 	if(inst.operands == zero)
 	{

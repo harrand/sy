@@ -27,7 +27,7 @@
 };
 
 $bare $entrypoint
-syc_main : func(-> v0)
+syc_main : func(->)
 {
 	collect_args_linux(ref argc, ref argv, ref envp);
 
@@ -66,7 +66,7 @@ global_arena : arena mut? mut;
 scratch_arena_value : arena mut;
 scratch_arena : arena mut? mut;
 
-setup_arenas : func(-> v0)
+setup_arenas : func(->)
 {
 	global_arena = ref global_arena_value;
 	arena_create_virtual(8000000000, 4096 * 1024, global_arena);
@@ -76,13 +76,13 @@ setup_arenas : func(-> v0)
 	scratch_arena.aalign = 16;
 };
 
-teardown_arenas : func(-> v0)
+teardown_arenas : func(->)
 {
 	arena_destroy(global_arena);
 	arena_destroy(scratch_arena);
 };
 
-dump_timings : func(-> v0)
+dump_timings : func(->)
 {
 	putzstr("tokenisation:  \0");
 	putuint(compile_timings.tokenise / 1000000);
@@ -184,7 +184,7 @@ dump_timings : func(-> v0)
 	putzstr(" KiB scratch)\n\0");
 };
 
-scratch_reset : func(-> v0)
+scratch_reset : func(->)
 {
 	arena_clear(scratch_arena);
 };

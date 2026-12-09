@@ -57,7 +57,7 @@ igraph_node_is_floating_point : func(n : igraph_node_x64 mut? -> bool)
 	return x64val_vreg_floating_point_size(ref(n.value)) != 0;
 };
 
-irfunc_register_allocation_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? -> v0)
+irfunc_register_allocation_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? ->)
 {
 	//warn_begin();
 	//putzstr("irfunc_register_allocation_x64 is NYI\n\0");
@@ -84,7 +84,7 @@ irfunc_register_allocation_x64 : func(state : lower_x64_register_allocation_stat
 	compile_timings.assembly_register_allocation = compile_timings.assembly_register_allocation + (nanotime() - t);
 };
 
-irfunc_build_interference_graph_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? -> v0)
+irfunc_build_interference_graph_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? ->)
 {
 	igraph_node_x64_list_empty(ref(state.igraph_nodes));
 	// we want every value to have a node in the igraph
@@ -210,7 +210,7 @@ igraph_node_any_neighbour_has_colour : func(node : igraph_node_x64 mut?, state :
 	return false;
 };
 
-irfunc_do_graph_colouring_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? -> v0)
+irfunc_do_graph_colouring_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? ->)
 {
 	// do graph colouring based on the edges, and a set of colours (NYI TODO)
 	// foreach node, assign them a colour
@@ -260,7 +260,7 @@ irfunc_do_graph_colouring_x64 : func(state : lower_x64_register_allocation_state
 	}
 };
 
-irfunc_post_graph_colouring_patch_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? -> v0)
+irfunc_post_graph_colouring_patch_x64 : func(state : lower_x64_register_allocation_state mut?, fn : irfunc mut?, fnx64 : x64func mut? ->)
 {
 	// given a finalised, coloured interference graph, patch all of the vreg x64vals in the instructions of the function with their associated coloured x64val_tag.reg replacements (thus making the instructions encodeable)
 	// this not only involves vreg -> reg but also vmemregs where the base/index registers are ssa registers
@@ -330,7 +330,7 @@ irfunc_post_graph_colouring_patch_x64 : func(state : lower_x64_register_allocati
 	}
 };
 
-ir_lower_replace_values_within : func(inst : x64inst mut?, vreg_idx_to_replacement_map : x64val mut? mut? -> v0)
+ir_lower_replace_values_within : func(inst : x64inst mut?, vreg_idx_to_replacement_map : x64val mut? mut? ->)
 {
 	// for each operand V in the instruction, if the operand *contains* registers that are equal to 'replacement_match', then the registers are replaced with 'replace_with'
 	// e.g for 'mov %q0, QWORD PTR [%q0]'
@@ -357,7 +357,7 @@ ir_lower_replace_values_within : func(inst : x64inst mut?, vreg_idx_to_replaceme
 	}
 };
 
-ir_lower_replace_values_within_vreg : func(v : x64val mut?, vreg_idx_to_replacement_map : x64val mut? mut? -> v0)
+ir_lower_replace_values_within_vreg : func(v : x64val mut?, vreg_idx_to_replacement_map : x64val mut? mut? ->)
 {
 	vreg_idx ::= [x64val_vreg_get_idx(v)];
 	sz ::= [x64val_vreg_get_sz(v)];
@@ -387,7 +387,7 @@ ir_lower_replace_values_within_vreg : func(v : x64val mut?, vreg_idx_to_replacem
 	}
 };
 
-ir_lower_replace_values_within_vmemreg : func(v : x64val mut?, vreg_idx_to_replacement_map : x64val mut? mut? -> v0)
+ir_lower_replace_values_within_vmemreg : func(v : x64val mut?, vreg_idx_to_replacement_map : x64val mut? mut? ->)
 {
 	// check the base reg (if there somehow isnt one we bail)
 	the_vreg : x64val mut;

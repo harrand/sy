@@ -1,4 +1,4 @@
-irval_dump_to_nyi : func(w : bwriter mut?, v : irval mut? -> v0)
+irval_dump_to_nyi : func(w : bwriter mut?, v : irval mut? ->)
 {
 	panic_begin();
 	putzstr("todo: dumping of irval_tag.\0");
@@ -6,12 +6,12 @@ irval_dump_to_nyi : func(w : bwriter mut?, v : irval mut? -> v0)
 	panic_end();
 };
 
-irval_dump_to_invalid : func(w : bwriter mut?, v : irval mut? -> v0)
+irval_dump_to_invalid : func(w : bwriter mut?, v : irval mut? ->)
 {
 	bwrite_zstr(w, "<invalid>\0");
 };
 
-irval_dump_to_imm : func(w : bwriter mut?, v : irval mut? -> v0)
+irval_dump_to_imm : func(w : bwriter mut?, v : irval mut? ->)
 {
 	bwrite_zstr(w, [irsz_names # ([irval_imm_get_sz(v)]@s64)]);
 	bwrite_zstr(w, "imm \0");
@@ -26,14 +26,14 @@ irval_dump_to_imm : func(w : bwriter mut?, v : irval mut? -> v0)
 	}
 };
 
-irval_dump_to_reg : func(w : bwriter mut?, v : irval mut? -> v0)
+irval_dump_to_reg : func(w : bwriter mut?, v : irval mut? ->)
 {
 	bwrite8(w, '%');
 	bwrite_zstr(w, [irsz_names # [irval_reg_get_sz(v)]@s64]);
 	bwrite_uint(w, [irval_reg_get_idx(v)]);
 };
 
-irval_dump_to_globref : func(w : bwriter mut?, v : irval mut? -> v0)
+irval_dump_to_globref : func(w : bwriter mut?, v : irval mut? ->)
 {
 	bwrite8(w, '@');
 	idx ::= [irval_globref_get_idx(v)];
@@ -48,7 +48,7 @@ irval_dump_to_globref : func(w : bwriter mut?, v : irval mut? -> v0)
 	}
 };
 
-irval_dump_to_fnref : func(w : bwriter mut?, v : irval mut? -> v0)
+irval_dump_to_fnref : func(w : bwriter mut?, v : irval mut? ->)
 {
 	bwrite8(w, '$');
 	idx ::= [irval_fnref_get_idx(v)];
@@ -63,13 +63,13 @@ irval_dump_to_fnref : func(w : bwriter mut?, v : irval mut? -> v0)
 	}
 };
 
-irval_dump_to_blkref : func(w : bwriter mut?, v : irval mut? -> v0)
+irval_dump_to_blkref : func(w : bwriter mut?, v : irval mut? ->)
 {
 	bwrite8(w, '_');
 	bwrite_uint(w, [irval_blkref_get_idx(v)]);
 };
 
-irval_dump_to_asmref : func(w : bwriter mut?, v : irval mut? -> v0)
+irval_dump_to_asmref : func(w : bwriter mut?, v : irval mut? ->)
 {
 	bwrite8(w, '#');
 	idx ::= [irval_asmref_get_idx(v)];
@@ -84,7 +84,7 @@ irval_dump_to_asmref : func(w : bwriter mut?, v : irval mut? -> v0)
 	}
 };
 
-irval_dump_to_tbl ::= func(w : bwriter mut?, v : irval mut? -> v0)[countof irval_tag]
+irval_dump_to_tbl ::= func(w : bwriter mut?, v : irval mut? ->)[countof irval_tag]
 {
 	.0 := irval_dump_to_invalid;
 	.1 := irval_dump_to_imm;
@@ -95,12 +95,12 @@ irval_dump_to_tbl ::= func(w : bwriter mut?, v : irval mut? -> v0)[countof irval
 	.6 := irval_dump_to_asmref;
 };
 
-irval_dump_to : func(w : bwriter mut?, v : irval mut? -> v0)
+irval_dump_to : func(w : bwriter mut?, v : irval mut? ->)
 {
 	[irval_dump_to_tbl # (v.tag@s64)](w, v);
 };
 
-irval_dump : func(v : irval mut? -> v0)
+irval_dump : func(v : irval mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;
@@ -109,7 +109,7 @@ irval_dump : func(v : irval mut? -> v0)
 	putchars(w.buf, w.cursor);
 };
 
-irinst_analyse : func(inst : irinst mut?, first_out_idx : u64 mut?, out_count : u64 mut?, first_param_idx : u64 mut?, param_count : u64 mut? -> v0)
+irinst_analyse : func(inst : irinst mut?, first_out_idx : u64 mut?, out_count : u64 mut?, first_param_idx : u64 mut?, param_count : u64 mut? ->)
 {
 	count : s8 mut weak := [irinst_outcounts # (inst.tag@s64)];
 	[first_out_idx] = 0;
@@ -124,7 +124,7 @@ irinst_analyse : func(inst : irinst mut?, first_out_idx : u64 mut?, out_count : 
 	[param_count] = inst.operands_count - ([first_param_idx]);
 };
 
-irinst_dump_to : func(w : bwriter mut?, inst : irinst mut? -> v0)
+irinst_dump_to : func(w : bwriter mut?, inst : irinst mut? ->)
 {
 	outs_begin : u64 mut;
 	outs_count : u64 mut;
@@ -173,7 +173,7 @@ irinst_dump_to : func(w : bwriter mut?, inst : irinst mut? -> v0)
 	bwrite8(w, '\n');
 };
 
-irinst_dump : func(inst : irinst mut? -> v0)
+irinst_dump : func(inst : irinst mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;
@@ -182,7 +182,7 @@ irinst_dump : func(inst : irinst mut? -> v0)
 	putchars(w.buf, w.cursor);
 };
 
-irblk_dump_to : func(w : bwriter mut?, blk : irblk mut? -> v0)
+irblk_dump_to : func(w : bwriter mut?, blk : irblk mut? ->)
 {
 	bwrite8(w, '_');
 	bwrite_uint(w, blk.idx);
@@ -195,7 +195,7 @@ irblk_dump_to : func(w : bwriter mut?, blk : irblk mut? -> v0)
 	}
 };
 
-irblk_dump : func(blk : irblk mut? -> v0)
+irblk_dump : func(blk : irblk mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;
@@ -204,7 +204,7 @@ irblk_dump : func(blk : irblk mut? -> v0)
 	putchars(w.buf, w.cursor);
 };
 
-irfunc_dump_to : func(w : bwriter mut?, fn : irfunc mut? -> v0)
+irfunc_dump_to : func(w : bwriter mut?, fn : irfunc mut? ->)
 {
 	bwrite8(w, '$');
 	if(fn.custom_name != zero)
@@ -251,7 +251,7 @@ irfunc_dump_to : func(w : bwriter mut?, fn : irfunc mut? -> v0)
 	bwrite_zstr(w, "\n}\n\0");
 };
 
-irfunc_dump : func(fn : irfunc mut? -> v0)
+irfunc_dump : func(fn : irfunc mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;
@@ -260,7 +260,7 @@ irfunc_dump : func(fn : irfunc mut? -> v0)
 	putchars(w.buf, w.cursor);
 };
 
-irasm_dump_to : func(w : bwriter mut?, as : irasm mut? -> v0)
+irasm_dump_to : func(w : bwriter mut?, as : irasm mut? ->)
 {
 	bwrite8(w, '#');
 	if(as.custom_name != zero)
@@ -290,7 +290,7 @@ irasm_dump_to : func(w : bwriter mut?, as : irasm mut? -> v0)
 	bwrite_zstr(w, "\n}\n\0");
 };
 
-irasm_dump : func(as : irasm mut? -> v0)
+irasm_dump : func(as : irasm mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;
@@ -299,7 +299,7 @@ irasm_dump : func(as : irasm mut? -> v0)
 	putchars(w.buf, w.cursor);
 };
 
-irglob_dump_to : func(w : bwriter mut?, g : irglob mut? -> v0)
+irglob_dump_to : func(w : bwriter mut?, g : irglob mut? ->)
 {
 	bwrite8(w, '@');
 	if(g.custom_name != zero)
@@ -345,7 +345,7 @@ irglob_dump_to : func(w : bwriter mut?, g : irglob mut? -> v0)
 	bwrite_zstr(w, ")\n\0");
 };
 
-irglob_dump : func(g : irglob mut? -> v0)
+irglob_dump : func(g : irglob mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;
@@ -354,7 +354,7 @@ irglob_dump : func(g : irglob mut? -> v0)
 	putchars(w.buf, w.cursor);
 };
 
-irprog_dump_to : func(w : bwriter mut?, p : irprog mut? -> v0)
+irprog_dump_to : func(w : bwriter mut?, p : irprog mut? ->)
 {
 	i : u64 mut;
 	for(i = 0; i < p.funcs_count; i = i + 1)
@@ -373,7 +373,7 @@ irprog_dump_to : func(w : bwriter mut?, p : irprog mut? -> v0)
 	}
 };
 
-irprog_dump : func(p : irprog mut? -> v0)
+irprog_dump : func(p : irprog mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;

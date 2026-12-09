@@ -1,4 +1,4 @@
-ir_stack : func(out : irval mut?, size : irval mut?, align : irval mut? -> v0)
+ir_stack : func(out : irval mut?, size : irval mut?, align : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.stack;
@@ -27,7 +27,7 @@ ir_stack_get_align : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_load : func(out : irval mut?, sz : irsz, base : irval mut?, disp : s32 -> v0)
+ir_load : func(out : irval mut?, sz : irsz, base : irval mut?, disp : s32 ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.load;
@@ -59,7 +59,7 @@ ir_load_get_disp : func(inst : irinst mut? -> s32 mut?)
 	return irval_imm_get_integer(inst.operands # 2)@s32 mut?;
 };
 
-ir_loadat : func(out : irval mut?, sz : irsz, base : irval mut?, index : irval mut?, scale : u8, disp : s32 -> v0)
+ir_loadat : func(out : irval mut?, sz : irsz, base : irval mut?, index : irval mut?, scale : u8, disp : s32 ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.loadat;
@@ -107,7 +107,7 @@ ir_loadat_get_disp : func(inst : irinst mut? -> s32 mut?)
 	return irval_imm_get_integer(inst.operands # 4)@s32 mut?;
 };
 
-ir_store : func(value : irval mut?, base : irval mut?, disp : s32 -> v0)
+ir_store : func(value : irval mut?, base : irval mut?, disp : s32 ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.store;
@@ -140,7 +140,7 @@ ir_store_get_disp : func(inst : irinst mut? -> s32 mut?)
 	return irval_imm_get_integer(inst.operands # 2)@s32 mut?;
 };
 
-ir_storeat : func(value : irval mut?, base : irval mut?, index : irval mut?, scale : u8, disp : s32 -> v0)
+ir_storeat : func(value : irval mut?, base : irval mut?, index : irval mut?, scale : u8, disp : s32 ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.storeat;
@@ -185,7 +185,7 @@ ir_storeat_get_disp : func(inst : irinst mut? -> s32 mut?)
 	return irval_imm_get_integer(inst.operands # 4)@s32 mut?;
 };
 
-ir_ret : func(return_vals : irval mut?, return_vals_count : u64 -> v0)
+ir_ret : func(return_vals : irval mut?, return_vals_count : u64 ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.ret;
@@ -208,7 +208,7 @@ ir_ret_get_vals_count : func(inst : irinst mut? -> u64)
 	return inst.operands_count;
 };
 
-ir_jmp : func(blkidx : u64 -> v0)
+ir_jmp : func(blkidx : u64 ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.jmp;
@@ -230,7 +230,7 @@ ir_jmp_get_blkidx : func(inst : irinst mut? -> u64 mut?)
 	return irval_blkref_get_idx(inst.operands # 0);
 };
 
-ir_jmpif : func(cond : irval mut?, blkidx_true : u64, blkidx_false : u64 -> v0)
+ir_jmpif : func(cond : irval mut?, blkidx_true : u64, blkidx_false : u64 ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.jmpif;
@@ -286,7 +286,7 @@ ir_jmpif_get_false_blkidx : func(inst : irinst mut? -> u64 mut?)
 	return irval_blkref_get_idx(inst.operands # 2);
 };
 
-ir_sex : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
+ir_sex : func(out : irval mut?, sz : irsz, operand : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.sex;
@@ -322,7 +322,7 @@ ir_sex_get_operand : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 1;
 };
 
-ir_zex : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
+ir_zex : func(out : irval mut?, sz : irsz, operand : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.zex;
@@ -358,7 +358,7 @@ ir_zex_get_operand : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 1;
 };
 
-ir_trunc : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
+ir_trunc : func(out : irval mut?, sz : irsz, operand : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.trunc;
@@ -410,7 +410,7 @@ ir_trunc_get_operand : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 1;
 };
 
-ir_cvtf : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
+ir_cvtf : func(out : irval mut?, sz : irsz, operand : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cvtf;
@@ -456,7 +456,7 @@ ir_cvtf_get_operand : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 1;
 };
 
-ir_cvti : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
+ir_cvti : func(out : irval mut?, sz : irsz, operand : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cvti;
@@ -494,7 +494,7 @@ ir_cvti_get_operand : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 1;
 };
 
-ir_add : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_add : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.add;
@@ -537,7 +537,7 @@ ir_add_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_sub : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_sub : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.sub;
@@ -579,7 +579,7 @@ ir_sub_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_smul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_smul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.smul;
@@ -627,7 +627,7 @@ ir_smul_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_umul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_umul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.umul;
@@ -675,7 +675,7 @@ ir_umul_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_sdiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_sdiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.sdiv;
@@ -722,7 +722,7 @@ ir_sdiv_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_udiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_udiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.udiv;
@@ -769,7 +769,7 @@ ir_udiv_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_smod : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_smod : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.smod;
@@ -805,7 +805,7 @@ ir_smod_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_umod : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_umod : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.umod;
@@ -841,7 +841,7 @@ ir_umod_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_fadd : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_fadd : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.fadd;
@@ -878,7 +878,7 @@ ir_fadd_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_fsub : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_fsub : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.fsub;
@@ -915,7 +915,7 @@ ir_fsub_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_fmul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_fmul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.fmul;
@@ -952,7 +952,7 @@ ir_fmul_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_fdiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_fdiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.fdiv;
@@ -989,7 +989,7 @@ ir_fdiv_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_xor : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_xor : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.xor;
@@ -1025,7 +1025,7 @@ ir_xor_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_or : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_or : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.or;
@@ -1061,7 +1061,7 @@ ir_or_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_and : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_and : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.and;
@@ -1097,7 +1097,7 @@ ir_and_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_shl : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_shl : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.shl;
@@ -1133,7 +1133,7 @@ ir_shl_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_ushr : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_ushr : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.ushr;
@@ -1169,7 +1169,7 @@ ir_ushr_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_sshr : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_sshr : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.sshr;
@@ -1205,7 +1205,7 @@ ir_sshr_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_not : func(out : irval mut?, op : irval mut? -> v0)
+ir_not : func(out : irval mut?, op : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.not;
@@ -1252,7 +1252,7 @@ ir_not_get_operand : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 1;
 };
 
-ir_neg : func(out : irval mut?, op : irval mut? -> v0)
+ir_neg : func(out : irval mut?, op : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.neg;
@@ -1281,7 +1281,7 @@ ir_neg_get_operand : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 1;
 };
 
-ir_cmp_eq : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_cmp_eq : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cmp_eq;
@@ -1320,7 +1320,7 @@ ir_cmp_eq_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_cmp_ne : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_cmp_ne : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cmp_ne;
@@ -1359,7 +1359,7 @@ ir_cmp_ne_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_cmp_slt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_cmp_slt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cmp_slt;
@@ -1398,7 +1398,7 @@ ir_cmp_slt_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_cmp_sle : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_cmp_sle : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cmp_sle;
@@ -1437,7 +1437,7 @@ ir_cmp_sle_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_cmp_sgt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_cmp_sgt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cmp_sgt;
@@ -1476,7 +1476,7 @@ ir_cmp_sgt_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_cmp_sge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_cmp_sge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cmp_sge;
@@ -1515,7 +1515,7 @@ ir_cmp_sge_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_cmp_ult : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_cmp_ult : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cmp_ult;
@@ -1554,7 +1554,7 @@ ir_cmp_ult_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_cmp_ule : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_cmp_ule : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cmp_ule;
@@ -1593,7 +1593,7 @@ ir_cmp_ule_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_cmp_ugt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_cmp_ugt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cmp_ugt;
@@ -1632,7 +1632,7 @@ ir_cmp_ugt_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_cmp_uge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
+ir_cmp_uge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.cmp_uge;
@@ -1671,7 +1671,7 @@ ir_cmp_uge_get_rhs : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 2;
 };
 
-ir_call : func(szs : irsz mut?, szs_count : u64, callable : irval mut?, params : irval mut?, params_count : u64, outs : irval mut? -> v0)
+ir_call : func(szs : irsz mut?, szs_count : u64, callable : irval mut?, params : irval mut?, params_count : u64, outs : irval mut? ->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.call;
@@ -1725,14 +1725,14 @@ ir_call_get_params_count : func(inst : irinst mut? -> u32)
 	return inst.operands_count@u32 - (ir_call_get_returns_count(inst) + 2);
 };
 
-ir_brk : func(-> v0)
+ir_brk : func(->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.brk;
 	ir_add_instruction(ref inst);
 };
 
-ir_unreach : func(-> v0)
+ir_unreach : func(->)
 {
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.unreach;

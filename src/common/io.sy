@@ -1,20 +1,20 @@
-putchars : func(chars : u8?, count : u64 -> v0)
+putchars : func(chars : u8?, count : u64 ->)
 {
 	linux_write(1, chars, count);
 };
 
-putzstr : func(z : u8? -> v0)
+putzstr : func(z : u8? ->)
 {
 	putchars(z, zstrlen(z));
 };
 
-putchar : func(c : u8 -> v0)
+putchar : func(c : u8 ->)
 {
 	storage : u8 := c;
 	putchars(ref storage, 1);
 };
 
-putuint : func(i : u64 weak -> v0)
+putuint : func(i : u64 weak ->)
 {
 	if(i > 9)
 	{
@@ -24,7 +24,7 @@ putuint : func(i : u64 weak -> v0)
 	putchar(digit + '0');
 };
 
-putsint : func(i : s64 weak -> v0)
+putsint : func(i : s64 weak ->)
 {
 	if(i < 0)
 	{
@@ -50,7 +50,7 @@ putcol : enum
 	.green_underline := 8;
 };
 
-putcol_tbl ::= func(-> v0)[countof putcol]
+putcol_tbl ::= func(->)[countof putcol]
 {
 	.0 := colour_reset;
 	.1 := colour_red;
@@ -63,75 +63,75 @@ putcol_tbl ::= func(-> v0)[countof putcol]
 	.8 := colour_green_underline;
 };
 
-put_setcol : func(col : putcol -> v0)
+put_setcol : func(col : putcol ->)
 {
 	[putcol_tbl # col@s64]();
 };
 
-colour_red : func(-> v0)
+colour_red : func(->)
 {
 	ansi_esc_char : u8 := 27;
 	linux_write(1, ref ansi_esc_char, 1);
 	linux_write(1, "[91m", 4);
 };
 
-colour_red_underline : func(-> v0)
+colour_red_underline : func(->)
 {
 	ansi_esc_char : u8 := 27;
 	linux_write(1, ref ansi_esc_char, 1);
 	linux_write(1, "[4;91m", 6);
 };
 
-colour_dark_red : func(-> v0)
+colour_dark_red : func(->)
 {
 	ansi_esc_char : u8 := 27;
 	linux_write(1, ref ansi_esc_char, 1);
 	linux_write(1, "[0;31m", 6);
 };
 
-colour_yellow : func(-> v0)
+colour_yellow : func(->)
 {
 	ansi_esc_char : u8 := 27;
 	linux_write(1, ref ansi_esc_char, 1);
 	linux_write(1, "[1;33m", 6);
 };
 
-colour_yellow_underline : func(-> v0)
+colour_yellow_underline : func(->)
 {
 	ansi_esc_char : u8 := 27;
 	linux_write(1, ref ansi_esc_char, 1);
 	linux_write(1, "[4;93m", 6);
 };
 
-colour_blue : func(-> v0)
+colour_blue : func(->)
 {
 	ansi_esc_char : u8 := 27;
 	linux_write(1, ref ansi_esc_char, 1);
 	linux_write(1, "[96m", 4);
 };
 
-colour_blue_underline : func(-> v0)
+colour_blue_underline : func(->)
 {
 	ansi_esc_char : u8 := 27;
 	linux_write(1, ref ansi_esc_char, 1);
 	linux_write(1, "[4;96m", 6);
 };
 
-colour_green : func(-> v0)
+colour_green : func(->)
 {
 	ansi_esc_char : u8 := 27;
 	linux_write(1, ref ansi_esc_char, 1);
 	linux_write(1, "[92m", 4);
 };
 
-colour_green_underline : func(-> v0)
+colour_green_underline : func(->)
 {
 	ansi_esc_char : u8 := 27;
 	linux_write(1, ref ansi_esc_char, 1);
 	linux_write(1, "[4;92m", 6);
 };
 
-colour_reset : func(-> v0)
+colour_reset : func(->)
 {
 	ansi_esc_char : u8 := 27;
 	linux_write(1, ref ansi_esc_char, 1);

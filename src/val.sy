@@ -65,7 +65,7 @@ val_aggregate_get_chunks : func(v : val mut? -> abi_chunk mut? mut?)
 	return ref(v.d2)@abi_chunk mut? mut?;
 };
 
-val_zero_as : func(to : ty, out : val mut? -> v0)
+val_zero_as : func(to : ty, out : val mut? ->)
 {
 	i : u64 mut;
 	out.type = to;
@@ -173,7 +173,7 @@ val_zero_as : func(to : ty, out : val mut? -> v0)
 	panic_end();
 };
 
-val_load_if_pointer : func(in : val mut?, out : val mut? -> v0)
+val_load_if_pointer : func(in : val mut?, out : val mut? ->)
 {
 	if(in.tag == val_tag.pointer)
 	{
@@ -186,7 +186,7 @@ val_load_if_pointer : func(in : val mut?, out : val mut? -> v0)
 	}
 };
 
-val_force_load : func(in : val mut?, out : val mut? -> v0)
+val_force_load : func(in : val mut?, out : val mut? ->)
 {
 	// we can load a pointer (expected) or even a scalar by pretending it was a pointer with no offset
 	load_chunks : abi_chunk mut? mut;
@@ -242,12 +242,12 @@ type_from_node : func(ctx : source_context mut? -> ty)
 	return v.type;
 };
 
-val_from_node : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node : func(ctx : source_context mut?, out : val mut? ->)
 {
 	[val_from_node_tbl # (ctx.node.tag@s64)](ctx, out);
 };
 
-val_from_node_nyi : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_nyi : func(ctx : source_context mut?, out : val mut? ->)
 {
 	panic_begin();
 	putzstr("val_from_node NYI for ast_tag.\0");
@@ -257,12 +257,12 @@ val_from_node_nyi : func(ctx : source_context mut?, out : val mut? -> v0)
 	panic_end();
 };
 
-val_from_node_expr : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr : func(ctx : source_context mut?, out : val mut? ->)
 {
 	[val_from_node_expr_tbl # ([ast_expr_get_tag(ctx.node)])@s64](ctx, out);
 };
 
-val_from_node_expr_nyi : func(ctx : source_context mut?, out : val mut?  -> v0)
+val_from_node_expr_nyi : func(ctx : source_context mut?, out : val mut?  ->)
 {
 	panic_begin();
 	putzstr("val_from_node_expr NYI for ast_expr_tag.\0");
@@ -272,7 +272,7 @@ val_from_node_expr_nyi : func(ctx : source_context mut?, out : val mut?  -> v0)
 	panic_end();
 };
 
-val_from_node_expr_symbol_from_scope : func(ctx : source_context mut?, scope : scope_t mut?, out : val mut? -> v0)
+val_from_node_expr_symbol_from_scope : func(ctx : source_context mut?, scope : scope_t mut?, out : val mut? ->)
 {
 	sym ::= [ast_symbol_get_data(ctx.node)];
 	len ::= [ast_symbol_get_data_len(ctx.node)];
@@ -368,7 +368,7 @@ val_from_node_expr_symbol_from_scope : func(ctx : source_context mut?, scope : s
 	err_end();
 };
 
-val_from_node_expr_symbol : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_symbol : func(ctx : source_context mut?, out : val mut? ->)
 {
 	// if we are within a function then use its scope
 	// otherwise, we are in the global scope.
@@ -381,12 +381,12 @@ val_from_node_expr_symbol : func(ctx : source_context mut?, out : val mut? -> v0
 	val_from_node_expr_symbol_from_scope(ctx, scope, out);
 };
 
-val_from_node_expr_literal : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_literal : func(ctx : source_context mut?, out : val mut? ->)
 {
 	[val_from_node_expr_literal_tbl # [ast_literal_get_tag(ctx.node)]@s64](ctx, out);
 };
 
-val_from_node_expr_literal_integer : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_literal_integer : func(ctx : source_context mut?, out : val mut? ->)
 {
 	out.tag = val_tag.scalar;
 	out.type = ty_integer_literal();
@@ -399,7 +399,7 @@ val_from_node_expr_literal_integer : func(ctx : source_context mut?, out : val m
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_literal_floating_point : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_literal_floating_point : func(ctx : source_context mut?, out : val mut? ->)
 {
 	out.tag = val_tag.scalar;
 	out.type = ty_floating_point_literal();
@@ -412,7 +412,7 @@ val_from_node_expr_literal_floating_point : func(ctx : source_context mut?, out 
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_literal_char : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_literal_char : func(ctx : source_context mut?, out : val mut? ->)
 {
 	out.tag = val_tag.scalar;
 	out.type = ty_char_literal();
@@ -425,7 +425,7 @@ val_from_node_expr_literal_char : func(ctx : source_context mut?, out : val mut?
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_literal_string : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_literal_string : func(ctx : source_context mut?, out : val mut? ->)
 {
 	out.tag = val_tag.scalar;
 	out.type = ty_string_literal();
@@ -446,7 +446,7 @@ val_from_node_expr_literal_string : func(ctx : source_context mut?, out : val mu
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_literal_boolean : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_literal_boolean : func(ctx : source_context mut?, out : val mut? ->)
 {
 	out.tag = val_tag.scalar;
 	out.type = ty_boolean_literal();
@@ -459,7 +459,7 @@ val_from_node_expr_literal_boolean : func(ctx : source_context mut?, out : val m
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_zero_value : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_zero_value : func(ctx : source_context mut?, out : val mut? ->)
 {
 	panic_begin();
 	putzstr("val_from_node_expr_zero_value ought to be unreachable at \0");
@@ -467,7 +467,7 @@ val_from_node_expr_zero_value : func(ctx : source_context mut?, out : val mut? -
 	panic_end();
 };
 
-val_from_node_expr_unop : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_unop : func(ctx : source_context mut?, out : val mut? ->)
 {
 	operand_ctx : source_context mut := [ctx];
 	operand_ctx.node = ast_unop_get_operand(ctx.node);
@@ -476,7 +476,7 @@ val_from_node_expr_unop : func(ctx : source_context mut?, out : val mut? -> v0)
 
 	[val_from_node_expr_unop_tbl # [ast_unop_get_tag(ctx.node)]@s64](ref operand_val, ctx, out);
 };
-val_from_node_expr_unop_nyi : func(operand : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_unop_nyi : func(operand : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	panic_begin();
 	putzstr("val_from_node_expr_unop NYI for unop_tag.\0");
@@ -486,7 +486,7 @@ val_from_node_expr_unop_nyi : func(operand : val mut?, ctx : source_context mut?
 	panic_end();
 };
 
-val_from_node_expr_unop_minus : func(operand : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_unop_minus : func(operand : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	out.type = operand.type;
 	out.tag = val_tag.scalar;
@@ -509,7 +509,7 @@ val_from_node_expr_unop_minus : func(operand : val mut?, ctx : source_context mu
 	[val_scalar_get_displacement(out)] = [val_scalar_get_displacement(operand)];
 };
 
-val_from_node_expr_unop_bitwise_invert : func(operand : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_unop_bitwise_invert : func(operand : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	out.type = operand.type;
 	out.tag = val_tag.scalar;
@@ -532,7 +532,7 @@ val_from_node_expr_unop_bitwise_invert : func(operand : val mut?, ctx : source_c
 	[val_scalar_get_displacement(out)] = [val_scalar_get_displacement(operand)];
 };
 
-val_from_node_expr_unop_logical_invert : func(operand : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_unop_logical_invert : func(operand : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	out.type = operand.type;
 	out.tag = val_tag.scalar;
@@ -557,7 +557,7 @@ val_from_node_expr_unop_logical_invert : func(operand : val mut?, ctx : source_c
 	[val_scalar_get_displacement(out)] = [val_scalar_get_displacement(operand)];
 };
 
-val_from_node_expr_unop_reference : func(operand : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_unop_reference : func(operand : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	out.type = ty_make_pointer(operand.type, zero);
 	out.tag = val_tag.scalar;
@@ -578,7 +578,7 @@ val_from_node_expr_unop_reference : func(operand : val mut?, ctx : source_contex
 	[val_scalar_get_displacement(out)] = [val_pointer_get_displacement(operand)];
 };
 
-val_from_node_expr_biop : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop : func(ctx : source_context mut?, out : val mut? ->)
 {
 	// create lhs and rhs vals but don't load them - let the specific biop types do that if they need to
 	// but all of them need this so we might aswell just provide it for them instead of them all duping the below code.
@@ -612,7 +612,7 @@ val_from_node_expr_biop : func(ctx : source_context mut?, out : val mut? -> v0)
 	[val_from_node_expr_biop_tbl # [ast_biop_get_tag(ctx.node)]@s64](lhs_node, rhs_node, ref lhs_val, ref rhs_val, ctx, out);
 };
 
-val_from_node_expr_biop_nyi : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_nyi : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	panic_begin();
 	putzstr("val_from_node_expr_biop NYI for biop_tag.\0");
@@ -623,7 +623,7 @@ val_from_node_expr_biop_nyi : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs
 };
 
 
-val_store_generic : func(ptr : val mut?, v : val mut?, ctx : source_context mut? -> v0)
+val_store_generic : func(ptr : val mut?, v : val mut?, ctx : source_context mut? ->)
 {
 	vcpy : val mut := [v];
 	val_load_if_pointer(ref vcpy, ref vcpy);
@@ -670,12 +670,12 @@ val_store_generic : func(ptr : val mut?, v : val mut?, ctx : source_context mut?
 	}
 };
 
-val_from_node_expr_biop_assign : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_assign : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_store_generic(lhs_val, rhs_val, ctx);
 };
 
-val_from_node_expr_biop_compare_equal : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_compare_equal : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -708,7 +708,7 @@ val_from_node_expr_biop_compare_equal : func(lhs_node : ast mut?, rhs_node : ast
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_compare_not_equal : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_compare_not_equal : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -741,7 +741,7 @@ val_from_node_expr_biop_compare_not_equal : func(lhs_node : ast mut?, rhs_node :
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_compare_less : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_compare_less : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -788,7 +788,7 @@ val_from_node_expr_biop_compare_less : func(lhs_node : ast mut?, rhs_node : ast 
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_compare_less_equal : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_compare_less_equal : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -835,7 +835,7 @@ val_from_node_expr_biop_compare_less_equal : func(lhs_node : ast mut?, rhs_node 
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_compare_greater : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_compare_greater : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -882,7 +882,7 @@ val_from_node_expr_biop_compare_greater : func(lhs_node : ast mut?, rhs_node : a
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_compare_greater_equal : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_compare_greater_equal : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -929,7 +929,7 @@ val_from_node_expr_biop_compare_greater_equal : func(lhs_node : ast mut?, rhs_no
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_add : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_add : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -972,7 +972,7 @@ val_from_node_expr_biop_add : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_sub : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_sub : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -1015,7 +1015,7 @@ val_from_node_expr_biop_sub : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_mul : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_mul : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -1065,7 +1065,7 @@ val_from_node_expr_biop_mul : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_div : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_div : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -1115,7 +1115,7 @@ val_from_node_expr_biop_div : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_bitwise_or : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_bitwise_or : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -1151,7 +1151,7 @@ val_from_node_expr_biop_bitwise_or : func(lhs_node : ast mut?, rhs_node : ast mu
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_bitwise_and : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_bitwise_and : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -1187,7 +1187,7 @@ val_from_node_expr_biop_bitwise_and : func(lhs_node : ast mut?, rhs_node : ast m
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_logical_or : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_logical_or : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_conv(lhs_val, ty.bool, lhs_val, ctx);
@@ -1206,7 +1206,7 @@ val_from_node_expr_biop_logical_or : func(lhs_node : ast mut?, rhs_node : ast mu
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_logical_and : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_logical_and : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_conv(lhs_val, ty.bool, lhs_val, ctx);
@@ -1225,7 +1225,7 @@ val_from_node_expr_biop_logical_and : func(lhs_node : ast mut?, rhs_node : ast m
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_xor : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_xor : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -1261,7 +1261,7 @@ val_from_node_expr_biop_xor : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_bitshift_left : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_bitshift_left : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -1297,7 +1297,7 @@ val_from_node_expr_biop_bitshift_left : func(lhs_node : ast mut?, rhs_node : ast
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_bitshift_right : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_bitshift_right : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -1340,7 +1340,7 @@ val_from_node_expr_biop_bitshift_right : func(lhs_node : ast mut?, rhs_node : as
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_modulo : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_modulo : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	val_load_if_pointer(lhs_val, lhs_val);
 	val_scalar_realise_displacement(lhs_val, lhs_val, ctx);
@@ -1383,7 +1383,7 @@ val_from_node_expr_biop_modulo : func(lhs_node : ast mut?, rhs_node : ast mut?, 
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_biop_at : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_biop_at : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_val : val mut?, rhs_val : val mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	// rhs needs to be some integral value so we need to load it if its not a scalar
 	val_load_if_pointer(rhs_val, rhs_val);
@@ -1495,7 +1495,7 @@ val_from_node_expr_biop_at : func(lhs_node : ast mut?, rhs_node : ast mut?, lhs_
 	ir_add(val_scalar_get_irval(out), val_scalar_get_irval(out), ref rhs_addition_bytes);
 };
 
-val_from_node_expr_builtin_call : func(ctx : source_context mut?, out : val mut?  -> v0)
+val_from_node_expr_builtin_call : func(ctx : source_context mut?, out : val mut?  ->)
 {
 	callee_node ::= ast_call_get_callee(ctx.node);
 	if([ast_expr_get_tag(callee_node)] != ast_expr_tag.symbol)
@@ -1509,7 +1509,7 @@ val_from_node_expr_builtin_call : func(ctx : source_context mut?, out : val mut?
 	val_from_node_expr_intrinsic_call(ctx, [ast_symbol_get_data(callee_node)], [ast_symbol_get_data_len(callee_node)], out);
 };
 
-val_from_node_expr_call : func(ctx : source_context mut?, out : val mut?  -> v0)
+val_from_node_expr_call : func(ctx : source_context mut?, out : val mut?  ->)
 {
 	// we expect callee scalar
 	if([ast_call_get_is_builtin_call(ctx.node)])
@@ -1645,7 +1645,7 @@ val_from_node_expr_call : func(ctx : source_context mut?, out : val mut?  -> v0)
 	}
 };
 
-val_from_node_expr_blkinit : func(ctx : source_context mut?, out : val mut?  -> v0)
+val_from_node_expr_blkinit : func(ctx : source_context mut?, out : val mut?  ->)
 {
 	out.tag = val_tag.aggregate;
 	typename_ctx : source_context mut := [ctx];
@@ -1830,7 +1830,7 @@ val_from_node_expr_blkinit : func(ctx : source_context mut?, out : val mut?  -> 
 	}
 };
 
-val_from_node_expr_dereference : func(ctx : source_context mut?, out : val mut?  -> v0)
+val_from_node_expr_dereference : func(ctx : source_context mut?, out : val mut?  ->)
 {
 	operand_node ::= ast_dereference_get_operand(ctx.node);
 
@@ -1864,7 +1864,7 @@ val_from_node_expr_dereference : func(ctx : source_context mut?, out : val mut? 
 	[val_pointer_get_displacement(out)] = [val_scalar_get_displacement(ref operand_val)];
 };
 
-val_from_node_expr_cast : func(ctx : source_context mut?, out : val mut?  -> v0)
+val_from_node_expr_cast : func(ctx : source_context mut?, out : val mut?  ->)
 {
 	castee_node ::= ast_cast_get_castee(ctx.node);
 	castee_ctx : source_context mut := [ctx];
@@ -1931,7 +1931,7 @@ val_from_node_expr_cast : func(ctx : source_context mut?, out : val mut?  -> v0)
 	val_conv(ref castee_val, to, out, ctx);
 };
 
-val_from_node_expr_field : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_field : func(ctx : source_context mut?, out : val mut? ->)
 {
 	// check if lhs is a symbol that matches an enum name
 	lhs_node ::= ast_field_get_lhs(ctx.node);
@@ -2120,7 +2120,7 @@ val_from_node_expr_field : func(ctx : source_context mut?, out : val mut? -> v0)
 	panic_end();
 };
 
-val_from_node_expr_enum_field : func(type : ty, rhs_symbol_node : ast mut?, ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_enum_field : func(type : ty, rhs_symbol_node : ast mut?, ctx : source_context mut?, out : val mut? ->)
 {
 	// we are dealing with a field expression, but the lhs was a symbol that corresponded to an enum type (provided here via the 'type' parameter)
 	// in this case, we assume it is not a struct-access and assert that the rhs is a symbol corresponding to an enum entry
@@ -2181,7 +2181,7 @@ val_from_node_expr_enum_field : func(type : ty, rhs_symbol_node : ast mut?, ctx 
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_sizeof : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_sizeof : func(ctx : source_context mut?, out : val mut? ->)
 {
 	sizeof_typename_ctx : source_context mut := [ctx];
 	sizeof_typename_ctx.node = ast_sizeof_get_operand(ctx.node);
@@ -2194,7 +2194,7 @@ val_from_node_expr_sizeof : func(ctx : source_context mut?, out : val mut? -> v0
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_alignof : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_alignof : func(ctx : source_context mut?, out : val mut? ->)
 {
 	alignof_typename_ctx : source_context mut := [ctx];
 	alignof_typename_ctx.node = ast_alignof_get_operand(ctx.node);
@@ -2207,7 +2207,7 @@ val_from_node_expr_alignof : func(ctx : source_context mut?, out : val mut? -> v
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_expr_countof : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_expr_countof : func(ctx : source_context mut?, out : val mut? ->)
 {
 	countof_typename_ctx : source_context mut := [ctx];
 	countof_typename_ctx.node = ast_countof_get_operand(ctx.node);
@@ -2220,12 +2220,12 @@ val_from_node_expr_countof : func(ctx : source_context mut?, out : val mut? -> v
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_from_node_stmt : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_stmt : func(ctx : source_context mut?, out : val mut? ->)
 {
 	[val_from_node_stmt_tbl # ([ast_stmt_get_tag(ctx.node)]@s64)](ctx, out);
 };
 
-val_from_node_stmt_nyi : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_stmt_nyi : func(ctx : source_context mut?, out : val mut? ->)
 {
 	panic_begin();
 	putzstr("val_from_node_stmt NYI for ast_stmt_tag.\0");
@@ -2235,7 +2235,7 @@ val_from_node_stmt_nyi : func(ctx : source_context mut?, out : val mut? -> v0)
 	panic_end();
 };
 
-val_from_node_stmt_decl : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_stmt_decl : func(ctx : source_context mut?, out : val mut? ->)
 {
 	init_node ::= ast_decl_maybe_get_init_node(ctx.node);
 	if(init_node == zero)
@@ -2275,7 +2275,7 @@ val_from_node_stmt_decl : func(ctx : source_context mut?, out : val mut? -> v0)
 	val_store_generic(ref(var.storage), ref init_val, ref init_ctx);
 };
 
-val_from_node_stmt_static_if_blk : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_stmt_static_if_blk : func(ctx : source_context mut?, out : val mut? ->)
 {
 	cond_node ::= ast_if_get_condition_expression(ctx.node);
 	cond_ctx : source_context mut := [ctx];
@@ -2325,7 +2325,7 @@ val_from_node_stmt_static_if_blk : func(ctx : source_context mut?, out : val mut
 	}
 };
 
-val_from_node_stmt_if_blk : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_stmt_if_blk : func(ctx : source_context mut?, out : val mut? ->)
 {
 	if([ast_if_get_is_static(ctx.node)])
 	{
@@ -2394,7 +2394,7 @@ val_from_node_stmt_if_blk : func(ctx : source_context mut?, out : val mut? -> v0
 	ir_position_end_of_blk(cont_blk.idx);
 };
 
-val_from_node_stmt_while_blk : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_stmt_while_blk : func(ctx : source_context mut?, out : val mut? ->)
 {
 	cond_node ::= ast_while_get_condition_expression(ctx.node);
 	cond_ctx : source_context mut := [ctx];
@@ -2440,7 +2440,7 @@ val_from_node_stmt_while_blk : func(ctx : source_context mut?, out : val mut? ->
 	ir_position_end_of_blk(cont_blk.idx);
 };
 
-val_from_node_stmt_for_blk : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_stmt_for_blk : func(ctx : source_context mut?, out : val mut? ->)
 {
 	init_node ::= ast_for_get_initialiser_expression(ctx.node);
 	cond_node ::= ast_for_get_condition_expression(ctx.node);
@@ -2500,7 +2500,7 @@ val_from_node_stmt_for_blk : func(ctx : source_context mut?, out : val mut? -> v
 	ir_position_end_of_blk(cont_blk.idx);
 };
 
-val_from_node_stmt_return : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_stmt_return : func(ctx : source_context mut?, out : val mut? ->)
 {
 	parent_fnty ::= ctx.parent_fn.type;
 	fn_retty ::= ty_underlying(parent_fnty);
@@ -2572,12 +2572,12 @@ val_from_node_stmt_return : func(ctx : source_context mut?, out : val mut? -> v0
 	ir_ret(agg_ret_irvals # 0, aggcount);
 };
 
-val_from_node_stmt_unreachable : func(ctx : source_context mut?, out : val mut? -> v0)
+val_from_node_stmt_unreachable : func(ctx : source_context mut?, out : val mut? ->)
 {
 	ir_unreach();
 };
 
-val_scalar_realise_displacement : func(in : val mut?, out : val mut?, ctx : source_context mut? -> v0)
+val_scalar_realise_displacement : func(in : val mut?, out : val mut?, ctx : source_context mut? ->)
 {
 	[out] = [in];
 	if(ctx.type_only)
@@ -2601,7 +2601,7 @@ val_scalar_realise_displacement : func(in : val mut?, out : val mut?, ctx : sour
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_conv : func(in : val mut?, to : ty, out : val mut?, ctx : source_context mut? -> v0)
+val_conv : func(in : val mut?, to : ty, out : val mut?, ctx : source_context mut? ->)
 {
 	conv ::= ty_converts_to(in.type, to);
 	if(tyconv_is_valid(conv))
@@ -2638,7 +2638,7 @@ val_conv : func(in : val mut?, to : ty, out : val mut?, ctx : source_context mut
 	err_end();
 };
 
-val_conv_invalid : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_invalid : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	panic_begin();
 	putzstr("reached val_conv_invalid at \0");
@@ -2646,13 +2646,13 @@ val_conv_invalid : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, c
 	panic_end();
 };
 
-val_conv_scalar : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_scalar : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	val_scalar_realise_displacement(in, out, ctx);
 	[val_conv_scalar_tbl # (conv@s64)](out, to, out, conv, ctx);
 };
 
-val_conv_scalar_nyi : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_scalar_nyi : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	panic_begin();
 	putzstr("reached val_conv_scalar_nyi for tyconv.\0");
@@ -2662,14 +2662,14 @@ val_conv_scalar_nyi : func(in : val mut?, to : ty, out : val mut?, conv : tyconv
 	panic_end();
 };
 
-val_conv_scalar_noop : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_scalar_noop : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	// noop
 	[out] = [in];
 	out.type = to;
 };
 
-val_conv_scalar_sext : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_scalar_sext : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	size_bytes ::= ty_integral_size(to);
 	sz : irsz mut := irsz.none;
@@ -2695,7 +2695,7 @@ val_conv_scalar_sext : func(in : val mut?, to : ty, out : val mut?, conv : tycon
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_conv_scalar_zext : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_scalar_zext : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	size_bytes ::= ty_integral_size(to);
 	sz : irsz mut := irsz.none;
@@ -2721,7 +2721,7 @@ val_conv_scalar_zext : func(in : val mut?, to : ty, out : val mut?, conv : tycon
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_conv_scalar_trunc : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_scalar_trunc : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	size_bytes ::= ty_integral_size(to);
 	sz : irsz mut := irsz.none;
@@ -2747,7 +2747,7 @@ val_conv_scalar_trunc : func(in : val mut?, to : ty, out : val mut?, conv : tyco
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_conv_scalar_i2fp : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_scalar_i2fp : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	size_bytes ::= ty_floating_point_size(to);
 	sz : irsz mut := irsz.none;
@@ -2765,7 +2765,7 @@ val_conv_scalar_i2fp : func(in : val mut?, to : ty, out : val mut?, conv : tycon
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_conv_scalar_fp2i : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_scalar_fp2i : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	size_bytes ::= ty_integral_size(to);
 	sz : irsz mut := irsz.none;
@@ -2791,7 +2791,7 @@ val_conv_scalar_fp2i : func(in : val mut?, to : ty, out : val mut?, conv : tycon
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-val_conv_pointer : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_pointer : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	panic_begin();
 	putzstr("todo: val_conv_pointer at \0");
@@ -2799,7 +2799,7 @@ val_conv_pointer : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, c
 	panic_end();
 };
 
-val_conv_aggregate : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? -> v0)
+val_conv_aggregate : func(in : val mut?, to : ty, out : val mut?, conv : tyconv, ctx : source_context mut? ->)
 {
 	if(ty_strip(in.type) != ty_strip(to))
 	{

@@ -563,7 +563,7 @@ ast_decl_parse_state : enum
 	.finalised := 4;
 };
 
-ast_add_child : func(node : ast mut?, child : ast? -> v0)
+ast_add_child : func(node : ast mut?, child : ast? ->)
 {
 	if(node.children == zero)
 	{
@@ -1330,14 +1330,14 @@ ast_typeof_get_operand : func(n : ast mut? -> ast mut?)
 	return n.children # 0;
 };
 
-ast_quote_source : func(node : ast mut?, s : source, out_src : u8 mut? mut?, out_len : u64 mut? -> v0)
+ast_quote_source : func(node : ast mut?, s : source, out_src : u8 mut? mut?, out_len : u64 mut? ->)
 {
 	[out_src] = prog_get_source(s).src # (node.src_beg);
 	[out_len] = (node.src_end - node.src_beg)@u64;
 };
 // TOKEN -> AST CONVERSION
 
-token2ast : func(in_tok : token mut?, out_ast : ast mut? -> v0)
+token2ast : func(in_tok : token mut?, out_ast : ast mut? ->)
 {
 	out_ast.tag = ast_tag.token;
 	[ast_token_get_tag(out_ast)] = in_tok.tag;
@@ -1352,7 +1352,7 @@ token2ast : func(in_tok : token mut?, out_ast : ast mut? -> v0)
 
 // DUMPING TO STDOUT
 
-ast_dump_tbl ::= func(n : ast mut?, src : u8?, src_len : u64 -> v0)[countof ast_tag]
+ast_dump_tbl ::= func(n : ast mut?, src : u8?, src_len : u64 ->)[countof ast_tag]
 {
 	.0 := ast_dump_root;
 	.1 := ast_dump_token;
@@ -1377,7 +1377,7 @@ ast_dump_tbl ::= func(n : ast mut?, src : u8?, src_len : u64 -> v0)[countof ast_
 	.20 := ast_dump_attrib;
 };
 
-ast_dump_root : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_root : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	s ::= [ast_root_get_source(n)];
 	srcptr ::= prog_get_source(s);
@@ -1393,7 +1393,7 @@ ast_dump_root : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
 	}
 };
 
-ast_dump_token : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_token : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("token \0");
 	putuint([ast_token_get_tag(n)]@s64);
@@ -1402,60 +1402,60 @@ ast_dump_token : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
 	putzstr("\n\0");
 };
 
-ast_dump_expr : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_expr : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putsint([ast_expr_get_tag(n)]@s64);
 	putzstr(" expr\n\0");
 };
 
-ast_dump_stmt : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_stmt : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putsint([ast_stmt_get_tag(n)]@s64);
 	putzstr(" stmt\n\0");
 };
 
-ast_dump_decl : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_decl : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("decl\n\0");
 };
 
-ast_dump_typename : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_typename : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putsint([ast_typename_get_tag(n)]@s64);
 	putzstr(" typename\n\0");
 };
 
-ast_dump_init : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_init : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("init\n\0");
 };
 
-ast_dump_structure : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_structure : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("structure\n\0");
 };
 
-ast_dump_function : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_function : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("function\n\0");
 };
 
-ast_dump_enumeration : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_enumeration : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("enumeration\n\0");
 };
 
-ast_dump_assembly : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_assembly : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("assembly\n\0");
 };
 
-ast_dump_attrib : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump_attrib : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("attrib\n\0");
 };
 
-ast_dump_one : func(n : ast mut?, src : u8?, src_len : u64, tabcount : u64 -> v0)
+ast_dump_one : func(n : ast mut?, src : u8?, src_len : u64, tabcount : u64 ->)
 {
 	i : u64 mut;
 	for(i = 0; i < tabcount; i = i + 1)
@@ -1466,7 +1466,7 @@ ast_dump_one : func(n : ast mut?, src : u8?, src_len : u64, tabcount : u64 -> v0
 	[ast_dump_tbl # (n.tag@s64)](n, src, src_len);
 };
 
-ast_dump_inner : func(n : ast mut?, src : u8?, src_len : u64, tabcount : u64 -> v0)
+ast_dump_inner : func(n : ast mut?, src : u8?, src_len : u64, tabcount : u64 ->)
 {
 	ast_dump_one(n, src, src_len, tabcount);
 	i : u64 mut;
@@ -1476,12 +1476,12 @@ ast_dump_inner : func(n : ast mut?, src : u8?, src_len : u64, tabcount : u64 -> 
 	}
 };
 
-ast_dump : func(n : ast mut?, src : u8?, src_len : u64 -> v0)
+ast_dump : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	ast_dump_inner(n, src, src_len, 0);
 };
 
-ast_walk : func(node : ast mut?, begin : u64, end : u64, callback : func(node : ast mut?, usrdata : v0? weak -> v0), usrdata : v0? weak -> v0)
+ast_walk : func(node : ast mut?, begin : u64, end : u64, callback : func(node : ast mut?, usrdata : v0? weak ->), usrdata : v0? weak ->)
 {
 	i : u64 mut;
 	for(i = begin; i < end; i = i + 1)
@@ -1508,7 +1508,7 @@ ast_is_stmt : func(node : ast mut?, tag : ast_stmt_tag -> bool)
 	return false;
 };
 
-foreach_stmt : func(cb : func(t : ast_stmt_tag -> v0) -> v0)
+foreach_stmt : func(cb : func(t : ast_stmt_tag ->) ->)
 {
 	i : u64 mut;
 	for(i = 0; i < countof ast_stmt_tag; i = i + 1)
@@ -1517,7 +1517,7 @@ foreach_stmt : func(cb : func(t : ast_stmt_tag -> v0) -> v0)
 	}
 };
 
-foreach_expr : func(cb : func(t : ast_expr_tag -> v0) -> v0)
+foreach_expr : func(cb : func(t : ast_expr_tag ->) ->)
 {
 	i : u64 mut;
 	for(i = 0; i < countof ast_expr_tag; i = i + 1)

@@ -1,4 +1,4 @@
-codegen_ir : func(-> v0)
+codegen_ir : func(->)
 {
 	if(args_should_skip_ir())
 	{
@@ -46,7 +46,7 @@ codegen_ir : func(-> v0)
 	}
 };
 
-codegen_ir_global : func(var : variable_t mut? -> v0)
+codegen_ir_global : func(var : variable_t mut? ->)
 {
 	if((var.type != ty.invalid) && (var.storage.tag != val_tag.invalid))
 	{
@@ -96,7 +96,7 @@ codegen_ir_global : func(var : variable_t mut? -> v0)
 	[val_pointer_get_displacement(storage_ref)] = 0;
 };
 
-codegen_ir_asm : func(as : assembly_t mut? -> v0)
+codegen_ir_asm : func(as : assembly_t mut? ->)
 {
 	myself : irval mut;
 
@@ -141,7 +141,7 @@ codegen_ir_asm : func(as : assembly_t mut? -> v0)
 	iras.custom_name_len = [ast_assembly_get_name_len(as.node)];
 };
 
-codegen_ir_funcsig : func(fn : function_t mut? -> v0)
+codegen_ir_funcsig : func(fn : function_t mut? ->)
 {
 	myself : irval mut;
 	irfn ::= ir_add_func(ref myself);
@@ -284,7 +284,7 @@ codegen_ir_funcsig : func(fn : function_t mut? -> v0)
 	fn.irfunc_idx = irfn.idx;
 };
 
-codegen_ir_funcdef : func(fn : function_t mut? -> v0)
+codegen_ir_funcdef : func(fn : function_t mut? ->)
 {
 	// set irpos
 	ir_position_end_of(fn.irfunc_idx, 0);
@@ -331,7 +331,7 @@ codegen_ir_funcdef : func(fn : function_t mut? -> v0)
 	}
 };
 
-codegen_node_callback : func(node : ast mut?, usrdata : v0? weak -> v0)
+codegen_node_callback : func(node : ast mut?, usrdata : v0? weak ->)
 {
 	ctx ::= usrdata@source_context mut?;
 	ctx.node = node;

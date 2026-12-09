@@ -1,4 +1,4 @@
-irfunc_legalisation_x64 : func(fn : irfunc mut?, fnx64 : x64func mut?, epilog_state : ir_lower_epilog_state mut? -> v0)
+irfunc_legalisation_x64 : func(fn : irfunc mut?, fnx64 : x64func mut?, epilog_state : ir_lower_epilog_state mut? ->)
 {
 	t : u64 mut := nanotime();
 	// iterate over all x64insts in the fnx64

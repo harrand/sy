@@ -32,7 +32,7 @@ irfunc : struct
 	scratch_counter : u64;
 };
 
-irfunc_add_param : func(fn : irfunc mut?, sz : irsz, out : irval mut? -> v0)
+irfunc_add_param : func(fn : irfunc mut?, sz : irsz, out : irval mut? ->)
 {
 	if(fn.params == zero)
 	{
@@ -57,7 +57,7 @@ irfunc_add_param : func(fn : irfunc mut?, sz : irsz, out : irval mut? -> v0)
 	[irval_reg_get_idx(out)] = idx;
 };
 
-irfunc_add_return : func(fn : irfunc mut?, sz : irsz -> v0)
+irfunc_add_return : func(fn : irfunc mut?, sz : irsz ->)
 {
 	if(fn.returns == zero)
 	{

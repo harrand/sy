@@ -71,7 +71,7 @@ x64_constraints_data_add_clobber : func(data : x64_constraints_data mut? -> x64v
 	return ptr;
 };
 
-x64_parse_reg : func(name : u8?, name_len : u64, out : x64val mut? -> v0)
+x64_parse_reg : func(name : u8?, name_len : u64, out : x64val mut? ->)
 {
 	i : u64 mut;
 	// invalid, no register input
@@ -108,7 +108,7 @@ x64_parse_reg : func(name : u8?, name_len : u64, out : x64val mut? -> v0)
 	err_end();
 };
 
-x64_parse_constraints : func(constraints : assembly_constraint mut?, constraints_len : u64, return_constraints : assembly_constraint mut?, return_constraints_len : u64, out : x64_constraints_data mut? -> v0)
+x64_parse_constraints : func(constraints : assembly_constraint mut?, constraints_len : u64, return_constraints : assembly_constraint mut?, return_constraints_len : u64, out : x64_constraints_data mut? ->)
 {
 	i : u64 mut;
 	cur : assembly_constraint mut? mut;
@@ -180,7 +180,7 @@ x64_parse_asm_breaks : func(ch : u8 -> bool)
 	return (ch == ' ') || (ch == '\t') || (ch == '\r') || (ch == '\n') || (ch == zero) || (ch == ',');
 };
 
-x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_count : u64 -> v0)
+x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_count : u64 ->)
 {
 	// $N is treated as [inputs # N] (you are free to pass zero for both if you dont need to support that special syntax)
 	cursor : u64 mut := 0;

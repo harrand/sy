@@ -6,7 +6,7 @@
 // - functions
 // - assemblies
 // and record a reference to their respective nodes within the whole program state 'prog'
-treewalk : func(s : source -> v0)
+treewalk : func(s : source ->)
 {
 	node ::= ref(prog_get_source(s).node);
 	i : u32 mut;
@@ -18,11 +18,11 @@ treewalk : func(s : source -> v0)
 	}
 };
 
-treewalk_stmt_none : func(stmt : ast mut?, s : source -> v0)
+treewalk_stmt_none : func(stmt : ast mut?, s : source ->)
 {
 };
 
-treewalk_stmt_none_but_warn : func(stmt : ast mut?, s : source -> v0)
+treewalk_stmt_none_but_warn : func(stmt : ast mut?, s : source ->)
 {
 	err_begin();
 	putzstr("the following expression is dead code, because the containing statement is not a context that undergoes code generation (for example, you are trying to call a function in a top-level statement, outside of another function) at \0");
@@ -33,7 +33,7 @@ treewalk_stmt_none_but_warn : func(stmt : ast mut?, s : source -> v0)
 	err_end();
 };
 
-treewalk_stmt_decl : func(stmt : ast mut?, s : source -> v0)
+treewalk_stmt_decl : func(stmt : ast mut?, s : source ->)
 {
 	name ::= [ast_decl_get_name(stmt)];
 	name_len ::= [ast_decl_get_name_len(stmt)];
@@ -47,7 +47,7 @@ treewalk_stmt_decl : func(stmt : ast mut?, s : source -> v0)
 	prog_add_global_variable(ref var);
 };
 
-treewalk_stmt_structure : func(stmt : ast mut?, s : source -> v0)
+treewalk_stmt_structure : func(stmt : ast mut?, s : source ->)
 {
 	structty : tydata mut;
 	structty.tag = tydata_tag.structure;
@@ -74,7 +74,7 @@ treewalk_stmt_structure : func(stmt : ast mut?, s : source -> v0)
 	ty_wrap(ref structty);
 };
 
-treewalk_stmt_function : func(stmt : ast mut?, s : source -> v0)
+treewalk_stmt_function : func(stmt : ast mut?, s : source ->)
 {
 	fn : function_t mut;
 	fn.node = stmt;
@@ -87,7 +87,7 @@ treewalk_stmt_function : func(stmt : ast mut?, s : source -> v0)
 	prog_add_function(ref fn);
 };
 
-treewalk_stmt_enumeration : func(stmt : ast mut?, s : source -> v0)
+treewalk_stmt_enumeration : func(stmt : ast mut?, s : source ->)
 {
 	enumty : tydata mut;
 	enumty.tag = tydata_tag.enumeration;
@@ -167,7 +167,7 @@ treewalk_stmt_enumeration : func(stmt : ast mut?, s : source -> v0)
 	ty_wrap(ref enumty);
 };
 
-treewalk_stmt_assembly : func(stmt : ast mut?, s : source -> v0)
+treewalk_stmt_assembly : func(stmt : ast mut?, s : source ->)
 {
 	name ::= [ast_assembly_get_name(stmt)];
 	name_len ::= [ast_assembly_get_name_len(stmt)];
@@ -188,7 +188,7 @@ treewalk_stmt_assembly : func(stmt : ast mut?, s : source -> v0)
 	prog_add_assembly(ref as);
 };
 
-treewalk_stmt_if : func(stmt : ast mut?, s : source -> v0)
+treewalk_stmt_if : func(stmt : ast mut?, s : source ->)
 {
 	body ::= ast_if_get_body(stmt);
 	body_count : u32 mut := ast_if_get_body_count(stmt);
@@ -223,7 +223,7 @@ treewalk_stmt_if : func(stmt : ast mut?, s : source -> v0)
 	}
 };
 
-treewalk_stmt_tbl ::= func(stmt : ast mut?, s : source -> v0)[countof ast_stmt_tag]
+treewalk_stmt_tbl ::= func(stmt : ast mut?, s : source ->)[countof ast_stmt_tag]
 {
 	.0 := treewalk_stmt_none_but_warn;
 	.1 := treewalk_stmt_decl;

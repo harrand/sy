@@ -18,14 +18,14 @@ irreloc_list : struct
 	cap : u64;
 };
 
-irreloc_list_empty : func(list : irreloc_list mut? -> v0)
+irreloc_list_empty : func(list : irreloc_list mut? ->)
 {
 	list.data = zero;
 	list.count = 0;
 	list.cap = 0;
 };
 
-irreloc_list_append : func(list : irreloc_list mut?, reloc : irreloc mut? -> v0)
+irreloc_list_append : func(list : irreloc_list mut?, reloc : irreloc mut? ->)
 {
 	if(list.data == zero)
 	{

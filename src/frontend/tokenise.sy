@@ -96,7 +96,7 @@ tokenise_state : struct
 	cur_begin : u64;
 };
 
-tokenise_state_reset : func(state : tokenise_state mut? -> v0)
+tokenise_state_reset : func(state : tokenise_state mut? ->)
 {
 	state.cur_tbl = ref lex_main;
 	state.cur_begin = state.cursor;
@@ -107,7 +107,7 @@ tokenise_done : func(state : tokenise_state mut? -> bool)
 	return state.cursor >= prog_get_source(state.src).src_len;
 };
 
-tokenise_step : func(state : tokenise_state mut? -> v0)
+tokenise_step : func(state : tokenise_state mut? ->)
 {
 	f ::= prog_get_source(state.src);
 	entry : lex_entry mut? := state.cur_tbl.tbl # [f.src # state.cursor];
@@ -155,7 +155,7 @@ tokenise_step : func(state : tokenise_state mut? -> v0)
 	}
 };
 
-tokenise : func(toks : token_buffer mut?, s : source -> v0)
+tokenise : func(toks : token_buffer mut?, s : source ->)
 {
 	srcfile ::= prog_get_source(s);
 
@@ -178,7 +178,7 @@ tokenise : func(toks : token_buffer mut?, s : source -> v0)
 	}
 };
 
-token_buffer_append : func(toks : token_buffer mut?, tok : token? -> v0)
+token_buffer_append : func(toks : token_buffer mut?, tok : token? ->)
 {
 	if(toks.tokens == zero)
 	{
@@ -197,7 +197,7 @@ token_buffer_append : func(toks : token_buffer mut?, tok : token? -> v0)
 	toks.tokens_count = (toks.tokens_count + 1);
 };
 
-dump_a_token : func(t : token?, src : u8?, src_len : u64 -> v0)
+dump_a_token : func(t : token?, src : u8?, src_len : u64 ->)
 {
 	putzstr("token \0");
 	putuint(t.tag@s64);
@@ -206,7 +206,7 @@ dump_a_token : func(t : token?, src : u8?, src_len : u64 -> v0)
 	putzstr("\n\0");
 };
 
-dump_tokens : func(toks : token_buffer mut?, src : u8?, src_len : u64 -> v0)
+dump_tokens : func(toks : token_buffer mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("\ntokens count: \0");
 	putuint(toks.tokens_count);

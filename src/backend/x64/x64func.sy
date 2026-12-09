@@ -17,7 +17,7 @@ x64func : struct
 	stack_slot_cap : u64;
 };
 
-x64func_add_stack_slot : func(fn : x64func mut?, from : x64val mut?, to : x64val mut? -> v0)
+x64func_add_stack_slot : func(fn : x64func mut?, from : x64val mut?, to : x64val mut? ->)
 {
 	if((fn.stack_slot_froms == zero) || (fn.stack_slot_tos == zero))
 	{
@@ -41,7 +41,7 @@ x64func_add_stack_slot : func(fn : x64func mut?, from : x64val mut?, to : x64val
 	fn.stack_slot_count = fn.stack_slot_count + 1;
 };
 
-x64func_add_inst_at : func(fn : x64func mut?, inst : x64inst mut?, idx : u64 -> v0)
+x64func_add_inst_at : func(fn : x64func mut?, inst : x64inst mut?, idx : u64 ->)
 {
 	if(fn.insts == zero)
 	{

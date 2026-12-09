@@ -25,7 +25,7 @@ ir_add_func : func(out : irval mut? -> irfunc mut?)
 	return ret;
 };
 
-ir_apply_function_attrib : func(attrib : irfunc_attrib -> v0)
+ir_apply_function_attrib : func(attrib : irfunc_attrib ->)
 {
 	attrib_ptr ::= ref(ir_current_func().attribs);
 	[attrib_ptr] = [attrib_ptr] | attrib;
@@ -43,7 +43,7 @@ ir_add_asm : func(out : irval mut?, params : irsz mut?, params_count : u64, ret 
 	return iras;
 };
 
-ir_new_reg_of : func(sz : irsz, out : irval mut? -> v0)
+ir_new_reg_of : func(sz : irsz, out : irval mut? ->)
 {
 	out.tag = irval_tag.reg;
 	[irval_reg_get_sz(out)] = sz;
@@ -52,7 +52,7 @@ ir_new_reg_of : func(sz : irsz, out : irval mut? -> v0)
 	fn.counter = fn.counter + 1;
 };
 
-ir_new_scratch_reg_of : func(fn : irfunc mut?, sz : irsz, out : irval mut? -> v0)
+ir_new_scratch_reg_of : func(fn : irfunc mut?, sz : irsz, out : irval mut? ->)
 {
 	out.tag = irval_tag.reg;
 	[irval_reg_get_sz(out)] = sz;
@@ -66,12 +66,12 @@ ir_current_blk : func(-> irblk mut?)
 	return ir_current_func().blks # irapi.blkpos;
 };
 
-ir_add_param : func(sz : irsz, out : irval mut? -> v0)
+ir_add_param : func(sz : irsz, out : irval mut? ->)
 {
 	irfunc_add_param(ir_current_func(), sz, out);
 };
 
-ir_add_return : func(sz : irsz -> v0)
+ir_add_return : func(sz : irsz ->)
 {
 	irfunc_add_return(ir_current_func(), sz);
 };
@@ -90,13 +90,13 @@ ir_add_glob : func(data : u8 mut? weak, size : u64, is_mut : bool, out : irval m
 	return irprog_add_glob(ref(irapi.prog), data, size, is_mut, out);
 };
 
-ir_add_instruction : func(inst : irinst mut? -> v0)
+ir_add_instruction : func(inst : irinst mut? ->)
 {
 	irblk_add_inst_at(ir_current_func(), ir_current_blk(), inst, irapi.instpos);
 	irapi.instpos = irapi.instpos + 1;
 };
 
-ir_delete_instruction : func(-> v0)
+ir_delete_instruction : func(->)
 {
 	blk ::= ir_current_blk();
 	cpydst ::= blk.insts # irapi.instpos;
@@ -114,40 +114,40 @@ ir_current_instruction : func(-> irinst mut?)
 	return ir_current_blk().insts # (irapi.instpos - 1);
 };
 
-ir_position_beginning_of_blk : func(blkidx : u64 -> v0)
+ir_position_beginning_of_blk : func(blkidx : u64 ->)
 {
 	irapi.blkpos = blkidx;
 	irapi.instpos = 0;
 };
 
-ir_position_end_of_blk : func(blkidx : u64 -> v0)
+ir_position_end_of_blk : func(blkidx : u64 ->)
 {
 	irapi.blkpos = blkidx;
 	irapi.instpos = ir_current_blk().insts_count;
 };
 
-ir_position_beginning_of : func(funcidx : u64, blkidx : u64 -> v0)
+ir_position_beginning_of : func(funcidx : u64, blkidx : u64 ->)
 {
 	irapi.funcpos = funcidx;
 	irapi.blkpos = blkidx;
 	irapi.instpos = 0;
 };
 
-ir_position_end_of : func(funcidx : u64, blkidx : u64 -> v0)
+ir_position_end_of : func(funcidx : u64, blkidx : u64 ->)
 {
 	irapi.funcpos = funcidx;
 	irapi.blkpos = blkidx;
 	irapi.instpos = ir_current_blk().insts_count;
 };
 
-ir_position_before : func(funcidx : u64, blkidx : u64, instidx : u64 -> v0)
+ir_position_before : func(funcidx : u64, blkidx : u64, instidx : u64 ->)
 {
 	irapi.funcpos = funcidx;
 	irapi.blkpos = blkidx;
 	irapi.instpos = instidx;
 };
 
-ir_position_after : func(funcidx : u64, blkidx : u64, instidx : u64 -> v0)
+ir_position_after : func(funcidx : u64, blkidx : u64, instidx : u64 ->)
 {
 	irapi.funcpos = funcidx;
 	irapi.blkpos = blkidx;

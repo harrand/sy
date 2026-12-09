@@ -1,4 +1,4 @@
-optimise_x64func : func(fn : irfunc mut?, fnx64 : x64func mut? -> v0)
+optimise_x64func : func(fn : irfunc mut?, fnx64 : x64func mut? ->)
 {
 	if(prog.opt@s64 <= program_optimisation.O0@s64)
 	{
@@ -32,7 +32,7 @@ x64_optimise_current_inst_is_noop : func(-> bool)
 	return false;
 };
 
-x64_insert_plusminus1_with_incdec : func(inst : x64inst mut? -> v0)
+x64_insert_plusminus1_with_incdec : func(inst : x64inst mut? ->)
 {
 	op1 ::= inst.operands # 1;
 	if((op1.tag == x64val_tag.imm) && x64val_imm_compare_unsigned_equal(op1, 1))
@@ -50,7 +50,7 @@ x64_insert_plusminus1_with_incdec : func(inst : x64inst mut? -> v0)
 	}
 };
 
-x64_replace_movzero_with_xor : func(inst : x64inst mut? -> v0)
+x64_replace_movzero_with_xor : func(inst : x64inst mut? ->)
 {
 	if(inst.tag == x64inst_tag.mov)
 	{

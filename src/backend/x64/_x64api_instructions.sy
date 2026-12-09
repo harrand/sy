@@ -1,11 +1,11 @@
-x64_nop : func(-> v0)
+x64_nop : func(->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.nop;
 	x64_add_instruction(ref inst);
 };
 
-x64_mov : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_mov : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.mov;
@@ -14,7 +14,7 @@ x64_mov : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movsx : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movsx : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movsx;
@@ -23,7 +23,7 @@ x64_movsx : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movzx : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movzx : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movzx;
@@ -32,7 +32,7 @@ x64_movzx : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movd : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movd : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movd;
@@ -41,7 +41,7 @@ x64_movd : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movq : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movq : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movq;
@@ -50,7 +50,7 @@ x64_movq : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movss : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movss : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movss;
@@ -59,7 +59,7 @@ x64_movss : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movsd : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movsd : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movsd;
@@ -68,7 +68,7 @@ x64_movsd : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_push : func(op : x64val mut? -> v0)
+x64_push : func(op : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.push;
@@ -76,7 +76,7 @@ x64_push : func(op : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_pop : func(op : x64val mut? -> v0)
+x64_pop : func(op : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.pop;
@@ -84,49 +84,49 @@ x64_pop : func(op : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_cbw : func(-> v0)
+x64_cbw : func(->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cbw;
 	x64_add_instruction(ref inst);
 };
 
-x64_cwde : func(-> v0)
+x64_cwde : func(->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cwde;
 	x64_add_instruction(ref inst);
 };
 
-x64_cdqe : func(-> v0)
+x64_cdqe : func(->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cdqe;
 	x64_add_instruction(ref inst);
 };
 
-x64_cwd : func(-> v0)
+x64_cwd : func(->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cwd;
 	x64_add_instruction(ref inst);
 };
 
-x64_cdq : func(-> v0)
+x64_cdq : func(->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cdq;
 	x64_add_instruction(ref inst);
 };
 
-x64_cqo : func(-> v0)
+x64_cqo : func(->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cqo;
 	x64_add_instruction(ref inst);
 };
 
-x64_inc : func(op : x64val mut? -> v0)
+x64_inc : func(op : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.inc;
@@ -134,7 +134,7 @@ x64_inc : func(op : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_dec : func(op : x64val mut? -> v0)
+x64_dec : func(op : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.dec;
@@ -142,7 +142,7 @@ x64_dec : func(op : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_neg : func(op : x64val mut? -> v0)
+x64_neg : func(op : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.neg;
@@ -150,7 +150,7 @@ x64_neg : func(op : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_not : func(op : x64val mut? -> v0)
+x64_not : func(op : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.not;
@@ -158,7 +158,7 @@ x64_not : func(op : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_lea : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_lea : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.lea;
@@ -167,7 +167,7 @@ x64_lea : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_add : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_add : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.add;
@@ -176,7 +176,7 @@ x64_add : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_sub : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_sub : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.sub;
@@ -185,7 +185,7 @@ x64_sub : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_mul : func(op : x64val mut? -> v0)
+x64_mul : func(op : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.mul;
@@ -193,7 +193,7 @@ x64_mul : func(op : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_imul : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_imul : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.imul;
@@ -202,7 +202,7 @@ x64_imul : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_imul1 : func(rm : x64val mut? -> v0)
+x64_imul1 : func(rm : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.imul;
@@ -210,7 +210,7 @@ x64_imul1 : func(rm : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_div : func(op : x64val mut? -> v0)
+x64_div : func(op : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.div;
@@ -218,7 +218,7 @@ x64_div : func(op : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_idiv : func(op : x64val mut? -> v0)
+x64_idiv : func(op : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.idiv;
@@ -226,7 +226,7 @@ x64_idiv : func(op : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_xor : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_xor : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.xor;
@@ -235,7 +235,7 @@ x64_xor : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_or : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_or : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.or;
@@ -244,7 +244,7 @@ x64_or : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_and : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_and : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.and;
@@ -253,7 +253,7 @@ x64_and : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_shl : func(lhs : x64val mut?, rhs : x64val mut? -> v0)
+x64_shl : func(lhs : x64val mut?, rhs : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.shl;
@@ -262,7 +262,7 @@ x64_shl : func(lhs : x64val mut?, rhs : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_sar : func(lhs : x64val mut?, rhs : x64val mut? -> v0)
+x64_sar : func(lhs : x64val mut?, rhs : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.sar;
@@ -271,7 +271,7 @@ x64_sar : func(lhs : x64val mut?, rhs : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_shr : func(lhs : x64val mut?, rhs : x64val mut? -> v0)
+x64_shr : func(lhs : x64val mut?, rhs : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.shr;
@@ -280,7 +280,7 @@ x64_shr : func(lhs : x64val mut?, rhs : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_call : func(callee : x64val mut? -> v0)
+x64_call : func(callee : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.call;
@@ -288,7 +288,7 @@ x64_call : func(callee : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jmp : func(loc : x64val mut? -> v0)
+x64_jmp : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jmp;
@@ -296,7 +296,7 @@ x64_jmp : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jz : func(loc : x64val mut? -> v0)
+x64_jz : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jz;
@@ -304,7 +304,7 @@ x64_jz : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jnz : func(loc : x64val mut? -> v0)
+x64_jnz : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jnz;
@@ -312,7 +312,7 @@ x64_jnz : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jl : func(loc : x64val mut? -> v0)
+x64_jl : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jl;
@@ -320,7 +320,7 @@ x64_jl : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jle : func(loc : x64val mut? -> v0)
+x64_jle : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jle;
@@ -328,7 +328,7 @@ x64_jle : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jg : func(loc : x64val mut? -> v0)
+x64_jg : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jg;
@@ -336,7 +336,7 @@ x64_jg : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jge : func(loc : x64val mut? -> v0)
+x64_jge : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jge;
@@ -344,7 +344,7 @@ x64_jge : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jb : func(loc : x64val mut? -> v0)
+x64_jb : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jb;
@@ -352,7 +352,7 @@ x64_jb : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jbe : func(loc : x64val mut? -> v0)
+x64_jbe : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jbe;
@@ -360,7 +360,7 @@ x64_jbe : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_ja : func(loc : x64val mut? -> v0)
+x64_ja : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.ja;
@@ -368,7 +368,7 @@ x64_ja : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jae : func(loc : x64val mut? -> v0)
+x64_jae : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jae;
@@ -376,7 +376,7 @@ x64_jae : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_js : func(loc : x64val mut? -> v0)
+x64_js : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.js;
@@ -384,7 +384,7 @@ x64_js : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_jo : func(loc : x64val mut? -> v0)
+x64_jo : func(loc : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.jo;
@@ -392,7 +392,7 @@ x64_jo : func(loc : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_test : func(lhs : x64val mut?, rhs : x64val mut? -> v0)
+x64_test : func(lhs : x64val mut?, rhs : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.test;
@@ -401,7 +401,7 @@ x64_test : func(lhs : x64val mut?, rhs : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_cmp : func(lhs : x64val mut?, rhs : x64val mut? -> v0)
+x64_cmp : func(lhs : x64val mut?, rhs : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cmp;
@@ -410,7 +410,7 @@ x64_cmp : func(lhs : x64val mut?, rhs : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_setz : func(dst : x64val mut? -> v0)
+x64_setz : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.setz;
@@ -418,7 +418,7 @@ x64_setz : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_setnz : func(dst : x64val mut? -> v0)
+x64_setnz : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.setnz;
@@ -426,7 +426,7 @@ x64_setnz : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_setl : func(dst : x64val mut? -> v0)
+x64_setl : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.setl;
@@ -434,7 +434,7 @@ x64_setl : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_setle : func(dst : x64val mut? -> v0)
+x64_setle : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.setle;
@@ -442,7 +442,7 @@ x64_setle : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_setg : func(dst : x64val mut? -> v0)
+x64_setg : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.setg;
@@ -450,7 +450,7 @@ x64_setg : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_setge : func(dst : x64val mut? -> v0)
+x64_setge : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.setge;
@@ -458,7 +458,7 @@ x64_setge : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_setb : func(dst : x64val mut? -> v0)
+x64_setb : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.setb;
@@ -466,7 +466,7 @@ x64_setb : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_setbe : func(dst : x64val mut? -> v0)
+x64_setbe : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.setbe;
@@ -474,7 +474,7 @@ x64_setbe : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_seta : func(dst : x64val mut? -> v0)
+x64_seta : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.seta;
@@ -482,7 +482,7 @@ x64_seta : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_setae : func(dst : x64val mut? -> v0)
+x64_setae : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.setae;
@@ -490,7 +490,7 @@ x64_setae : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_sets : func(dst : x64val mut? -> v0)
+x64_sets : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.sets;
@@ -498,7 +498,7 @@ x64_sets : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_seto : func(dst : x64val mut? -> v0)
+x64_seto : func(dst : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.seto;
@@ -506,14 +506,14 @@ x64_seto : func(dst : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_ret : func(-> v0)
+x64_ret : func(->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.ret;
 	x64_add_instruction(ref inst);
 };
 
-x64_cvtsi2ss : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_cvtsi2ss : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cvtsi2ss;
@@ -522,7 +522,7 @@ x64_cvtsi2ss : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_cvtsi2sd : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_cvtsi2sd : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cvtsi2sd;
@@ -531,7 +531,7 @@ x64_cvtsi2sd : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_cvttss2si : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_cvttss2si : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cvttss2si;
@@ -540,7 +540,7 @@ x64_cvttss2si : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_cvttsd2si : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_cvttsd2si : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.cvttsd2si;
@@ -549,7 +549,7 @@ x64_cvttsd2si : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_addss : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_addss : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.addss;
@@ -558,7 +558,7 @@ x64_addss : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_addsd : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_addsd : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.addsd;
@@ -567,7 +567,7 @@ x64_addsd : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_subss : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_subss : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.subss;
@@ -576,7 +576,7 @@ x64_subss : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_subsd : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_subsd : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.subsd;
@@ -585,7 +585,7 @@ x64_subsd : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_mulss : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_mulss : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.mulss;
@@ -594,7 +594,7 @@ x64_mulss : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_mulsd : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_mulsd : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.mulsd;
@@ -603,7 +603,7 @@ x64_mulsd : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_divss : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_divss : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.divss;
@@ -612,7 +612,7 @@ x64_divss : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_divsd : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_divsd : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.divsd;
@@ -621,7 +621,7 @@ x64_divsd : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movaps : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movaps : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movaps;
@@ -630,7 +630,7 @@ x64_movaps : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movapd : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movapd : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movapd;
@@ -639,7 +639,7 @@ x64_movapd : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movdqa : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movdqa : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movdqa;
@@ -648,7 +648,7 @@ x64_movdqa : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movups : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movups : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movups;
@@ -657,7 +657,7 @@ x64_movups : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movupd : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movupd : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movupd;
@@ -666,7 +666,7 @@ x64_movupd : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_movdqu : func(dst : x64val mut?, src : x64val mut? -> v0)
+x64_movdqu : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.movdqu;
@@ -675,21 +675,21 @@ x64_movdqu : func(dst : x64val mut?, src : x64val mut? -> v0)
 	x64_add_instruction(ref inst);
 };
 
-x64_syscall : func(-> v0)
+x64_syscall : func(->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.syscall;
 	x64_add_instruction(ref inst);
 };
 
-x64_int3 : func(-> v0)
+x64_int3 : func(->)
 {
 	inst : x64inst mut := zero;
 	inst.tag = x64inst_tag.int3;
 	x64_add_instruction(ref inst);
 };
 
-x64_custom : func(custom_tag : s64 weak, operands : x64val mut?, operands_count : u64 -> v0)
+x64_custom : func(custom_tag : s64 weak, operands : x64val mut?, operands_count : u64 ->)
 {
 	inst : x64inst mut := zero;
 	tagbase : x64inst_tag := x64inst_tag.custom;

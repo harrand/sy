@@ -16,7 +16,7 @@ find_build_region : func(node : ast mut?, name : u8?, name_len : u64 -> ast mut?
 
 // go through the build region and interpret its contents as compile-time build instructions. this has a passing resemblence to code generation using the val system, and even tries to re-use a bunch of its code. but it has a handful of special-cases and restrictions because of course its build time.
 // for example, as there is no ABI, you cant get the sizeof/alignof types
-execute_build_region : func(src : source, region_node : ast mut?, rel : file, scope : scope_t mut? -> v0)
+execute_build_region : func(src : source, region_node : ast mut?, rel : file, scope : scope_t mut? ->)
 {
 	new_scope : scope_t mut := zero;
 	build_scope : scope_t mut? mut := scope;
@@ -42,19 +42,19 @@ execute_build_region : func(src : source, region_node : ast mut?, rel : file, sc
 };
 
 // val_from_node_stmt but for a build region
-execute_build_inst_stmt : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_stmt : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	[execute_build_inst_tbl # [ast_stmt_get_tag(ctx.node)]@s64](ctx, rel, scope, out);
 };
 
 // val_from_node_expr but for a build region
-execute_build_inst_expr : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_expr : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	[execute_build_inst_expr_tbl # [ast_expr_get_tag(ctx.node)]@s64](ctx, rel, scope, out);
 };
 
 // val_from_node_stmt_decl but for a build region. the hoisting behaviour only exists in the runtime codegen; here we generate new variable_t's on-the-fly and add them to our scope representing the current build region.
-execute_build_inst_decl : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_decl : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	name ::= [ast_decl_get_name(ctx.node)];
 	name_len ::= [ast_decl_get_name_len(ctx.node)];
@@ -97,17 +97,17 @@ execute_build_inst_decl : func(ctx : source_context mut?, rel : file, scope : sc
 	scope_add_variable(scope, ref var);
 };
 
-execute_build_inst_enum : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_enum : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	treewalk_stmt_enumeration(ctx.node, ctx.src);
 };
 
-execute_build_inst_symbol : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_symbol : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	val_from_node_expr_symbol_from_scope(ctx, scope, out);
 };
 
-execute_build_inst_literal : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_literal : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	tag ::= [ast_literal_get_tag(ctx.node)];
 	if(tag == ast_literal_tag.string)
@@ -119,7 +119,7 @@ execute_build_inst_literal : func(ctx : source_context mut?, rel : file, scope :
 	val_from_node_expr_literal(ctx, out);
 };
 
-execute_build_inst_unop : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_unop : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	operand_val : val mut;
 
@@ -129,7 +129,7 @@ execute_build_inst_unop : func(ctx : source_context mut?, rel : file, scope : sc
 	[val_from_node_expr_unop_tbl # [ast_unop_get_tag(ctx.node)]@s64](ref operand_val, ctx, out);
 };
 
-execute_build_inst_biop : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_biop : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	lhs_node ::= ast_biop_get_lhs(ctx.node);
 
@@ -162,7 +162,7 @@ execute_build_inst_biop : func(ctx : source_context mut?, rel : file, scope : sc
 	[val_from_node_expr_biop_tbl # [ast_biop_get_tag(ctx.node)]@s64](lhs_node, rhs_node, ref lhs_val, ref rhs_val, ctx, out);
 };
 
-execute_build_inst_call : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_call : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	callee ::= ast_call_get_callee(ctx.node);
 	if([ast_expr_get_tag(callee)] != ast_expr_tag.symbol)
@@ -209,12 +209,12 @@ execute_build_inst_call : func(ctx : source_context mut?, rel : file, scope : sc
 	}
 };
 
-execute_build_inst_field : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_field : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	val_from_node_expr_field(ctx, out);
 };
 
-execute_build_inst_invalid : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_invalid : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	err_begin();
 	putzstr("statement is not a valid build instruction\n\0");
@@ -222,7 +222,7 @@ execute_build_inst_invalid : func(ctx : source_context mut?, rel : file, scope :
 	err_end();
 };
 
-execute_build_inst_if_stmt : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_inst_if_stmt : func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	// get the condition and evaluate it immediately
 	// if its truthy, then execute the if-body
@@ -257,7 +257,7 @@ execute_build_inst_if_stmt : func(ctx : source_context mut?, rel : file, scope :
 	}
 };
 
-execute_build_inst_tbl ::= func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)[countof ast_stmt_tag]
+execute_build_inst_tbl ::= func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)[countof ast_stmt_tag]
 {
 	.0 := execute_build_inst_expr;
 	.1 := execute_build_inst_decl;
@@ -275,7 +275,7 @@ execute_build_inst_tbl ::= func(ctx : source_context mut?, rel : file, scope : s
 	.13 := execute_build_inst_invalid;
 };
 
-execute_build_inst_expr_tbl ::= func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)[countof ast_expr_tag]
+execute_build_inst_expr_tbl ::= func(ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)[countof ast_expr_tag]
 {
 	.0 := execute_build_inst_symbol;
 	.1 := execute_build_inst_literal;
@@ -293,7 +293,7 @@ execute_build_inst_expr_tbl ::= func(ctx : source_context mut?, rel : file, scop
 	.13 := execute_build_inst_invalid;
 };
 
-build_make_string_literal : func(chars : u8?, chars_len : u64, out : val mut? -> v0)
+build_make_string_literal : func(chars : u8?, chars_len : u64, out : val mut? ->)
 {
 	out.tag = val_tag.aggregate;
 	mems : val mut? := arena_alloc(scratch_arena, chars_len * sizeof val);
@@ -337,7 +337,7 @@ build_try_get_string_literal : func(v : val mut?, chars_out : u8 mut? mut?, char
 	return true;
 };
 
-build_must_get_string_literal : func(v : val mut?, chars_out : u8 mut? mut?, chars_len_out : u64 mut? -> v0)
+build_must_get_string_literal : func(v : val mut?, chars_out : u8 mut? mut?, chars_len_out : u64 mut? ->)
 {
 	if(!build_try_get_string_literal(v, chars_out, chars_len_out))
 	{
@@ -347,7 +347,7 @@ build_must_get_string_literal : func(v : val mut?, chars_out : u8 mut? mut?, cha
 	}
 };
 
-execute_build_builtin_add_source_file : func(param : val mut?, rel : file -> v0)
+execute_build_builtin_add_source_file : func(param : val mut?, rel : file ->)
 {
 	path_data : u8 mut? mut;
 	path_len : u64 mut;
@@ -356,7 +356,7 @@ execute_build_builtin_add_source_file : func(param : val mut?, rel : file -> v0)
 	add_source_file(zstr2path(path_zstr), rel, true);
 };
 
-execute_build_builtin_add_build_file : func(params : val mut?, params_count : u64, rel : file -> v0)
+execute_build_builtin_add_build_file : func(params : val mut?, params_count : u64, rel : file ->)
 {
 	path_data : u8 mut? mut;
 	path_len : u64 mut;
@@ -373,7 +373,7 @@ execute_build_builtin_add_build_file : func(params : val mut?, params_count : u6
 	add_build_file(the_path, target_data, target_len, actual_rel);
 };
 
-execute_build_builtin_add_source_directory : func(param : val mut?, rel : file -> v0)
+execute_build_builtin_add_source_directory : func(param : val mut?, rel : file ->)
 {
 	path_data : u8 mut? mut;
 	path_len : u64 mut;
@@ -392,7 +392,7 @@ build_builtin_add_source_directory_callback : func(child_path : path, usrdata : 
 	return true;
 };
 
-execute_build_builtin_add_source_directory_recursive : func(param : val mut?, rel : file -> v0)
+execute_build_builtin_add_source_directory_recursive : func(param : val mut?, rel : file ->)
 {
 	path_data : u8 mut? mut;
 	path_len : u64 mut;
@@ -437,7 +437,7 @@ build_builtin_add_source_directory_recursive_callback : func(child_path : path, 
 	return true;
 };
 
-execute_build_builtin_prebuild_command : func(param : val mut?, rel : file, out : val mut? -> v0)
+execute_build_builtin_prebuild_command : func(param : val mut?, rel : file, out : val mut? ->)
 {
 	cmd_data : u8 mut? mut;
 	cmd_len : u64 mut;
@@ -451,7 +451,7 @@ execute_build_builtin_prebuild_command : func(param : val mut?, rel : file, out 
 	[val_scalar_get_displacement(out)] = 0;
 };
 
-execute_build_builtin_postbuild_command : func(param : val mut?, rel : file, out : val mut? -> v0)
+execute_build_builtin_postbuild_command : func(param : val mut?, rel : file, out : val mut? ->)
 {
 	cmd_data : u8 mut? mut;
 	cmd_len : u64 mut;
@@ -465,29 +465,29 @@ execute_build_builtin_postbuild_command : func(param : val mut?, rel : file, out
 	prog_add_postbuild_command(ref cmd);
 };
 
-execute_build_builtin_set_optimization : func(param : val mut? -> v0)
+execute_build_builtin_set_optimization : func(param : val mut? ->)
 {
 	opt_irval ::= val_scalar_get_irval(param);
 	prog.opt = [irval_imm_get_integer(opt_irval)]@program_optimisation;
 };
 
-execute_build_builtin_debug_symbols : func(param : val mut? -> v0)
+execute_build_builtin_debug_symbols : func(param : val mut? ->)
 {
 	opt_irval ::= val_scalar_get_irval(param);
 	prog.debug_symbols = ([irval_imm_get_integer(opt_irval)] != 0);
 };
 
-execute_build_builtin_output_directory : func(param : val mut? -> v0)
+execute_build_builtin_output_directory : func(param : val mut? ->)
 {
 	build_must_get_string_literal(param, ref(prog.output_dir.data), ref(prog.output_dir.len));
 };
 
-execute_build_builtin_output_name : func(param : val mut? -> v0)
+execute_build_builtin_output_name : func(param : val mut? ->)
 {
 	build_must_get_string_literal(param, ref(prog.output_name.data), ref(prog.output_name.len));
 };
 
-execute_build_builtin_assert : func(param : val mut?, ctx : source_context mut? -> v0)
+execute_build_builtin_assert : func(param : val mut?, ctx : source_context mut? ->)
 {
 	the_irval ::= val_scalar_get_irval(param);
 	if([irval_imm_get_integer(the_irval)] == 0)
@@ -499,7 +499,7 @@ execute_build_builtin_assert : func(param : val mut?, ctx : source_context mut? 
 	}
 };
 
-execute_build_builtin_define : func(param_node : ast mut?, ctx : source_context mut?, scope : scope_t mut? -> v0)
+execute_build_builtin_define : func(param_node : ast mut?, ctx : source_context mut?, scope : scope_t mut? ->)
 {
 	// assume param_node is a symbol expression
 	name ::= [ast_symbol_get_data(param_node)];
@@ -519,7 +519,7 @@ execute_build_builtin_define : func(param_node : ast mut?, ctx : source_context 
 	prog_add_global_variable(the_var);
 };
 
-execute_build_builtin : func(name : u8?, name_len : u64, params : val mut?, params_count : u64, ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? -> v0)
+execute_build_builtin : func(name : u8?, name_len : u64, params : val mut?, params_count : u64, ctx : source_context mut?, rel : file, scope : scope_t mut?, out : val mut? ->)
 {
 	if(streql(name, name_len, "add_source_file", 15))
 	{

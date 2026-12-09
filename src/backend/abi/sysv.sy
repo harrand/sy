@@ -1,9 +1,9 @@
-abi_chunk_tys_sysv : func(tys : ty?, tys_count : u64, out_chunks : abi_chunk mut? mut?, out_chunks_count : u64 mut?, ar : arena mut? -> v0)
+abi_chunk_tys_sysv : func(tys : ty?, tys_count : u64, out_chunks : abi_chunk mut? mut?, out_chunks_count : u64 mut?, ar : arena mut? ->)
 {
 	abi_chunk_tys_sy64(tys, tys_count, out_chunks, out_chunks_count, ar);
 };
 
-abi_calibrate_structure_chunks_sysv : func(chunks : abi_chunk mut?, chunks_count : u64, struct_type : ty -> v0)
+abi_calibrate_structure_chunks_sysv : func(chunks : abi_chunk mut?, chunks_count : u64, struct_type : ty ->)
 {
 	abi_calibrate_structure_chunks_sy64(chunks, chunks_count, struct_type);
 };
@@ -23,7 +23,7 @@ abi_offsetof_struct_sysv : func(type : ty, idx : u64 -> u64)
 	return abi_offsetof_struct_sy64(type, idx);
 };
 
-abi_serialise_val_to_sysv : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
+abi_serialise_val_to_sysv : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? ->)
 {
 	abi_serialise_val_to_sy64(w, v, ctx, relocs);
 };

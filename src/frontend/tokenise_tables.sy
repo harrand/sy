@@ -31,7 +31,7 @@ lex_newtable : func(-> lex_table mut?)
 	return ret;
 };
 
-lex_init : func(-> v0)
+lex_init : func(->)
 {
 	lex_init_main();
 	lex_init_symbol_continuation();
@@ -123,7 +123,7 @@ lex_binary : lex_table mut := zero; // base-2 number
 lex_precomment : lex_table mut := zero; // the '//' part preceding comment body
 lex_comment : lex_table mut := zero; // all chars proceeding a comment '//' up until the end of the current line
 
-lex_init_main : func(-> v0)
+lex_init_main : func(->)
 {
 	// note: the lex_installs overwrite any entries existing in here.
 	out : lex_entry mut;
@@ -241,7 +241,7 @@ lex_init_main : func(-> v0)
 	[lex_main.tbl # '_'] = out;
 };
 
-lex_install_symbol_continuation : func(tbl : lex_table mut? -> v0)
+lex_install_symbol_continuation : func(tbl : lex_table mut? ->)
 {
 	// what can continue a symbol?
 	out : lex_entry mut;
@@ -329,12 +329,12 @@ lex_install_symbol_continuation : func(tbl : lex_table mut? -> v0)
 	[tbl.tbl # '9'] = out;
 };
 
-lex_init_symbol_continuation : func(-> v0)
+lex_init_symbol_continuation : func(->)
 {
 	lex_install_symbol_continuation(ref(lex_symbol_continuation));
 };
 
-lex_init_string_literal : func(-> v0)
+lex_init_string_literal : func(->)
 {
 	// "...
 	out : lex_entry mut;
@@ -355,7 +355,7 @@ lex_init_string_literal : func(-> v0)
 	[lex_string_literal.tbl # '"'] = out;
 };
 
-lex_init_char_literal : func(-> v0)
+lex_init_char_literal : func(->)
 {
 	// '...
 	out : lex_entry mut;
@@ -376,7 +376,7 @@ lex_init_char_literal : func(-> v0)
 	[lex_char_literal.tbl # 39] = out;
 };
 
-lex_init_number_prefix : func(-> v0)
+lex_init_number_prefix : func(->)
 {
 	// 0...
 	out : lex_entry mut;
@@ -414,7 +414,7 @@ lex_init_number_prefix : func(-> v0)
 	[lex_number_prefix.tbl # '.'] = out;
 };
 
-lex_init_decimal : func(-> v0)
+lex_init_decimal : func(->)
 {
 	out : lex_entry mut;
 	i : u64 mut;
@@ -444,7 +444,7 @@ lex_init_decimal : func(-> v0)
 	[lex_decimal.tbl # '.'] = out;
 };
 
-lex_init_hex : func(-> v0)
+lex_init_hex : func(->)
 {
 	out : lex_entry mut;
 	i : u64 mut;
@@ -484,7 +484,7 @@ lex_init_hex : func(-> v0)
 	[lex_hex.tbl # 'F'] = out;
 };
 
-lex_init_binary : func(-> v0)
+lex_init_binary : func(->)
 {
 	out : lex_entry mut;
 	i : u64 mut;
@@ -504,7 +504,7 @@ lex_init_binary : func(-> v0)
 	[lex_binary.tbl # '1'] = out;
 };
 
-lex_init_precomment : func(-> v0)
+lex_init_precomment : func(->)
 {
 	out : lex_entry mut;
 	// main + '/' => lex_precomment
@@ -525,7 +525,7 @@ lex_init_precomment : func(-> v0)
 	[lex_precomment.tbl # '/'] = out;
 };
 
-lex_init_comment : func(-> v0)
+lex_init_comment : func(->)
 {
 	out : lex_entry mut;
 	out.tag = lex_entry_tag.continue;
@@ -677,7 +677,7 @@ matches_break_type : func(break : lex_break_type, ch : u8 -> bool)
 	return matches;
 };
 
-tokenise_install_strmatch : func(t : token_tag, zstr : u8?, break : lex_break_type -> v0)
+tokenise_install_strmatch : func(t : token_tag, zstr : u8?, break : lex_break_type ->)
 {
 	// for each char 'c' in the front identifier:
 	// take entry 'e' from index 'c' # the current table and look # its tag

@@ -1,4 +1,4 @@
-compile : func(-> v0)
+compile : func(->)
 {
 	// if our build file path has a parent path, e.g 'foo/a.sy' then we want to be relative to 'foo' not just cwd
 	the_path : path mut := args.build_file;
@@ -46,7 +46,7 @@ compile : func(-> v0)
 	dump_timings();
 };
 
-postbuild : func(-> v0)
+postbuild : func(->)
 {
 	i : u64 mut;
 	for(i = 0; i < prog.postbuild_commands_count; i = i + 1)
@@ -67,7 +67,7 @@ postbuild : func(-> v0)
 	}
 };
 
-dump_metrics : func(-> v0)
+dump_metrics : func(->)
 {
 	if(!args_should_dump_metrics())
 	{
@@ -136,7 +136,7 @@ dump_metrics : func(-> v0)
 	}
 };
 
-dump_metrics_for : func(fn : function_t mut?, out_stmt_count : u64 mut?, out_irinst_count : u64 mut?, out_x64inst_count : u64 mut? -> v0)
+dump_metrics_for : func(fn : function_t mut?, out_stmt_count : u64 mut?, out_irinst_count : u64 mut?, out_x64inst_count : u64 mut? ->)
 {
 	colour_green_underline();
 	putchars([ast_decl_get_name(fn.node)], [ast_decl_get_name_len(fn.node)]);
@@ -213,7 +213,7 @@ compile_timings_t : struct
 
 compile_timings : compile_timings_t mut := zero;
 
-write_output_x64 : func(-> v0)
+write_output_x64 : func(->)
 {
 	if(args_should_skip_object_write())
 	{
@@ -324,7 +324,7 @@ write_output_x64 : func(-> v0)
 	file_close(f);
 };
 
-add_build_file : func(p : path, target : u8?, target_len : u64, rel : file -> v0)
+add_build_file : func(p : path, target : u8?, target_len : u64, rel : file ->)
 {
 	putchar('\r');
 	putzstr(path2zstr(p));

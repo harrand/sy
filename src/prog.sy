@@ -70,7 +70,7 @@ prog ::= prog_t mut
 	.postbuild_commands_cap := zero;
 };
 
-prog_add_postbuild_command : func(cmd : postbuild_command_t mut? -> v0)
+prog_add_postbuild_command : func(cmd : postbuild_command_t mut? ->)
 {
 	if(prog.postbuild_commands == zero)
 	{
@@ -138,7 +138,7 @@ prog_find_global_variable : func(name : u8?, name_len : u64 -> variable_t mut?)
 	return scope_find_variable(ref prog.global_scope, name, name_len);
 };
 
-prog_add_global_variable : func(var : variable_t mut? -> v0)
+prog_add_global_variable : func(var : variable_t mut? ->)
 {
 	scope_add_variable(ref prog.global_scope, var);
 };
@@ -148,7 +148,7 @@ prog_find_function : func(name : u8?, name_len : u64 -> function_t mut?)
 	return scope_find_function(ref prog.global_scope, name, name_len);
 };
 
-prog_add_function : func(fn : function_t mut? -> v0)
+prog_add_function : func(fn : function_t mut? ->)
 {
 	scope_add_function(ref prog.global_scope, fn);
 };
@@ -158,12 +158,12 @@ prog_find_assembly : func(name : u8?, name_len : u64 -> assembly_t mut?)
 	return scope_find_assembly(ref prog.global_scope, name, name_len);
 };
 
-prog_add_assembly : func(fn : assembly_t mut? -> v0)
+prog_add_assembly : func(fn : assembly_t mut? ->)
 {
 	scope_add_assembly(ref prog.global_scope, fn);
 };
 
-putsrc : func(s : source, begin : u64, end : u64, col : putcol -> v0)
+putsrc : func(s : source, begin : u64, end : u64, col : putcol ->)
 {
 	src ::= prog_get_source(s);
 	line_begin : u64 mut := 0;
@@ -213,7 +213,7 @@ putsrc : func(s : source, begin : u64, end : u64, col : putcol -> v0)
 	putchar('\n');
 };
 
-putsrc_noquote : func(s : source, begin : u64, end : u64 -> v0)
+putsrc_noquote : func(s : source, begin : u64, end : u64 ->)
 {
 	src ::= prog_get_source(s);
 	line_begin : u64 mut := 0;

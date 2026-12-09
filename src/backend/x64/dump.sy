@@ -1,9 +1,9 @@
-x64val_unknown_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
+x64val_unknown_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 {
 	bwrite8(w, '?');
 };
 
-x64val_imm_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
+x64val_imm_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 {
 	bwrite_zstr(w, "imm\0");
 	bwrite_uint(w, [x64val_imm_get_size(v)]);
@@ -11,7 +11,7 @@ x64val_imm_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	bwrite_sint(w, [x64val_imm_get_value(v)]);
 };
 
-x64val_reg_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
+x64val_reg_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 {
 	idx : u64 := 1 + ([x64val_reg_get_reg(v)]@s64@u64 * 7) + log2([x64val_reg_get_size(v)]) - 3;
 	if(idx > countof typeof(x64reg_name))
@@ -24,7 +24,7 @@ x64val_reg_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	}
 };
 
-x64val_memreg_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
+x64val_memreg_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 {
 	memsz ::= log2([x64val_memreg_get_size(v)]) - 3;
 	bwrite_zstr(w, [x64memreg_size_name # memsz]);
@@ -87,7 +87,7 @@ x64val_memreg_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	bwrite8(w, ']');
 };
 
-x64val_riprelimm_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
+x64val_riprelimm_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 {
 	bwrite_zstr(w, "riprelimm32 \0");
 	delta : s64 mut := [x64val_riprelimm_get_delta(v)]@s64;
@@ -99,7 +99,7 @@ x64val_riprelimm_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	bwrite_sint(w, delta);
 };
 
-x64val_fnref_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
+x64val_fnref_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 {
 	bwrite8(w, '$');
 	idx ::= [x64val_fnref_get_index(v)];
@@ -121,7 +121,7 @@ x64val_fnref_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	}
 };
 
-x64val_globref_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
+x64val_globref_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 {
 	memsz ::= log2([x64val_globref_get_size(v)]) - 3;
 	bwrite_zstr(w, [x64memreg_size_name # memsz]);
@@ -165,13 +165,13 @@ x64val_globref_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	bwrite8(w, ']');
 };
 
-x64val_custom_dump_to_handler : func(w : bwriter mut?, v : x64val mut? -> v0) mut := zero;
-x64val_custom_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
+x64val_custom_dump_to_handler : func(w : bwriter mut?, v : x64val mut? ->) mut := zero;
+x64val_custom_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 {
 	x64val_custom_dump_to_handler(w, v);
 };
 
-x64val_dump_to_tbl ::= func(w : bwriter mut?, v : x64val mut? -> v0)[countof x64val_tag]
+x64val_dump_to_tbl ::= func(w : bwriter mut?, v : x64val mut? ->)[countof x64val_tag]
 {
 	.0 := x64val_unknown_dump_to;
 	.1 := x64val_imm_dump_to;
@@ -183,7 +183,7 @@ x64val_dump_to_tbl ::= func(w : bwriter mut?, v : x64val mut? -> v0)[countof x64
 	.7 := x64val_custom_dump_to;
 };
 
-x64val_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
+x64val_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 {
 	custombase : x64val_tag := x64val_tag.custom;
 	if(v.tag@s64 >= custombase@s64)
@@ -196,7 +196,7 @@ x64val_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	}
 };
 
-x64val_dump : func(v : x64val mut? -> v0)
+x64val_dump : func(v : x64val mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;
@@ -205,8 +205,8 @@ x64val_dump : func(v : x64val mut? -> v0)
 	putchars(w.buf, w.cursor);
 };
 
-x64inst_custom_dump_to_handler : func(w : bwriter mut?, inst : x64inst mut? -> v0) mut := zero;
-x64inst_dump_to : func(w : bwriter mut?, inst : x64inst mut? -> v0)
+x64inst_custom_dump_to_handler : func(w : bwriter mut?, inst : x64inst mut? ->) mut := zero;
+x64inst_dump_to : func(w : bwriter mut?, inst : x64inst mut? ->)
 {
 	tag ::= inst.tag;
 	if(!x64inst_is_valid(inst))
@@ -278,7 +278,7 @@ x64inst_dump_to : func(w : bwriter mut?, inst : x64inst mut? -> v0)
 	bwrite8(w, '\n');
 };
 
-x64inst_dump : func(inst : x64inst mut? -> v0)
+x64inst_dump : func(inst : x64inst mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;
@@ -287,7 +287,7 @@ x64inst_dump : func(inst : x64inst mut? -> v0)
 	putchars(w.buf, w.cursor);
 };
 
-x64func_dump_to : func(w : bwriter mut?, fn : x64func mut? -> v0)
+x64func_dump_to : func(w : bwriter mut?, fn : x64func mut? ->)
 {
 	i : u64 mut;
 	for(i = 0; i < fn.insts_count; i = i + 1)
@@ -309,7 +309,7 @@ x64func_dump_to : func(w : bwriter mut?, fn : x64func mut? -> v0)
 	}
 };
 
-x64func_dump : func(fn : x64func mut? -> v0)
+x64func_dump : func(fn : x64func mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;
@@ -318,7 +318,7 @@ x64func_dump : func(fn : x64func mut? -> v0)
 	putchars(w.buf, w.cursor);
 };
 
-x64prog_dump_to : func(w : bwriter mut?, p : x64prog mut? -> v0)
+x64prog_dump_to : func(w : bwriter mut?, p : x64prog mut? ->)
 {
 	i : u64 mut;
 	for(i = 0; i < p.funcs_count; i = i + 1)
@@ -327,7 +327,7 @@ x64prog_dump_to : func(w : bwriter mut?, p : x64prog mut? -> v0)
 	}
 };
 
-x64prog_dump : func(p : x64prog mut? -> v0)
+x64prog_dump : func(p : x64prog mut? ->)
 {
 	tmp : bwriter mut;
 	w ::= ref tmp;

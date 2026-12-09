@@ -1,4 +1,4 @@
-optimise_ir : func(-> v0)
+optimise_ir : func(->)
 {
 	if(prog.opt@s64 <= program_optimisation.O0@s64)
 	{
@@ -212,7 +212,7 @@ irinst_inline_call : func(fn : irfunc mut?, blkidx : u64, instidx : u64 -> bool)
 	return true;
 };
 
-irfunc_do_inline_call : func(fn : irfunc mut?, blkidx : u64, instidx : u64 -> v0)
+irfunc_do_inline_call : func(fn : irfunc mut?, blkidx : u64, instidx : u64 ->)
 {
 	// note: this is vaguely somewhat feasibly close to working, but breaks under pretty much any circumstance
 	// i suggest rewriting it from scratch. but the old code is here

@@ -156,12 +156,12 @@ handle_arg : func(arg : u8??, dst : u64 -> u64)
 	return 0;
 };
 
-print_usage : func(-> v0)
+print_usage : func(->)
 {
 	putzstr("syc file.sy [-b region] [--dump-tokens] [--dump-ast] [--dump-ir] [--dump-ir=<name>] [--dump-asm] [--dump-asm=<name>] [--skip-ir] [--skip-asm] [--skip-object-write]\0");
 };
 
-parse_args : func(-> v0)
+parse_args : func(->)
 {
 	i : s64 mut;
 

@@ -1,4 +1,4 @@
-populate_structures : func(-> v0)
+populate_structures : func(->)
 {
 	i : u64 mut;
 	count ::= ty_storage.data_count;
@@ -17,7 +17,7 @@ populate_structures : func(-> v0)
 	}
 };
 
-populate_structure_type : func(d : tydata mut? -> v0)
+populate_structure_type : func(d : tydata mut? ->)
 {
 	// we have a bunch of decls as children
 	i : u64 mut;
@@ -34,7 +34,7 @@ populate_structure_type : func(d : tydata mut? -> v0)
 	}
 };
 
-semal_variable : func(var : variable_t mut?, ctx : source_context mut? -> v0)
+semal_variable : func(var : variable_t mut?, ctx : source_context mut? ->)
 {
 	if((var.type != ty.invalid) && (var.storage.tag != val_tag.invalid))
 	{
@@ -94,7 +94,7 @@ semal_variable : func(var : variable_t mut?, ctx : source_context mut? -> v0)
 	storage_ptr.tag = val_tag.invalid;
 };
 
-populate_globals : func(-> v0)
+populate_globals : func(->)
 {
 	i : u64 mut;
 	count ::= prog.global_scope.vars_count;
@@ -111,7 +111,7 @@ populate_globals : func(-> v0)
 	}
 };
 
-populate_function_declarations : func(-> v0)
+populate_function_declarations : func(->)
 {
 	i : u64 mut;
 	j : u64 mut;
@@ -155,7 +155,7 @@ populate_function_declarations : func(-> v0)
 	}
 };
 
-populate_function_definitions : func(-> v0)
+populate_function_definitions : func(->)
 {
 	i : u64 mut;
 	j : u64 mut;
@@ -166,7 +166,7 @@ populate_function_definitions : func(-> v0)
 	}
 };
 
-semal : func(-> v0)
+semal : func(->)
 {
 	populate_structures();
 	populate_function_declarations();
@@ -200,7 +200,7 @@ semal_if_should_be_ignored : func(if_stmt : ast mut?, src : source, scope : scop
 	return false;
 };
 
-semal_func_collect_locals_callback : func(node : ast mut?, usrdata : v0? weak -> v0)
+semal_func_collect_locals_callback : func(node : ast mut?, usrdata : v0? weak ->)
 {
 	u ::= usrdata@semal_func_collect_locals_usrdata mut?;
 	t ::= [ast_stmt_get_tag(node)];
@@ -257,12 +257,12 @@ semal_func_collect_locals_callback : func(node : ast mut?, usrdata : v0? weak ->
 	}
 };
 
-semal_node_collect_locals : func(node : ast mut?, begin : u64, end : u64, u : semal_func_collect_locals_usrdata mut? -> v0)
+semal_node_collect_locals : func(node : ast mut?, begin : u64, end : u64, u : semal_func_collect_locals_usrdata mut? ->)
 {
 	ast_walk(node, begin, end, semal_func_collect_locals_callback, u);
 };
 
-semal_func_collect_locals : func(fn : function_t mut? -> v0)
+semal_func_collect_locals : func(fn : function_t mut? ->)
 {
 	usrdata : semal_func_collect_locals_usrdata mut;
 	usrdata.fn = fn;
@@ -271,7 +271,7 @@ semal_func_collect_locals : func(fn : function_t mut? -> v0)
 	semal_node_collect_locals(fn.node, 1, fn.node.children_count@u64, ref usrdata);
 };
 
-populate_assemblies : func(-> v0)
+populate_assemblies : func(->)
 {
 	i : u64 mut;
 	j : u64 mut;

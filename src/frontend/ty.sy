@@ -734,12 +734,12 @@ ty_from_typename_node_tbl ::= typeof(ty_from_typename_node)[countof ast_typename
 	.5 := ty_from_typename_node_deduced;
 };
 
-bwrite_ty_primitive : func(w : bwriter mut?, type : ty -> v0)
+bwrite_ty_primitive : func(w : bwriter mut?, type : ty ->)
 {
 	bwrite_zstr(w, [ty_name_tbl # type@s64]);
 };
 
-bwrite_ty : func(w : bwriter mut?, type : ty -> v0)
+bwrite_ty : func(w : bwriter mut?, type : ty ->)
 {
 	if(type == ty.invalid)
 	{
@@ -1094,7 +1094,7 @@ ty_of_bitwise : func(lhs : ty, rhs : ty -> ty)
 	return ty_of_arithmetic_base(lhs, rhs);
 };
 
-putty : func(type : ty -> v0)
+putty : func(type : ty ->)
 {
 	scratch_writer : bwriter mut;
 	w ::= ref scratch_writer;

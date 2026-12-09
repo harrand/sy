@@ -1,4 +1,4 @@
-val_from_node_expr_intrinsic_call : func(ctx : source_context mut?, name : u8?, name_len : u64, out : val mut? -> v0)
+val_from_node_expr_intrinsic_call : func(ctx : source_context mut?, name : u8?, name_len : u64, out : val mut? ->)
 {
 	param_nodes ::= ast_call_get_params(ctx.node);
 	param_count ::= ast_call_get_params_count(ctx.node)@u64;
@@ -36,7 +36,7 @@ val_from_node_expr_intrinsic_call : func(ctx : source_context mut?, name : u8?, 
 	}
 };
 
-val_from_node_expr_intrinsic_call_print : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? -> v0)
+val_from_node_expr_intrinsic_call_print : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
 {
 	if(params_count != 1)
 	{
@@ -50,7 +50,7 @@ val_from_node_expr_intrinsic_call_print : func(ctx : source_context mut?, param_
 	putchars([ast_literal_get_string(param_nodes # 0)], [ast_literal_get_string_len(param_nodes # 0)]);
 };
 
-val_from_node_expr_intrinsic_call_message_begin : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? -> v0)
+val_from_node_expr_intrinsic_call_message_begin : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
 {
 	if(params_count != 0)
 	{
@@ -64,7 +64,7 @@ val_from_node_expr_intrinsic_call_message_begin : func(ctx : source_context mut?
 	msg_begin();
 };
 
-val_from_node_expr_intrinsic_call_message_end : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? -> v0)
+val_from_node_expr_intrinsic_call_message_end : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
 {
 	if(params_count != 0)
 	{
@@ -78,7 +78,7 @@ val_from_node_expr_intrinsic_call_message_end : func(ctx : source_context mut?, 
 	msg_end();
 };
 
-val_from_node_expr_intrinsic_call_warning_begin : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? -> v0)
+val_from_node_expr_intrinsic_call_warning_begin : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
 {
 	if(params_count != 0)
 	{
@@ -92,7 +92,7 @@ val_from_node_expr_intrinsic_call_warning_begin : func(ctx : source_context mut?
 	warn_begin();
 };
 
-val_from_node_expr_intrinsic_call_warning_end : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? -> v0)
+val_from_node_expr_intrinsic_call_warning_end : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
 {
 	if(params_count != 0)
 	{
@@ -106,7 +106,7 @@ val_from_node_expr_intrinsic_call_warning_end : func(ctx : source_context mut?, 
 	warn_end();
 };
 
-val_from_node_expr_intrinsic_call_error_begin : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? -> v0)
+val_from_node_expr_intrinsic_call_error_begin : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
 {
 	if(params_count != 0)
 	{
@@ -120,7 +120,7 @@ val_from_node_expr_intrinsic_call_error_begin : func(ctx : source_context mut?, 
 	err_begin();
 };
 
-val_from_node_expr_intrinsic_call_error_end : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? -> v0)
+val_from_node_expr_intrinsic_call_error_end : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
 {
 	if(params_count != 0)
 	{
@@ -137,7 +137,7 @@ val_from_node_expr_intrinsic_call_error_end : func(ctx : source_context mut?, pa
 // $embed : intrinsic(filename_string_literal -> u8[N])
 //	where N is the size of the file referred to by the string literal. compile-error if file is not found or is not readable
 //  suitable as an initialiser for any variable.
-val_from_node_expr_intrinsic_call_embed : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? -> v0)
+val_from_node_expr_intrinsic_call_embed : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
 {
 	// yields a value of type u8[N], where N is the number of bytes in the file, and the data contains the file data itself
 	// the value set to out is a properly-typed aggregate, which means it is suitable as an initialiser for a global variable, or local variable, or even as an rvalue (and the parts you dont use will be optimised away in the latter case!)

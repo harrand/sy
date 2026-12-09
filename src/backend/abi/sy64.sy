@@ -1,4 +1,4 @@
-_chunkhelper_append : func(chunks : abi_chunk mut? mut?, count : u64 mut?, cap : u64 mut?, new : abi_chunk mut?, ar : arena mut? -> v0)
+_chunkhelper_append : func(chunks : abi_chunk mut? mut?, count : u64 mut?, cap : u64 mut?, new : abi_chunk mut?, ar : arena mut? ->)
 {
 	if([chunks] == zero)
 	{
@@ -17,7 +17,7 @@ _chunkhelper_append : func(chunks : abi_chunk mut? mut?, count : u64 mut?, cap :
 	[count] = [count] + 1;
 };
 
-abi_chunk_tys_sy64 : func(tys : ty?, tys_count : u64, out_chunks : abi_chunk mut? mut?, out_chunks_count : u64 mut?, ar : arena mut? -> v0)
+abi_chunk_tys_sy64 : func(tys : ty?, tys_count : u64, out_chunks : abi_chunk mut? mut?, out_chunks_count : u64 mut?, ar : arena mut? ->)
 {
 	[out_chunks] = zero;
 	[out_chunks_count] = 0;
@@ -112,7 +112,7 @@ abi_chunk_tys_sy64 : func(tys : ty?, tys_count : u64, out_chunks : abi_chunk mut
 	}
 };
 
-abi_calibrate_structure_chunks_sy64 : func(chunks : abi_chunk mut?, chunks_count : u64, struct_type : ty -> v0)
+abi_calibrate_structure_chunks_sy64 : func(chunks : abi_chunk mut?, chunks_count : u64, struct_type : ty ->)
 {
 	// given a list of chunks whose src_idx_begin and src_idx_end are 'not correct' in some way
 	// and a structure type that was used to generate those chunks
@@ -286,12 +286,12 @@ abi_offsetof_struct_sy64 : func(type : ty, idx : u64 -> u64)
 	return cursor + ((-cursor) & (final_align - 1));
 };
 
-abi_serialise_val_to_sy64 : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
+abi_serialise_val_to_sy64 : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? ->)
 {
 	[abi_serialise_val_to_sy64_tbl # v.tag@s64](w, v, ctx, relocs);
 };
 
-abi_serialise_val_to_sy64_nyi : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
+abi_serialise_val_to_sy64_nyi : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? ->)
 {
 	panic_begin();
 	putzstr("abi_serialise_val_to_sy64 is NYI for val_tag.\0");
@@ -301,7 +301,7 @@ abi_serialise_val_to_sy64_nyi : func(w : bwriter mut?, v : val mut?, ctx : sourc
 	panic_end();
 };
 
-abi_serialise_val_to_sy64_invalid : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
+abi_serialise_val_to_sy64_invalid : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? ->)
 {
 	err_begin();
 	putzstr("cannot compile-time-serialise a value that cannot be computed at compile-time at \0");
@@ -309,7 +309,7 @@ abi_serialise_val_to_sy64_invalid : func(w : bwriter mut?, v : val mut?, ctx : s
 	err_end();
 };
 
-abi_serialise_val_to_sy64_zerovalue : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
+abi_serialise_val_to_sy64_zerovalue : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? ->)
 {
 	err_begin();
 	putzstr("cannot compile-time-serialise a typeless zero-value at \0");
@@ -317,7 +317,7 @@ abi_serialise_val_to_sy64_zerovalue : func(w : bwriter mut?, v : val mut?, ctx :
 	err_end();
 };
 
-abi_serialise_val_to_sy64_scalar : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
+abi_serialise_val_to_sy64_scalar : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? ->)
 {
 	if(ty_floating_point_size(v.type) > 0)
 	{
@@ -392,7 +392,7 @@ abi_serialise_val_to_sy64_scalar : func(w : bwriter mut?, v : val mut?, ctx : so
 	panic_end();
 };
 
-abi_serialise_val_to_sy64_aggregate : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
+abi_serialise_val_to_sy64_aggregate : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? ->)
 {
 	data_begin ::= w.cursor;
 
@@ -428,7 +428,7 @@ abi_serialise_val_to_sy64_aggregate : func(w : bwriter mut?, v : val mut?, ctx :
 	}
 };
 
-abi_serialise_val_to_sy64_tbl ::= func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)[countof val_tag]
+abi_serialise_val_to_sy64_tbl ::= func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? ->)[countof val_tag]
 {
 	.0 := abi_serialise_val_to_sy64_invalid;
 	.1 := abi_serialise_val_to_sy64_scalar;
