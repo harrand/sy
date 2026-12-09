@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+	{% if page.url == "/" %}
+		<title>Sy Programming Language</title>
+	{% else %}
+		<title>Sy - {{ page.title }}</title>
+	{% endif %}
+	<link rel="icon" type="image/x-icon" href="favicon.ico"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="highlight_colorscheme_wrath.css">
+    <meta charset="utf-8">
+  </head>
+  <body>
+	<!-- navbar (home) -->
+	<div class="topnav">
+	<img style="width: 40px; margin: -10px auto auto auto" src="favicon.svg">
+	{% if page.url == "/" %}
+		<a class="nav_active" href="index.html">Home</a>
+	{% else %}
+		<a href="index.html">Home</a>
+	{% endif %}
+	{% if page.title == "Setup" %}
+		<a class="nav_active" href="setup.html">Setup</a>
+	{% else %}
+		<a href="setup.html">Setup</a>
+	{% endif %}
+	{% if page.title == "Learn" %}
+		<a class="nav_active" href="learn.html">Learn</a>
+	{% else %}
+		<a href="learn.html">Learn</a>
+	{% endif %}
+	{% if page.title == "Cheatsheet" %}
+		<a class="nav_active" href="cheatsheet.html">Cheatsheet</a>
+	{% else %}
+		<a href="cheatsheet.html">Cheatsheet</a>
+	{% endif %}
+	</div>
+	</br>
+	</br>
+
+	{% if page.url == "/" %}
+	<div class="centred">
+	<h2>The <strong>Sy</strong> Programming Language</h2>
+	<p>Your invitation back to low-level programming</p>
+	<form target='_blank'>
+	<button class="green" formaction="https://github.com/harrand/sy/releases/latest/download/syc">Download Latest</button>
+	<button formaction="https://github.com/harrand/sy/releases/latest">View Releases</button>
+	</form>
+	</br>
+	</div>
+	{% endif %}
+
+    <section style="margin: 25px 200px;">
+      {{ content }}
+    </section>
+  </body>
+</html>
