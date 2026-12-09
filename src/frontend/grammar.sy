@@ -1141,15 +1141,6 @@ grammar_field_expr : func(t : ast_expr_tag -> v0)
 	state2(_expr(t), _token(token_tag.dot),
 		_token(token_tag.symbol), zero);
 	grammar_associate(rule_exprx_dot2fieldwipdot);
-
-	// x->y
-	state1(_expr(t),
-		_token(token_tag.arrow), zero);
-	grammar_associate(rule_shift1);
-
-	state2(_expr(t), _token(token_tag.arrow),
-		_token(token_tag.symbol), zero);
-	grammar_associate(rule_exprx_arrow2fieldwiparrow);
 };
 
 grammar_field : func(-> v0)
@@ -1185,26 +1176,6 @@ grammar_field : func(-> v0)
 	state2(_field(ast_field_parse_state.wipdot), _expr(ast_expr_tag.call),
 		zero, zero);
 	grammar_associate(rule_fieldwipdot_exprcall2fieldfinaliseddotexpr);
-
-	// foo->bar
-	// a ptr member access
-	state1(_expr(ast_expr_tag.symbol),
-		zero, _field(ast_field_parse_state.wiparrow));
-	grammar_associate(rule_unstash);
-
-	state2(_field(ast_field_parse_state.wiparrow), _expr(ast_expr_tag.symbol),
-		zero, zero);
-	grammar_associate(rule_fieldwiparrow_exprsymbol2fieldfinalisedarrowexpr);
-
-	// foo->bar(...)
-	// call of a function reference ptr-datamember
-	state1(_expr(ast_expr_tag.call),
-		zero, _field(ast_field_parse_state.wiparrow));
-	grammar_associate(rule_unstash);
-	
-	state2(_field(ast_field_parse_state.wiparrow), _expr(ast_expr_tag.call),
-		zero, zero);
-	grammar_associate(rule_fieldwiparrow_exprcall2fieldfinalisedarrowexpr);
 };
 
 grammar_if : func(-> v0)
