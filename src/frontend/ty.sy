@@ -264,7 +264,7 @@ ty_is_pointer : func(type : ty -> bool)
 	{
 		return false;
 	}
-	return ty_unwrap(type)->tag == tydata_tag.pointer;
+	return ty_unwrap(type).tag == tydata_tag.pointer;
 };
 
 ty_is_array : func(type : ty -> bool)
@@ -273,7 +273,7 @@ ty_is_array : func(type : ty -> bool)
 	{
 		return false;
 	}
-	return ty_unwrap(type)->tag == tydata_tag.array;
+	return ty_unwrap(type).tag == tydata_tag.array;
 };
 
 ty_is_enumeration : func(type : ty -> bool)
@@ -282,7 +282,7 @@ ty_is_enumeration : func(type : ty -> bool)
 	{
 		return false;
 	}
-	return ty_unwrap(type)->tag == tydata_tag.enumeration;
+	return ty_unwrap(type).tag == tydata_tag.enumeration;
 };
 
 ty_is_structure : func(type : ty -> bool)
@@ -291,7 +291,7 @@ ty_is_structure : func(type : ty -> bool)
 	{
 		return false;
 	}
-	return ty_unwrap(type)->tag == tydata_tag.structure;
+	return ty_unwrap(type).tag == tydata_tag.structure;
 };
 
 ty_is_function : func(type : ty -> bool)
@@ -300,7 +300,7 @@ ty_is_function : func(type : ty -> bool)
 	{
 		return false;
 	}
-	return ty_unwrap(type)->tag == tydata_tag.function;
+	return ty_unwrap(type).tag == tydata_tag.function;
 };
 
 // if ptr, return type of pointee
@@ -315,9 +315,9 @@ ty_underlying : func(type : ty -> ty)
 		return ty.invalid;
 	}
 	u ::= ty_unwrap(type);
-	if((u->tag == tydata_tag.pointer) || (u->tag == tydata_tag.array) || (u->tag == tydata_tag.enumeration) || (u->tag == tydata_tag.function))
+	if((u.tag == tydata_tag.pointer) || (u.tag == tydata_tag.array) || (u.tag == tydata_tag.enumeration) || (u.tag == tydata_tag.function))
 	{
-		return u->underlying;
+		return u.underlying;
 	}
 	return ty.invalid;
 };
@@ -336,15 +336,15 @@ ty_at : func(type : ty, idx : u64 -> ty)
 		return ty_underlying(type);
 	}
 	u ::= ty_unwrap(type);
-	if((u->tag == tydata_tag.structure) || (u->tag == tydata_tag.function))
+	if((u.tag == tydata_tag.structure) || (u.tag == tydata_tag.function))
 	{
-		if(u->members_count <= idx)
+		if(u.members_count <= idx)
 		{
 			panic_begin();
 			putzstr("todo: better panic messaeg for ty_at(type, idx)-out-of-bounds\0");
 			panic_end();
 		}
-		return [u->members # idx];
+		return [u.members # idx];
 	}
 	return ty.invalid;
 };
@@ -356,7 +356,7 @@ ty_enum_at : func(type : ty, idx : u64 -> s64 mut?)
 		return zero;
 	}
 	u ::= ty_unwrap(type);
-	return (u->members@s64 mut?) # idx;
+	return (u.members@s64 mut?) # idx;
 };
 
 ty_enum_find : func(type : ty, name : u8?, name_len : u64 -> s64 mut?)
@@ -367,14 +367,14 @@ ty_enum_find : func(type : ty, name : u8?, name_len : u64 -> s64 mut?)
 	}
 	u ::= ty_unwrap(type);
 	i : u64 mut;
-	count ::= ast_enumeration_get_entries_count(u->reference)@u64;
-	entry_nodes ::= ast_enumeration_get_entries(u->reference);
+	count ::= ast_enumeration_get_entries_count(u.reference)@u64;
+	entry_nodes ::= ast_enumeration_get_entries(u.reference);
 	
 	for(i = 0; i < count; i = i + 1)
 	{
 		if(streql(name, name_len, [ast_init_get_symbol(entry_nodes # i)], [ast_init_get_symbol_len(entry_nodes # i)]))
 		{
-			return (u->members)@s64 mut? # i;
+			return (u.members)@s64 mut? # i;
 		}
 	}
 	return zero;
@@ -389,8 +389,8 @@ ty_struct_find : func(type : ty, name : u8?, name_len : u64 -> u64)
 		return zero;
 	}
 	u ::= ty_unwrap(type);
-	member_nodes ::= ast_structure_get_data_members(u->reference);
-	count ::= ast_structure_get_data_members_count(u->reference)@u64;
+	member_nodes ::= ast_structure_get_data_members(u.reference);
+	count ::= ast_structure_get_data_members_count(u.reference)@u64;
 	i : u64 mut;
 	for(i = 0; i < count; i = i + 1)
 	{
@@ -413,13 +413,13 @@ ty_countof : func(type : ty -> u64)
 		return 0;
 	}
 	u ::= ty_unwrap(type);
-	if((u->tag == tydata_tag.structure) || (u->tag == tydata_tag.enumeration) || (u->tag == tydata_tag.function))
+	if((u.tag == tydata_tag.structure) || (u.tag == tydata_tag.enumeration) || (u.tag == tydata_tag.function))
 	{
-		return u->members_count;
+		return u.members_count;
 	}
-	if(u->tag == tydata_tag.array)
+	if(u.tag == tydata_tag.array)
 	{
-		return u->array_len;
+		return u.array_len;
 	}
 	return 0;
 };
@@ -452,9 +452,9 @@ ty_unwrap : func(type : ty -> tydata mut?)
 
 ty_find : func(d : tydata mut? -> ty)
 {
-	if((d->tag == tydata_tag.enumeration) || (d->tag == tydata_tag.structure))
+	if((d.tag == tydata_tag.enumeration) || (d.tag == tydata_tag.structure))
 	{
-		return ty_find_by_name(d->name, d->name_len);
+		return ty_find_by_name(d.name, d.name_len);
 	}
 	base : ty := ty.custom_begin;
 
@@ -462,43 +462,43 @@ ty_find : func(d : tydata mut? -> ty)
 	for(i = 0; i < ty_storage.data_count; i = i + 1)
 	{
 		cur ::= ty_storage.data # i;
-		if(cur->tag == d->tag)
+		if(cur.tag == d.tag)
 		{
-			if((cur->tag == tydata_tag.enumeration) || (cur->tag == tydata_tag.structure))
+			if((cur.tag == tydata_tag.enumeration) || (cur.tag == tydata_tag.structure))
 			{
-				if(streql(d->name, d->name_len, cur->name, cur->name_len))
+				if(streql(d.name, d.name_len, cur.name, cur.name_len))
 				{
 					return (i@s64 + base@s64)@ty;
 				}
 			}
-			if((cur->tag == tydata_tag.pointer))
+			if((cur.tag == tydata_tag.pointer))
 			{
-				if(cur->underlying == d->underlying)
+				if(cur.underlying == d.underlying)
 				{
 					return (i@s64 + base@s64)@ty;
 				}
 			}
-			if((cur->tag == tydata_tag.array))
+			if((cur.tag == tydata_tag.array))
 			{
-				if((cur->underlying == d->underlying) && (cur->array_len == d->array_len))
+				if((cur.underlying == d.underlying) && (cur.array_len == d.array_len))
 				{
 					return (i@s64 + base@s64)@ty;
 				}
 			}
-			if((cur->tag == tydata_tag.function))
+			if((cur.tag == tydata_tag.function))
 			{
-				if((cur->underlying == d->underlying) && (cur->members_count == d->members_count))
+				if((cur.underlying == d.underlying) && (cur.members_count == d.members_count))
 				{
-					if(cur->members_count == 0)
+					if(cur.members_count == 0)
 					{
 						return (i@s64 + base@s64)@ty;
 					}
 					j : u64 mut;
 					all_match : bool mut := true;
-					for(j = 0; j < cur->members_count; j = j + 1)
+					for(j = 0; j < cur.members_count; j = j + 1)
 					{
 						
-						if([d->members # j] != [cur->members # j])
+						if([d.members # j] != [cur.members # j])
 						{
 							all_match = false;
 						}
@@ -530,7 +530,7 @@ ty_find_by_name : func(name : u8?, name_len : u64 -> ty)
 	for(i = 0; i < count; i = i + 1)
 	{
 		cur ::= ty_storage.data # i;
-		if(streql(cur->name, cur->name_len, name, name_len))
+		if(streql(cur.name, cur.name_len, name, name_len))
 		{
 			return (i@s64 + base@s64)@ty;
 		}
@@ -575,28 +575,28 @@ ty_storage : ty_storage_t mut := zero;
 
 ty_from_typename_node : func(ctx : source_context mut? -> ty)
 {
-	return [ty_from_typename_node_tbl # [ast_typename_get_tag(ctx->node)]@s64](ctx);
+	return [ty_from_typename_node_tbl # [ast_typename_get_tag(ctx.node)]@s64](ctx);
 };
 
 ty_from_typename_node_base : func(ctx : source_context mut? -> ty)
 {
-	return ty_find_by_name([ast_typename_base_get_basename(ctx->node)], [ast_typename_base_get_basename_len(ctx->node)]) | [ast_typename_get_quals(ctx->node)];
+	return ty_find_by_name([ast_typename_base_get_basename(ctx.node)], [ast_typename_base_get_basename_len(ctx.node)]) | [ast_typename_get_quals(ctx.node)];
 };
 
 ty_from_typename_node_array : func(ctx : source_context mut? -> ty)
 {
 	underlying_ctx : source_context mut := [ctx];
-	underlying_ctx.node = ast_typename_array_get_element_type(ctx->node);
+	underlying_ctx.node = ast_typename_array_get_element_type(ctx.node);
 	underlying ::= ty_from_typename_node(ref underlying_ctx);
 
 	if(underlying == ty.invalid)
 	{
 		err_begin();
 		putzstr("array element type was invalid at \0");
-		putsrc(ctx->src, underlying_ctx.node->src_beg@u64, underlying_ctx.node->src_end@u64, putcol.red_underline);
+		putsrc(ctx.src, underlying_ctx.node.src_beg@u64, underlying_ctx.node.src_end@u64, putcol.red_underline);
 		err_end();
 	}
-	len_expr_node ::= ast_typename_array_get_length_expr(ctx->node);
+	len_expr_node ::= ast_typename_array_get_length_expr(ctx.node);
 
 	len_val : val mut;
 	len_ctx : source_context mut := [ctx];
@@ -607,7 +607,7 @@ ty_from_typename_node_array : func(ctx : source_context mut? -> ty)
 	{
 		err_begin();
 		putzstr("array length did not yield a scalar at \0");
-		putsrc(ctx->src, len_expr_node->src_beg@u64, len_expr_node->src_end@u64, putcol.red_underline);
+		putsrc(ctx.src, len_expr_node.src_beg@u64, len_expr_node.src_end@u64, putcol.red_underline);
 		err_end();
 	}
 	if(ty_integral_size(len_val.type) == 0)
@@ -618,7 +618,7 @@ ty_from_typename_node_array : func(ctx : source_context mut? -> ty)
 		putty(len_val.type);
 		putchar('"');
 		putchar('\n');
-		putsrc(ctx->src, len_expr_node->src_beg@u64, len_expr_node->src_end@u64, putcol.red_underline);
+		putsrc(ctx.src, len_expr_node.src_beg@u64, len_expr_node.src_end@u64, putcol.red_underline);
 		err_end();
 	}
 
@@ -631,22 +631,22 @@ ty_from_typename_node_array : func(ctx : source_context mut? -> ty)
 	u.members_count = zero;
 	len_imm ::= val_scalar_get_irval(ref len_val);
 	u.array_len = [irval_imm_get_integer(len_imm)]@u64;
-	u.reference = ctx->node;
+	u.reference = ctx.node;
 
-	return ty_wrap(ref u) | [ast_typename_get_quals(ctx->node)];
+	return ty_wrap(ref u) | [ast_typename_get_quals(ctx.node)];
 };
 
 ty_from_typename_node_pointer : func(ctx : source_context mut? -> ty)
 {
 	underlying_ctx : source_context mut := [ctx];
-	underlying_ctx.node = ast_typename_pointer_get_pointee_type(ctx->node);
+	underlying_ctx.node = ast_typename_pointer_get_pointee_type(ctx.node);
 	underlying ::= ty_from_typename_node(ref underlying_ctx);
 
 	if(underlying == ty.invalid)
 	{
 		err_begin();
 		putzstr("pointer underlying-type was invalid at \0");
-		putsrc(ctx->src, underlying_ctx.node->src_beg@u64, underlying_ctx.node->src_end@u64, putcol.red_underline);
+		putsrc(ctx.src, underlying_ctx.node.src_beg@u64, underlying_ctx.node.src_end@u64, putcol.red_underline);
 		err_end();
 	}
 	
@@ -658,22 +658,22 @@ ty_from_typename_node_pointer : func(ctx : source_context mut? -> ty)
 	u.members = zero;
 	u.members_count = zero;
 	u.array_len = 0;
-	u.reference = ctx->node;
+	u.reference = ctx.node;
 
-	return ty_wrap(ref u) | [ast_typename_get_quals(ctx->node)];
+	return ty_wrap(ref u) | [ast_typename_get_quals(ctx.node)];
 };
 
 ty_from_typename_node_function : func(ctx : source_context mut? -> ty)
 {
 	ret_ctx : source_context mut := [ctx];
-	ret_ctx.node = ast_typename_function_get_return_typename(ctx->node);
+	ret_ctx.node = ast_typename_function_get_return_typename(ctx.node);
 	retty ::= ty_from_typename_node(ref ret_ctx);
 
 	if(retty == ty.invalid)
 	{
 		err_begin();
 		putzstr("function type return was invalid at \0");
-		putsrc(ctx->src, ret_ctx.node->src_beg@u64, ret_ctx.node->src_end@u64, putcol.red_underline);
+		putsrc(ctx.src, ret_ctx.node.src_beg@u64, ret_ctx.node.src_end@u64, putcol.red_underline);
 		err_end();
 	}
 
@@ -682,9 +682,9 @@ ty_from_typename_node_function : func(ctx : source_context mut? -> ty)
 	u.name = zero;
 	u.name_len = zero;
 	u.underlying = retty;
-	u.members_count = ast_typename_function_get_params_count(ctx->node)@u64;
+	u.members_count = ast_typename_function_get_params_count(ctx.node)@u64;
 	u.members = arena_alloc(global_arena, u.members_count * sizeof ty);
-	member_decl_nodes ::= ast_typename_function_get_param_decls(ctx->node);
+	member_decl_nodes ::= ast_typename_function_get_param_decls(ctx.node);
 	i : u64 mut;
 	for(i = 0; i < u.members_count; i = i + 1)
 	{
@@ -697,23 +697,23 @@ ty_from_typename_node_function : func(ctx : source_context mut? -> ty)
 			putzstr("function type parameter \0");
 			putuint(i);
 			putzstr(" was invalid at \0");
-			putsrc(ctx->src, member_decl_ctx.node->src_beg@u64, member_decl_ctx.node->src_end@u64, putcol.red_underline);
+			putsrc(ctx.src, member_decl_ctx.node.src_beg@u64, member_decl_ctx.node.src_end@u64, putcol.red_underline);
 			err_end();
 		}
 		[u.members # i] = cur_mem_ty;
 	}
 	u.array_len = 0;
-	u.reference = ctx->node;
+	u.reference = ctx.node;
 
-	return ty_wrap(ref u) | [ast_typename_get_quals(ctx->node)];
+	return ty_wrap(ref u) | [ast_typename_get_quals(ctx.node)];
 };
 
 ty_from_typename_node_type_of : func(ctx : source_context mut? -> ty)
 {
 	tyval : val mut;
 	tyctx : source_context mut := [ctx];
-	tyctx.node = ast_typeof_get_operand(ctx->node);
-	return type_from_node(ref tyctx) | [ast_typename_get_quals(ctx->node)];
+	tyctx.node = ast_typeof_get_operand(ctx.node);
+	return type_from_node(ref tyctx) | [ast_typename_get_quals(ctx.node)];
 };
 
 ty_from_typename_node_deduced : func(ctx : source_context mut? -> ty)
@@ -784,7 +784,7 @@ bwrite_ty : func(w : bwriter mut?, type : ty -> v0)
 		if(ty_is_enumeration(type) || ty_is_structure(type))
 		{
 			u ::= ty_unwrap(type);
-			bwrite_bytes(w, u->name, u->name_len);
+			bwrite_bytes(w, u.name, u.name_len);
 		}
 	}
 	// dont forget the quals!
@@ -1100,5 +1100,5 @@ putty : func(type : ty -> v0)
 	w ::= ref scratch_writer;
 	bwriter_create_native(w, 64, scratch_arena);
 	bwrite_ty(w, type);
-	putchars(w->buf, w->cursor);
+	putchars(w.buf, w.cursor);
 };

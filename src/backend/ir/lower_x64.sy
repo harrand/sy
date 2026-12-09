@@ -59,7 +59,7 @@ ir_lower_x64 : func(-> v0)
 				putzstr(" but no function exists with this name\0");
 				err_end();
 			}
-			x64func_dump(x64api.prog.funcs # dump_fn->irfunc_idx);
+			x64func_dump(x64api.prog.funcs # dump_fn.irfunc_idx);
 		}
 		else
 		{
@@ -156,21 +156,21 @@ ir_lower_prolog : func(epilog_state : ir_lower_epilog_state mut? -> v0)
 	[x64val_reg_get_reg(ref rsp)] = x64_reg.rsp;
 	[x64val_reg_get_size(ref rsp)] = 64;
 
-	if(!epilog_state->bare)
+	if(!epilog_state.bare)
 	{
 		x64_push(ref rbp);
 
 		i : u64 mut;
-		for(i = 0; i < epilog_state->regs_to_pop_count; i = i + 1)
+		for(i = 0; i < epilog_state.regs_to_pop_count; i = i + 1)
 		{
-			x64_push_generic(epilog_state->regs_to_pop # i);
+			x64_push_generic(epilog_state.regs_to_pop # i);
 		}
 		x64_mov(ref rbp, ref rsp);
 	}
 	
 	stackamt_imm : x64val mut;
 	stackamt_imm.tag = x64val_tag.imm;
-	stackamt ::= x64_current_func()->stack;
+	stackamt ::= x64_current_func().stack;
 	if(stackamt != 0)
 	{
 		[x64val_imm_get_size(ref stackamt_imm)] = 32;
@@ -195,7 +195,7 @@ ir_lower_epilog : func(state : ir_lower_epilog_state mut? -> v0)
 	// add the stack amt
 	stackamt_imm : x64val mut;
 	stackamt_imm.tag = x64val_tag.imm;
-	stackamt ::= x64_current_func()->stack;
+	stackamt ::= x64_current_func().stack;
 	if(stackamt != 0)
 	{
 		[x64val_imm_get_size(ref stackamt_imm)] = 32;
@@ -203,7 +203,7 @@ ir_lower_epilog : func(state : ir_lower_epilog_state mut? -> v0)
 		x64_add(ref rsp, ref stackamt_imm);
 	}
 
-	if(!state->bare)
+	if(!state.bare)
 	{
 		rbp : x64val mut;
 		rbp.tag = x64val_tag.reg;
@@ -220,9 +220,9 @@ ir_lower_epilog : func(state : ir_lower_epilog_state mut? -> v0)
 
 		// pop nonvolatiles
 		s : s64 mut;
-		for(s = (state->regs_to_pop_count - 1)@s64; s >= 0; s = s - 1)
+		for(s = (state.regs_to_pop_count - 1)@s64; s >= 0; s = s - 1)
 		{
-			x64_pop_generic(state->regs_to_pop # s);
+			x64_pop_generic(state.regs_to_pop # s);
 		}
 
 		// pop rbp
@@ -233,7 +233,7 @@ ir_lower_epilog : func(state : ir_lower_epilog_state mut? -> v0)
 irglob_lower_x64 : func(glob : irglob mut? -> v0)
 {
 	g : x64glob mut;
-	if(glob->is_mut)
+	if(glob.is_mut)
 	{
 		g.tag = x64glob_tag.mutable;
 	}
@@ -241,11 +241,11 @@ irglob_lower_x64 : func(glob : irglob mut? -> v0)
 	{
 		g.tag = x64glob_tag.readonly;
 	}
-	g.size = glob->data_size;
-	g.init_data = glob->data;
-	g.init_data_size = glob->data_size;
-	g.custom_name = glob->custom_name;
-	g.custom_name_len = glob->custom_name_len;
+	g.size = glob.data_size;
+	g.init_data = glob.data;
+	g.init_data_size = glob.data_size;
+	g.custom_name = glob.custom_name;
+	g.custom_name_len = glob.custom_name_len;
 
 	// any irglob could have irrelocs pointing to its data (sadly we cant immediately tell which irglobs are and which arent), so we just assume that they all are subject to change
 	// this is important as sometimes we need to transform immediates (that dont fit properly as an operand to a certain x64 instruction e.g imul) into global data. we want to check if a global already exists with the exact immediate data so we can re-use it... BUT if that global is not finalised (aka it could still be written to) then we better not re-use that one
@@ -260,32 +260,32 @@ irfunc_lower_x64 : func(fn : irfunc mut? -> v0)
 {
 	dummy : x64val mut;
 	fnx64 ::= x64_add_func(ref dummy);
-	fnx64->custom_name = fn->custom_name;
-	fnx64->custom_name_len = fn->custom_name_len;
-	if((fn->attribs & irfunc_attrib.optimised_away) != zero)
+	fnx64.custom_name = fn.custom_name;
+	fnx64.custom_name_len = fn.custom_name_len;
+	if((fn.attribs & irfunc_attrib.optimised_away) != zero)
 	{
 		// this irfunc is marked as optimised away - don't generate anything
 		return;
 	}
 	i : u64 mut;
-	for(i = 0; i < fn->blks_count; i = i + 1)
+	for(i = 0; i < fn.blks_count; i = i + 1)
 	{
-		irblk_lower_x64(fn, fn->blks # i);
+		irblk_lower_x64(fn, fn.blks # i);
 	}
 
 	// set the stack amt. note: if we don't use the stack, then we dont need to bother with prolog/epilog (but we'd have to deal with the epilog in a clever way)
 	x64_position_before_inst(0);
-	param_reg_count : u64 mut := abi_param_registers_count_x64(fn->abi);
-	if(fn->params_count < param_reg_count)
+	param_reg_count : u64 mut := abi_param_registers_count_x64(fn.abi);
+	if(fn.params_count < param_reg_count)
 	{
-		param_reg_count = fn->params_count;
+		param_reg_count = fn.params_count;
 	}
 	for(i = 0; i < param_reg_count; i = i + 1)
 	{
 		cur_param_ssa_reg : irval mut;
 		cur_param_ssa_reg.tag = irval_tag.reg;
 
-		param_sz ::= [fn->params # i];
+		param_sz ::= [fn.params # i];
 		[irval_reg_get_sz(ref cur_param_ssa_reg)] = param_sz;
 		[irval_reg_get_idx(ref cur_param_ssa_reg)] = i;
 		cur_param_ssa_reg_x64 : x64val mut;
@@ -295,11 +295,11 @@ irfunc_lower_x64 : func(fn : irfunc mut? -> v0)
 		abi_param_register : x64val mut;
 		if(cur_param_is_fp)
 		{
-			abi_param_register = [abi_param_fp_registers_begin_x64(fn->abi) # i];
+			abi_param_register = [abi_param_fp_registers_begin_x64(fn.abi) # i];
 		}
 		else
 		{
-			abi_param_register = [abi_param_registers_begin_x64(fn->abi) # i];
+			abi_param_register = [abi_param_registers_begin_x64(fn.abi) # i];
 			[x64val_reg_get_size(ref abi_param_register)] = x64val_get_size(ref cur_param_ssa_reg_x64);
 		}
 
@@ -309,26 +309,26 @@ irfunc_lower_x64 : func(fn : irfunc mut? -> v0)
 
 	// do register allocation
 	state : lower_x64_register_allocation_state mut := zero;
-	state.abi_param_regs = abi_param_registers_begin_x64(fn->abi);
-	state.abi_param_regs_count = abi_param_registers_count_x64(fn->abi);
-	state.abi_fp_param_regs = abi_param_fp_registers_begin_x64(fn->abi);
-	state.abi_fp_param_regs_count = abi_param_fp_registers_count_x64(fn->abi);
-	state.abi_hwregs = abi_general_registers_begin_x64(fn->abi);
-	state.abi_hwregs_count = abi_general_registers_count_x64(fn->abi);
-	state.abi_fp_hwregs = abi_general_fp_registers_begin_x64(fn->abi);
-	state.abi_fp_hwregs_count = abi_general_fp_registers_count_x64(fn->abi);
-	state.abi_volatile_regs = abi_volatile_registers_begin_x64(fn->abi);
-	state.abi_volatile_regs_count = abi_volatile_registers_count_x64(fn->abi);
-	state.abi_fp_volatile_regs = abi_volatile_fp_registers_begin_x64(fn->abi);
-	state.abi_fp_volatile_regs_count = abi_volatile_fp_registers_count_x64(fn->abi);
-	state.abi_nonvolatile_regs = abi_nonvolatile_registers_begin_x64(fn->abi);
-	state.abi_nonvolatile_regs_count = abi_nonvolatile_registers_count_x64(fn->abi);
-	state.abi_fp_nonvolatile_regs = abi_nonvolatile_fp_registers_begin_x64(fn->abi);
-	state.abi_fp_nonvolatile_regs_count = abi_nonvolatile_fp_registers_count_x64(fn->abi);
+	state.abi_param_regs = abi_param_registers_begin_x64(fn.abi);
+	state.abi_param_regs_count = abi_param_registers_count_x64(fn.abi);
+	state.abi_fp_param_regs = abi_param_fp_registers_begin_x64(fn.abi);
+	state.abi_fp_param_regs_count = abi_param_fp_registers_count_x64(fn.abi);
+	state.abi_hwregs = abi_general_registers_begin_x64(fn.abi);
+	state.abi_hwregs_count = abi_general_registers_count_x64(fn.abi);
+	state.abi_fp_hwregs = abi_general_fp_registers_begin_x64(fn.abi);
+	state.abi_fp_hwregs_count = abi_general_fp_registers_count_x64(fn.abi);
+	state.abi_volatile_regs = abi_volatile_registers_begin_x64(fn.abi);
+	state.abi_volatile_regs_count = abi_volatile_registers_count_x64(fn.abi);
+	state.abi_fp_volatile_regs = abi_volatile_fp_registers_begin_x64(fn.abi);
+	state.abi_fp_volatile_regs_count = abi_volatile_fp_registers_count_x64(fn.abi);
+	state.abi_nonvolatile_regs = abi_nonvolatile_registers_begin_x64(fn.abi);
+	state.abi_nonvolatile_regs_count = abi_nonvolatile_registers_count_x64(fn.abi);
+	state.abi_fp_nonvolatile_regs = abi_nonvolatile_fp_registers_begin_x64(fn.abi);
+	state.abi_fp_nonvolatile_regs_count = abi_nonvolatile_fp_registers_count_x64(fn.abi);
 	irfunc_register_allocation_x64(ref state, fn, fnx64);
 
 	epilog_state : ir_lower_epilog_state := zero;
-	epilog_state.bare = ((fn->attribs & irfunc_attrib.bare) != zero);
+	epilog_state.bare = ((fn.attribs & irfunc_attrib.bare) != zero);
 	irfunc_abi_caller_saved_x64(fn, fnx64, ref epilog_state, ref state);
 	x64_position_before_inst(0);
 	ir_lower_prolog(ref epilog_state);
@@ -344,11 +344,11 @@ irfunc_lower_x64 : func(fn : irfunc mut? -> v0)
 
 irfunc_abi_caller_saved_x64 : func(fn : irfunc mut?, fnx64 : x64func mut?, state : ir_lower_epilog_state mut?, regs : lower_x64_register_allocation_state mut? -> v0)
 {
-	nonvolatiles ::= abi_nonvolatile_registers_begin_x64(fn->abi);
-	nonvolatiles_fp ::= abi_nonvolatile_fp_registers_begin_x64(fn->abi);
-	cap ::= abi_nonvolatile_registers_count_x64(fn->abi) + abi_nonvolatile_fp_registers_count_x64(fn->abi);
-	count ::= ref(state->regs_to_pop_count);
-	data ::= ref(state->regs_to_pop);
+	nonvolatiles ::= abi_nonvolatile_registers_begin_x64(fn.abi);
+	nonvolatiles_fp ::= abi_nonvolatile_fp_registers_begin_x64(fn.abi);
+	cap ::= abi_nonvolatile_registers_count_x64(fn.abi) + abi_nonvolatile_fp_registers_count_x64(fn.abi);
+	count ::= ref(state.regs_to_pop_count);
+	data ::= ref(state.regs_to_pop);
 	[count] = 0;
 	[data] = arena_alloc(scratch_arena, cap * sizeof x64val);
 	// iterate over the igraph nodes
@@ -360,24 +360,24 @@ irfunc_abi_caller_saved_x64 : func(fn : irfunc mut?, fnx64 : x64func mut?, state
 	curreg : x64val mut;
 	alloc_id : u64 mut;
 	node : igraph_node_x64 mut? mut;
-	for(i = 0; i < abi_nonvolatile_registers_count_x64(fn->abi); i = i + 1)
+	for(i = 0; i < abi_nonvolatile_registers_count_x64(fn.abi); i = i + 1)
 	{
 		nonvol = nonvolatiles # i;
 		// first check if the abi_hwregs contains our nonvolatile (if so, save the index of it)
 		alloc_id = ~0;
-		for(j = 0; j < regs->abi_hwregs_count; j = j + 1)
+		for(j = 0; j < regs.abi_hwregs_count; j = j + 1)
 		{
-			if(x64val_equal_to(nonvol, regs->abi_hwregs # j))
+			if(x64val_equal_to(nonvol, regs.abi_hwregs # j))
 			{
 				alloc_id = j;
 			}
 		}
 		already_added = false;
 		// then iterate over all nodes
-		for(j = 0; j < regs->igraph_nodes.count; j = j + 1)
+		for(j = 0; j < regs.igraph_nodes.count; j = j + 1)
 		{
-			node = regs->igraph_nodes.data # j;
-			if((((node->colour_tag == igraph_node_x64_colour_tag.hwreg) && (node->colour == alloc_id)) || x64val_equal_to(nonvol, ref(node->value))) && !already_added && !igraph_node_is_floating_point(node))
+			node = regs.igraph_nodes.data # j;
+			if((((node.colour_tag == igraph_node_x64_colour_tag.hwreg) && (node.colour == alloc_id)) || x64val_equal_to(nonvol, ref(node.value))) && !already_added && !igraph_node_is_floating_point(node))
 			{
 				// add this one (as the 64-bit version even if it isnt used in a 64 bit way)
 				curreg = [nonvol];
@@ -389,24 +389,24 @@ irfunc_abi_caller_saved_x64 : func(fn : irfunc mut?, fnx64 : x64func mut?, state
 		}
 		// if their value is the nonvolatile, or they are assigned a hwreg of id matching the one we saved, then we need to add it.
 	}
-	for(i = 0; i < abi_nonvolatile_fp_registers_count_x64(fn->abi); i = i + 1)
+	for(i = 0; i < abi_nonvolatile_fp_registers_count_x64(fn.abi); i = i + 1)
 	{
 		nonvol = nonvolatiles_fp # i;
 		// first check if the abi_hwregs contains our nonvolatile (if so, save the index of it)
 		alloc_id = ~0;
-		for(j = 0; j < regs->abi_fp_hwregs_count; j = j + 1)
+		for(j = 0; j < regs.abi_fp_hwregs_count; j = j + 1)
 		{
-			if(x64val_equal_to(nonvol, regs->abi_fp_hwregs # j))
+			if(x64val_equal_to(nonvol, regs.abi_fp_hwregs # j))
 			{
 				alloc_id = j;
 			}
 		}
 		already_added = false;
 		// then iterate over all nodes
-		for(j = 0; j < regs->igraph_nodes.count; j = j + 1)
+		for(j = 0; j < regs.igraph_nodes.count; j = j + 1)
 		{
-			node = regs->igraph_nodes.data # j;
-			if((((node->colour_tag == igraph_node_x64_colour_tag.hwreg) && (node->colour == alloc_id)) || x64val_equal_to(nonvol, ref(node->value))) && !already_added && igraph_node_is_floating_point(node))
+			node = regs.igraph_nodes.data # j;
+			if((((node.colour_tag == igraph_node_x64_colour_tag.hwreg) && (node.colour == alloc_id)) || x64val_equal_to(nonvol, ref(node.value))) && !already_added && igraph_node_is_floating_point(node))
 			{
 				// add this one (as the 128-bit version even if it isnt used in a 64 bit way)
 				curreg = [nonvol];
@@ -422,8 +422,8 @@ irfunc_abi_caller_saved_x64 : func(fn : irfunc mut?, fnx64 : x64func mut?, state
 
 ir_lower_handle_unallowed_first_memory_operand : func(inst : x64inst mut?, inst_id : u64 -> v0)
 {
-	op ::= inst->operands # 0;
-	// inst->operands # 0 is memory but it must be a register.
+	op ::= inst.operands # 0;
+	// inst.operands # 0 is memory but it must be a register.
 	// register allocation is complete so we have to use a scratch, we may be dealing with spills so rax is unavailable.
 	// we will have to use rdx.
 	intermediate : x64val mut;
@@ -441,13 +441,13 @@ ir_lower_handle_unallowed_first_memory_operand : func(inst : x64inst mut?, inst_
 
 ir_lower_handle_double_memory_operand : func(inst : x64inst mut?, inst_id : u64 -> v0)
 {
-	lhs ::= inst->operands # 0;
-	rhs ::= inst->operands # 1;
+	lhs ::= inst.operands # 0;
+	rhs ::= inst.operands # 1;
 	if(x64val_is_any_memory(lhs) && x64val_is_any_memory(rhs))
 	{
 		// potential todo: instead of hardcoding to use rax as a scratch register, should we create a new ssa register, custom_scratch it and regnospill it?
 		thing_to_change : x64val mut? mut := rhs;
-		if(inst->tag == x64inst_tag.lea)
+		if(inst.tag == x64inst_tag.lea)
 		{
 			thing_to_change = lhs;
 		}
@@ -467,22 +467,22 @@ ir_lower_handle_double_memory_operand : func(inst : x64inst mut?, inst_id : u64 
 irblk_lower_x64 : func(fn : irfunc mut?, blk : irblk mut? -> v0)
 {
 	x64_custom_blkbegin(blk);
-	//if((blk->idx > 0) && (blk->predecessors_count == 0))
+	//if((blk.idx > 0) && (blk.predecessors_count == 0))
 	//{
 		// we are not entry block but also have no predecessors
 		// aka dead code
 	//	warn_begin();
 	//	putzstr("block _\0");
-	//	putuint(blk->idx);
+	//	putuint(blk.idx);
 	//	putzstr(" appears to be dead-code at:\n\0");
 	//	irfunc_dump(fn);
 	//	warn_end();
 	//}
 	t ::= nanotime();
 	i : u64 mut;
-	for(i = 0; i < blk->insts_count; i = i + 1)
+	for(i = 0; i < blk.insts_count; i = i + 1)
 	{
-		irinst_lower_x64(fn, blk, blk->insts # i);
+		irinst_lower_x64(fn, blk, blk.insts # i);
 	}
 	compile_timings.assembly_generation = compile_timings.assembly_generation + (nanotime() - t);
 };
@@ -493,12 +493,12 @@ irblk_lower_x64 : func(fn : irfunc mut?, blk : irblk mut? -> v0)
 
 ir_lower_x64val_is_vreg : func(v : x64val mut? -> bool)
 {
-	return (v->tag@s64 - x64val_tag.custom@s64)@_ == ir_lower_x64val_tag.vreg;
+	return (v.tag@s64 - x64val_tag.custom@s64)@_ == ir_lower_x64val_tag.vreg;
 };
 
 ir_lower_x64val_is_vmemreg : func(v : x64val mut? -> bool)
 {
-	return (v->tag@s64 - x64val_tag.custom@s64)@_ == ir_lower_x64val_tag.vmemreg;
+	return (v.tag@s64 - x64val_tag.custom@s64)@_ == ir_lower_x64val_tag.vmemreg;
 };
 
 x64val_vmemreg_get_base_vreg : func(v : x64val mut?, out : x64val mut? -> bool)
@@ -513,7 +513,7 @@ x64val_vmemreg_get_base_vreg : func(v : x64val mut?, out : x64val mut? -> bool)
 	{
 		return false;
 	}
-	out->tag = (x64val_tag.custom@s64 + ir_lower_x64val_tag.vreg@s64)@x64val_tag;
+	out.tag = (x64val_tag.custom@s64 + ir_lower_x64val_tag.vreg@s64)@x64val_tag;
 	[x64val_vreg_get_idx(out)] = base_idx;
 	[x64val_vreg_get_sz(out)] = base_sz;
 	return true;
@@ -527,7 +527,7 @@ x64val_vmemreg_set_base_vreg : func(vmemreg : x64val mut?, vreg : x64val mut? ->
 
 ir_lower_x64val_is_irblkref : func(v : x64val mut? -> bool)
 {
-	return ((v->tag@s64 - x64val_tag.custom@s64)@_ == ir_lower_x64val_tag.irblkref);
+	return ((v.tag@s64 - x64val_tag.custom@s64)@_ == ir_lower_x64val_tag.irblkref);
 };
 
 ir_lower_x64val_is_memory : func(v : x64val mut? -> bool)
@@ -537,7 +537,7 @@ ir_lower_x64val_is_memory : func(v : x64val mut? -> bool)
 
 ir_lower_x64val_is_register : func(v : x64val mut? -> bool)
 {
-	return ((v->tag@s64 - x64val_tag.custom@s64)@_ == ir_lower_x64val_tag.vreg);
+	return ((v.tag@s64 - x64val_tag.custom@s64)@_ == ir_lower_x64val_tag.vreg);
 };
 
 ir_lower_x64val_contained_registers_count : func(v : x64val mut? -> u64)
@@ -576,7 +576,7 @@ ir_lower_x64val_get_contained_register : func(v : x64val mut?, out : x64val mut?
 		{
 			if(idx == count)
 			{
-				out->tag = (x64val_tag.custom@s64 + ir_lower_x64val_tag.vreg@s64)@x64val_tag;
+				out.tag = (x64val_tag.custom@s64 + ir_lower_x64val_tag.vreg@s64)@x64val_tag;
 				[x64val_vreg_get_sz(out)] = [x64val_vmemreg_get_base_sz(v)];
 				[x64val_vreg_get_idx(out)] = [x64val_vmemreg_get_base_idx(v)];
 				return false;
@@ -702,7 +702,7 @@ ir_lower_x64inst_custom_dump_to : func(w : bwriter mut?, inst : x64inst mut? -> 
 {
 	bwrite_colour_green(w);
 	bwrite8(w, '.');
-	bwrite_zstr(w, [ir_lower_x64inst_tag_named # (inst->tag@s64 - x64inst_tag.custom@s64)]);
+	bwrite_zstr(w, [ir_lower_x64inst_tag_named # (inst.tag@s64 - x64inst_tag.custom@s64)]);
 	bwrite_colour_reset(w);
 };
 
@@ -710,7 +710,7 @@ x64_custom_blkbegin : func(blk : irblk mut? -> v0)
 {
 	blkval : x64val mut := zero;
 	blkval.tag = (x64val_tag.custom@s64 + ir_lower_x64val_tag.irblkref@s64)@x64val_tag;
-	[x64val_irblkref_get_idx(ref blkval)] = blk->idx;
+	[x64val_irblkref_get_idx(ref blkval)] = blk.idx;
 	
 	tag : ir_lower_x64inst_tag := ir_lower_x64inst_tag.blkbegin;
 	x64_custom(tag, ref blkval, 1);
@@ -742,7 +742,7 @@ x64_custom_epilog : func(-> v0)
 
 irinst_lower_x64 : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? -> v0)
 {
-	[irinst_lower_x64_tbl # (inst->tag@s64)](fn, blk, inst);
+	[irinst_lower_x64_tbl # (inst.tag@s64)](fn, blk, inst);
 };
 
 irinst_lower_x64_nyi : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? -> v0)
@@ -750,9 +750,9 @@ irinst_lower_x64_nyi : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mu
 	//warn_begin();
 	panic_begin();
 	putzstr("lowering of irinst.\0");
-	putsint(inst->tag@s64);
+	putsint(inst.tag@s64);
 	putzstr(" (\0");
-	putzstr([irinst_names # (inst->tag@s64)]);
+	putzstr([irinst_names # (inst.tag@s64)]);
 	putzstr(") is NYI\n\0");
 	panic_end();
 	//warn_end();
@@ -771,11 +771,11 @@ irinst_lower_x64_stack : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst 
 	fnx64 ::= x64_current_func();
 	// make sure we are aligned properly...
 	align_amt ::= [x64val_imm_get_value(ref alignx64)];
-	padding ::= ((-(fnx64->stack@s64)) & (align_amt@s64 - 1))@u64;
-	fnx64->stack = fnx64->stack + padding;
+	padding ::= ((-(fnx64.stack@s64)) & (align_amt@s64 - 1))@u64;
+	fnx64.stack = fnx64.stack + padding;
 
-	fnx64->stack = fnx64->stack + stack_sz_amt;
-	// make sure fnx64->stack is aligned to our desired alignment!
+	fnx64.stack = fnx64.stack + stack_sz_amt;
+	// make sure fnx64.stack is aligned to our desired alignment!
 	stackpos : x64val mut;
 	stackpos.tag = x64val_tag.memreg;
 	[x64val_memreg_get_segmentation(ref stackpos)] = zero;
@@ -783,7 +783,7 @@ irinst_lower_x64_stack : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst 
 	[x64val_memreg_get_base_size(ref stackpos)] = 64;
 	[x64val_memreg_get_index_size(ref stackpos)] = 0;
 	[x64val_memreg_get_scale(ref stackpos)] = 0;
-	[x64val_memreg_get_displacement(ref stackpos)] = -fnx64->stack;
+	[x64val_memreg_get_displacement(ref stackpos)] = -fnx64.stack;
 	[x64val_memreg_get_displacement_size(ref stackpos)] = 32;
 	// note: the size of the memreg is unknowable - its up to load/store to overwrite it.
 	// however anything that doesnt load/store it will treat it as a pointer to lea
@@ -815,7 +815,7 @@ irinst_lower_x64_load : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst m
 	}
 	else
 	{
-		if(base->tag == irval_tag.globref)
+		if(base.tag == irval_tag.globref)
 		{
 			mem.tag = x64val_tag.globref;
 			[x64val_globref_get_index(ref mem)] = [irval_globref_get_idx(base)];
@@ -836,7 +836,7 @@ irinst_lower_x64_load : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst m
 				// panic
 				panic_begin();
 				putzstr("ir.load base param is of irval_tag.\0");
-				putsint(base->tag@s64);
+				putsint(base.tag@s64);
 				putzstr(", but expected either .reg or .globref...\n\0");
 				panic_end();
 			}
@@ -876,7 +876,7 @@ irinst_lower_x64_store : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst 
 	}
 	else
 	{
-		if(base->tag == irval_tag.globref)
+		if(base.tag == irval_tag.globref)
 		{
 			mem.tag = x64val_tag.globref;
 			[x64val_globref_get_index(ref mem)] = [irval_globref_get_idx(base)];
@@ -897,7 +897,7 @@ irinst_lower_x64_store : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst 
 				// panic
 				panic_begin();
 				putzstr("ir.store base param is of irval_tag.\0");
-				putsint(base->tag@s64);
+				putsint(base.tag@s64);
 				putzstr(", but expected either .reg or .globref...\n\0");
 				panic_end();
 			}
@@ -922,10 +922,10 @@ irinst_lower_x64_ret : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mu
 	i : u64 mut;
 	count ::= ir_ret_get_vals_count(inst);
 	begin ::= ir_ret_get_vals(inst);
-	output_registers_begin ::= abi_output_registers_begin_x64(fn->abi);
-	output_registers_count ::= abi_output_registers_count_x64(fn->abi);
-	output_fp_registers_begin ::= abi_output_fp_registers_begin_x64(fn->abi);
-	output_fp_registers_count ::= abi_output_fp_registers_count_x64(fn->abi);
+	output_registers_begin ::= abi_output_registers_begin_x64(fn.abi);
+	output_registers_count ::= abi_output_registers_count_x64(fn.abi);
+	output_fp_registers_begin ::= abi_output_fp_registers_begin_x64(fn.abi);
+	output_fp_registers_count ::= abi_output_fp_registers_count_x64(fn.abi);
 	if(output_registers_count < count)
 	{
 		err_begin();
@@ -942,7 +942,7 @@ irinst_lower_x64_ret : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mu
 		cur_out : x64val mut;
 		irval_lower_x64(begin # i, ref cur_out);
 		cur_abi_out : x64val mut;
-		cur_return_irsz ::= [fn->returns # i];
+		cur_return_irsz ::= [fn.returns # i];
 		cur_return_is_fp ::= (cur_return_irsz == irsz.f) || (cur_return_irsz == irsz.g);
 		if(cur_return_is_fp)
 		{
@@ -2008,13 +2008,13 @@ irinst_lower_x64_cmp_uge : func(fn : irfunc mut?, blk : irblk mut?, inst : irins
 irinst_lower_x64_call : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? -> v0)
 {
 	ir_callee ::= ir_call_get_callee(inst);
-	if(ir_callee->tag == irval_tag.asmref)
+	if(ir_callee.tag == irval_tag.asmref)
 	{
 		irinst_lower_x64_asmcall(fn, blk, inst);
 		return;
 	}
 	the_abi : abi_tag mut := abi_tag.sy64;
-	if((inst->flags & irinst_flag.sysv) != zero)
+	if((inst.flags & irinst_flag.sysv) != zero)
 	{
 		the_abi = abi_tag.sysv;
 	}
@@ -2107,7 +2107,7 @@ irinst_lower_x64_asmcall : func(fn : irfunc mut?, blk : irblk mut?, inst : irins
 	asmref ::= ir_call_get_callee(inst);
 	as ::= irapi.prog.asms # [irval_asmref_get_idx(asmref)];
 	constraints : x64_constraints_data mut := zero;
-	x64_parse_constraints(as->constraints, as->constraints_len, as->return_constraints, as->return_constraints_len, ref constraints);
+	x64_parse_constraints(as.constraints, as.constraints_len, as.return_constraints, as.return_constraints_len, ref constraints);
 	params_count ::= ir_call_get_params_count(inst)@u64;
 	params_begin ::= ir_call_get_params(inst);
 
@@ -2119,12 +2119,12 @@ irinst_lower_x64_asmcall : func(fn : irfunc mut?, blk : irblk mut?, inst : irins
 		// depending on lowering we could actually want to end up doing this in a different order. todo: emit a custom begin/end instruction to tell the legaliser to re-order these sensibly
 		irval_lower_x64(params_begin # i, paramsx64 # i);
 		cur_input ::= constraints.inputs # i;
-		if(cur_input->tag != x64val_tag.invalid)
+		if(cur_input.tag != x64val_tag.invalid)
 		{
 			ir_lower_x64_generic_move_no_load(constraints.inputs # i, paramsx64 # i);
 		}
 	}
-	x64_parse_asm(as->code, as->code_len, paramsx64 # 0, params_count);
+	x64_parse_asm(as.code, as.code_len, paramsx64 # 0, params_count);
 	for(i = 0; i < constraints.clobbers_count; i = i + 1)
 	{
 		if(x64val_is_valid(constraints.clobbers # i))
@@ -2224,7 +2224,7 @@ ir_lower_x64val_tag : enum
 ir_lower_x64val_custom_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 {
 	bwrite_colour_blue(w);
-	[ir_lower_x64val_custom_dump_to_tbl # (v->tag@s64 - x64val_tag.custom@s64)](w, v);
+	[ir_lower_x64val_custom_dump_to_tbl # (v.tag@s64 - x64val_tag.custom@s64)](w, v);
 	bwrite_colour_reset(w);
 };
 
@@ -2299,12 +2299,12 @@ ir_lower_x64val_custom_dump_to_irblkref : func(w : bwriter mut?, v : x64val mut?
 
 x64val_vreg_get_sz : func(v : x64val mut? -> irsz mut?)
 {
-	return ref(v->r1)@irsz mut?;
+	return ref(v.r1)@irsz mut?;
 };
 
 x64val_vreg_get_idx : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 // not a floating point vreg => 0
@@ -2330,27 +2330,27 @@ x64val_vreg_floating_point_size : func(v : x64val mut? -> u64)
 
 x64val_vmemreg_get_base_sz : func(v : x64val mut? -> irsz mut?)
 {
-	return ref(v->r1)@irsz mut?;
+	return ref(v.r1)@irsz mut?;
 };
 
 x64val_vmemreg_get_base_idx : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 x64val_vmemreg_get_displacement : func(v : x64val mut? -> s32 mut?)
 {
-	return ref(v->v4)@s32 mut?;
+	return ref(v.v4)@s32 mut?;
 };
 
 x64val_vmemreg_get_sz : func(v : x64val mut? -> irsz mut?)
 {
-	return ref(v->v5)@irsz mut?;
+	return ref(v.v5)@irsz mut?;
 };
 
 x64val_irblkref_get_idx : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 irval_lower_check_stack_slots : func(v : x64val mut? -> v0)
@@ -2360,11 +2360,11 @@ irval_lower_check_stack_slots : func(v : x64val mut? -> v0)
 	// we dont have to check for vmemregs here because stack slots would've been loaded/stored to
 	fnx64 ::= x64_current_func();
 	i : u64 mut;
-	for(i = 0; i < fnx64->stack_slot_count; i = i + 1)
+	for(i = 0; i < fnx64.stack_slot_count; i = i + 1)
 	{
-		if(x64val_equal_to(v, fnx64->stack_slot_froms # i))
+		if(x64val_equal_to(v, fnx64.stack_slot_froms # i))
 		{
-			[v] = [fnx64->stack_slot_tos # i];
+			[v] = [fnx64.stack_slot_tos # i];
 			return;
 		}
 	}
@@ -2372,7 +2372,7 @@ irval_lower_check_stack_slots : func(v : x64val mut? -> v0)
 
 irval_lower_x64 : func(v : irval mut?, out : x64val mut? -> v0)
 {
-	[irval_lower_x64_tbl # (v->tag@s64)](v, out);
+	[irval_lower_x64_tbl # (v.tag@s64)](v, out);
 	irval_lower_check_stack_slots(out);
 };
 
@@ -2380,7 +2380,7 @@ irval_lower_x64_invalid : func(v : irval mut?, out : x64val mut? -> v0)
 {
 	panic_begin();
 	putzstr("irval_lower_x64_invalid for irval_tag.\0");
-	putsint(v->tag@s64);
+	putsint(v.tag@s64);
 	panic_end();
 };
 
@@ -2388,7 +2388,7 @@ irval_lower_x64_imm : func(v : irval mut?, out : x64val mut? -> v0)
 {
 	sz ::= [irval_imm_get_sz(v)];
 
-	out->tag = x64val_tag.imm;
+	out.tag = x64val_tag.imm;
 	[x64val_imm_get_size(out)] = [irsz_sizes # (irval_get_sz(v)@s64)] * 8;
 	if((sz == irsz.f) || (sz == irsz.g))
 	{
@@ -2402,7 +2402,7 @@ irval_lower_x64_imm : func(v : irval mut?, out : x64val mut? -> v0)
 
 irval_lower_x64_reg : func(v : irval mut?, out : x64val mut? -> v0)
 {
-	out->tag = (x64val_tag.custom@s64 + ir_lower_x64val_tag.vreg@s64)@x64val_tag;
+	out.tag = (x64val_tag.custom@s64 + ir_lower_x64val_tag.vreg@s64)@x64val_tag;
 	vcpy ::= [v];
 	[x64val_vreg_get_sz(out)] = [irval_reg_get_sz(ref vcpy)];
 	[x64val_vreg_get_idx(out)] = [irval_reg_get_idx(ref vcpy)];
@@ -2412,7 +2412,7 @@ irval_lower_x64_globref : func(v : irval mut?, out : x64val mut? -> v0)
 {
 	// if we see lower a globref individually as a value (and isnt special-cased by some instruction lowering handle), then we treat it as a pointer-to-the-start-of-the-globdata.
 	// i.e irsz.q and no displacement
-	out->tag = x64val_tag.globref;
+	out.tag = x64val_tag.globref;
 	[x64val_globref_get_index(out)] = [irval_globref_get_idx(v)];
 	[x64val_globref_get_displacement(out)] = 0;
 	[x64val_globref_get_size(out)] = 64;
@@ -2420,13 +2420,13 @@ irval_lower_x64_globref : func(v : irval mut?, out : x64val mut? -> v0)
 
 irval_lower_x64_fnref : func(v : irval mut?, out : x64val mut? -> v0)
 {
-	out->tag = x64val_tag.fnref;
+	out.tag = x64val_tag.fnref;
 	[x64val_fnref_get_index(out)] = [irval_fnref_get_idx(v)];
 };
 
 irval_lower_x64_blkref : func(v : irval mut?, out : x64val mut? -> v0)
 {
-	out->tag = (x64val_tag.custom@s64 + ir_lower_x64val_tag.irblkref@s64)@x64val_tag;
+	out.tag = (x64val_tag.custom@s64 + ir_lower_x64val_tag.irblkref@s64)@x64val_tag;
 	[x64val_irblkref_get_idx(out)] = [irval_blkref_get_idx(v)];
 };
 

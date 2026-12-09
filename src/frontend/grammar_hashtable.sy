@@ -49,7 +49,7 @@ grammar_hashtable_elem : struct
 
 grammar_hashtable_elem_is_valid : func(e : grammar_hashtable_elem mut? -> bool)
 {
-	return e->rule != zero;
+	return e.rule != zero;
 };
 
 grammar_result_type : enum
@@ -80,14 +80,14 @@ grammar : grammar_hashtable mut := zero;
 grammar_entry_hash : func(e : grammar_entry? -> u64)
 {
 	h : u64 mut :=
-		([e->uids # 0]@u64 << 0) |
-		([e->uids # 1]@u64 << 8) |
-		([e->uids # 2]@u64 << 16) |
-		([e->uids # 3]@u64 << 24) |
-		([e->uids # 4]@u64 << 32) |
-		([e->uids # 5]@u64 << 40) |
-		(e->lookahead@u64 << 48) | 
-		(e->stash@u64 << 56);
+		([e.uids # 0]@u64 << 0) |
+		([e.uids # 1]@u64 << 8) |
+		([e.uids # 2]@u64 << 16) |
+		([e.uids # 3]@u64 << 24) |
+		([e.uids # 4]@u64 << 32) |
+		([e.uids # 5]@u64 << 40) |
+		(e.lookahead@u64 << 48) | 
+		(e.stash@u64 << 56);
 	
 	// spread bits around
 	h = h ^ (h >> 33);
@@ -103,7 +103,7 @@ grammar_find_idx : func(key : grammar_entry? -> u64)
 {
 	hash ::= grammar_entry_hash(key);
 	idx : u64 mut := hash & (grammar.elements_cap - 1);
-	while(((grammar.elements # idx)->occupied) && ((grammar.elements # idx)->hash != hash))
+	while(((grammar.elements # idx).occupied) && ((grammar.elements # idx).hash != hash))
 	{
 		idx = ((idx + 1) % (grammar.elements_cap - 1));
 	}
@@ -116,9 +116,9 @@ grammar_find_rule : func(-> func(nodes : ast mut?, nodes_count : u64, out_result
 	key ::= ref cur_entry;
 	idx ::= grammar_find_idx(key);
 	slot ::= grammar.elements # idx;
-	if(slot->occupied)
+	if(slot.occupied)
 	{
-		return slot->rule;
+		return slot.rule;
 	}
 	return zero;
 };
@@ -136,16 +136,16 @@ grammar_associate : func(rule : func(nodes : ast mut?, nodes_count : u64, out_re
 
 	idx ::= grammar_find_idx(key);
 	slot ::= grammar.elements # idx;
-	if(slot->occupied)
+	if(slot.occupied)
 	{
 		err_begin();
 		putzstr("grammar_associate more than once for the same key/entry\0");
 		err_end();
 	}
-	slot->key = [key];
-	slot->hash = grammar_entry_hash(key);
-	slot->occupied = true;
-	slot->rule = rule;
+	slot.key = [key];
+	slot.hash = grammar_entry_hash(key);
+	slot.occupied = true;
+	slot.rule = rule;
 };
 
 grammar_setup : func(-> v0)

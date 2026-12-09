@@ -109,7 +109,7 @@ path_get_parent : func(p : path, relative_to : file, out_path : path mut?, ar : 
 };
 
 // given a path to a file, retrieve stats about that file (relative to another file, which can be file.cwd)
-// use 'out->type != file_type.notfound' to check if the file actually exists. otherwise have a look at the file_stats struct and take what you need.
+// use 'out.type != file_type.notfound' to check if the file actually exists. otherwise have a look at the file_stats struct and take what you need.
 path_get_stats : func(p : path, out : file_stats mut?, relative_to : file -> err)
 {
 	linux_out : linux_stat_t mut;
@@ -131,8 +131,8 @@ path_get_stats : func(p : path, out : file_stats mut?, relative_to : file -> err
 	}
 	if(linux_err == -2) // ENOENT
 	{
-		out->size = 0;
-		out->type = file_type.notfound;
+		out.size = 0;
+		out.type = file_type.notfound;
 		return zero;
 	}
 	if(linux_err == -20) // ENOTDIR
@@ -222,13 +222,13 @@ directory_iterate : func(dir : file, callback : func(p : path, usrdata : v0? wea
 		while(i < ret@u64)
 		{
 			d ::= (buffer # i)@linux_dirent mut?;
-			child_zstr ::= d->d_name # 0;
+			child_zstr ::= d.d_name # 0;
 			if([child_zstr # 0] != '.')
 			{
 				callback(zstr2path(child_zstr), usrdata);
 				counter = counter + 1;
 			}
-			i = i + d->d_reclen@u64;
+			i = i + d.d_reclen@u64;
 		}
 	}
 	unreachable;
@@ -289,16 +289,16 @@ file_write : func(f : file, in : u8 mut?, in_size  : u64 -> err)
 // internal impl details.
 __linux_stat2file_stats : func(s : linux_stat_t?, out : file_stats mut? -> v0)
 {
-	out->size = s->st_size@u64;
-	out->type = file_type.notfound;
-	type ::= s->st_mode & 0xf000;
+	out.size = s.st_size@u64;
+	out.type = file_type.notfound;
+	type ::= s.st_mode & 0xf000;
 	if(type == 0x4000)
 	{
-		out->type = file_type.dir;
+		out.type = file_type.dir;
 	}
 	if(type == 0x8000)
 	{
-		out->type = file_type.file;
+		out.type = file_type.file;
 	}
 };
 

@@ -31,32 +31,32 @@ irval : struct
 
 irval_reg_get_sz : func(v : irval mut? -> irsz mut?)
 {
-	return ref(v->r1);
+	return ref(v.r1);
 };
 
 irval_reg_get_idx : func(v : irval mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 irval_imm_get_sz : func(v : irval mut? -> irsz mut?)
 {
-	return ref(v->r1);
+	return ref(v.r1);
 };
 
 irval_imm_get_integer : func(v : irval mut? -> s64 mut?)
 {
-	return ref(v->v1)@s64 mut?;
+	return ref(v.v1)@s64 mut?;
 };
 
 irval_imm_get_floating_point : func(v : irval mut? -> f64 mut?)
 {
-	return ref(v->v1)@f64 mut?;
+	return ref(v.v1)@f64 mut?;
 };
 
 irval_imm : func(imm : s64 weak, sz : irsz, out : irval mut? -> v0)
 {
-	out->tag = irval_tag.imm;
+	out.tag = irval_tag.imm;
 	[irval_imm_get_sz(out)] = sz;
 	[irval_imm_get_integer(out)] = imm;
 };
@@ -83,59 +83,59 @@ irval_qimm : func(qimm : s64 weak, out : irval mut? -> v0)
 
 irval_fimm : func(fimm : f64 weak, out : irval mut? -> v0)
 {
-	out->tag = irval_tag.imm;
+	out.tag = irval_tag.imm;
 	[irval_imm_get_sz(out)] = irsz.f;
 	[irval_imm_get_floating_point(out)] = fimm;
 };
 
 irval_gimm : func(gimm : f64 weak, out : irval mut? -> v0)
 {
-	out->tag = irval_tag.imm;
+	out.tag = irval_tag.imm;
 	[irval_imm_get_sz(out)] = irsz.g;
 	[irval_imm_get_floating_point(out)] = gimm;
 };
 
 irval_globref_get_idx : func(v : irval mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 irval_fnref_get_idx : func(v : irval mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 irval_fnref : func(fn_idx : u64, out : irval mut? -> v0)
 {
-	out->tag = irval_tag.fnref;
+	out.tag = irval_tag.fnref;
 	[irval_fnref_get_idx(out)] = fn_idx;
 };
 
 irval_blkref_get_idx : func(v : irval mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 irval_blkref : func(blk_idx : u64, out : irval mut? -> v0)
 {
-	out->tag = irval_tag.blkref;
+	out.tag = irval_tag.blkref;
 	[irval_blkref_get_idx(out)] = blk_idx;
 };
 
 irval_asmref_get_idx : func(v : irval mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 irval_asmref : func(asm_idx : u64, out : irval mut? -> v0)
 {
-	out->tag = irval_tag.asmref;
+	out.tag = irval_tag.asmref;
 	[irval_asmref_get_idx(out)] = asm_idx;
 };
 
 irval_get_sz : func(v : irval mut? -> irsz)
 {
-	return [irval_get_sz_tbl # (v->tag@s64)](v);
+	return [irval_get_sz_tbl # (v.tag@s64)](v);
 };
 
 irsz_names ::= u8?[countof irsz]
@@ -208,12 +208,12 @@ irval_get_sz_tbl ::= typeof(irval_get_sz)[countof irval_tag]
 
 irval_try_set_sz : func(v : irval mut?, sz : irsz -> bool)
 {
-	if(v->tag == irval_tag.imm)
+	if(v.tag == irval_tag.imm)
 	{
 		[irval_imm_get_sz(v)] = sz;
 		return true;
 	}
-	if(v->tag == irval_tag.reg)
+	if(v.tag == irval_tag.reg)
 	{
 		[irval_reg_get_sz(v)] = sz;
 		return true;

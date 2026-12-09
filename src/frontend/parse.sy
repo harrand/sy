@@ -26,13 +26,13 @@ parse : func(s : source, toks : token_buffer mut? -> v0)
 	parse_state.toks_cursor = 0;
 	parse_state.nodes_cursor = 0;
 	parse_state.stash_cursor = 0;
-	root ::= ref(parse_state.src->node);
+	root ::= ref(parse_state.src.node);
 
 	// assign our 'source' value to the root node of our associated ast.
 	[ast_root_get_source(root)] = s;
-	root->children = zero;
-	root->children_count = 0;
-	root->children_cap = 0;
+	root.children = zero;
+	root.children_count = 0;
+	root.children_cap = 0;
 
 	parse_state_update_lookahead(0);
 	shift(1);
@@ -47,16 +47,16 @@ parse : func(s : source, toks : token_buffer mut? -> v0)
 			err_begin();
 			putzstr("invalid syntax at \0");
 			// get the begin/end cursors comprising all current nodes
-			begin : u32 mut := (parse_state.nodes # 0)->src_beg;
+			begin : u32 mut := (parse_state.nodes # 0).src_beg;
 			// if we have a stashtop, then the source underline should begin there
 			//if(parse_state.stash_cursor > 0)
 			//{
-			//	begin = (parse_state.stash # 0)->src_beg;
+			//	begin = (parse_state.stash # 0).src_beg;
 			//}
 			end : u32 mut := begin;
 			if(parse_state.nodes_cursor > 0)
 			{
-				end = (parse_state.nodes # (parse_state.nodes_cursor - 1))->src_end;
+				end = (parse_state.nodes # (parse_state.nodes_cursor - 1)).src_end;
 			}
 			putsrc(s, begin@u64, end@u64, putcol.red_underline);
 			// extra info
@@ -70,11 +70,11 @@ parse : func(s : source, toks : token_buffer mut? -> v0)
 				i : u64 mut;
 				for(i = 0; i < parse_state.nodes_cursor; i = i + 1)
 				{
-					ast_dump(parse_state.nodes # i, parse_state.src->src, parse_state.src->src_len);
+					ast_dump(parse_state.nodes # i, parse_state.src.src, parse_state.src.src_len);
 				}
 				for(i = 0; i < parse_state.stash_cursor; i = i + 1)
 				{
-					ast_dump(parse_state.stash # i, parse_state.src->src, parse_state.src->src_len);
+					ast_dump(parse_state.stash # i, parse_state.src.src, parse_state.src.src_len);
 				}
 			//}
 			err_end();
@@ -85,7 +85,7 @@ parse : func(s : source, toks : token_buffer mut? -> v0)
 	if(args_should_dump_ast())
 	{
 		putchar('\n');
-		ast_dump(root, parse_state.src->src, parse_state.src->src_len);
+		ast_dump(root, parse_state.src.src, parse_state.src.src_len);
 	}
 };
 
@@ -147,7 +147,7 @@ parse_get_next_rule : func(-> func(nodes : ast mut?, nodes_count : u64, out_resu
 
 rule_handler_shift : func(nodes : ast mut?, nodes_count : u64, result : grammar_result mut? -> v0)
 {
-	shift(result->shift_or_delete_count);
+	shift(result.shift_or_delete_count);
 };
 
 rule_handler_reduce : func(nodes : ast mut?, nodes_count : u64, result : grammar_result mut? -> v0)
@@ -191,7 +191,7 @@ parse_complete : func(-> bool)
 	// parsing is complete if *all* the following are true:
 	return
 	// - we've processed all the tokens
-		(parse_state.toks_cursor >= parse_state.toks->tokens_count)
+		(parse_state.toks_cursor >= parse_state.toks.tokens_count)
 			&&
 	// - there are no nodes in our buffer
 		(parse_state.nodes_cursor == 0)
@@ -214,7 +214,7 @@ shift : func(n : u64 -> u64)
 	i : u64 mut;
 	for(i = 0; i < n; i = i + 1)
 	{
-		if(parse_state.toks_cursor >= parse_state.toks->tokens_count)
+		if(parse_state.toks_cursor >= parse_state.toks.tokens_count)
 		{
 			// we're out of tokens!
 			return i;
@@ -273,13 +273,13 @@ reduce : func(r : grammar_result mut? -> v0)
 	// - get a second pointer A # delete_count (B)
 	// - forwards memcopy from B to A
 	// - reduce nodes_cursor by the delete_count
-	pointer_a ::= parse_state.nodes # (r->delete_offset);
-	off : u64 mut := r->shift_or_delete_count;
+	pointer_a ::= parse_state.nodes # (r.delete_offset);
+	off : u64 mut := r.shift_or_delete_count;
 	pointer_b ::= pointer_a # off;
 
 	// before we delete anything, say that the replacement (even if we dont use it we are setting this anyway) begin/end cursors match the whole deletion span
-	beg : u32 mut := pointer_a->src_beg;
-	end : u32 mut := pointer_b->src_end;
+	beg : u32 mut := pointer_a.src_beg;
+	end : u32 mut := pointer_b.src_end;
 	
 	// nodes_cursor = 7
 	// offset = 1
@@ -288,13 +288,13 @@ reduce : func(r : grammar_result mut? -> v0)
 	//   [-] <-
 	// a d
 	// memcopy(a + 1, a + 1 + 2, c + 1)
-	memcopy(pointer_a, pointer_b, (parse_state.nodes_cursor - (r->shift_or_delete_count + r->delete_offset)) * sizeof ast);
-	parse_state.nodes_cursor = parse_state.nodes_cursor - (r->shift_or_delete_count);
+	memcopy(pointer_a, pointer_b, (parse_state.nodes_cursor - (r.shift_or_delete_count + r.delete_offset)) * sizeof ast);
+	parse_state.nodes_cursor = parse_state.nodes_cursor - (r.shift_or_delete_count);
 };
 
 commit : func(-> v0)
 {
-	top : ast mut? mut := ref(parse_state.src->node);
+	top : ast mut? mut := ref(parse_state.src.node);
 	if(parse_state.stash_cursor > 0)
 	{
 		top = parse_state.stash # (parse_state.stash_cursor - 1);
@@ -308,6 +308,6 @@ commit : func(-> v0)
 
 parse_state_update_lookahead : func(tokidx : u64 -> v0)
 {
-	newtok ::= parse_state.toks->tokens # tokidx;
+	newtok ::= parse_state.toks.tokens # tokidx;
 	token2ast(newtok, ref(parse_state.lookahead));
 };

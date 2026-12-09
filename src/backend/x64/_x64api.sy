@@ -26,7 +26,7 @@ x64_add_func : func(out : x64val mut? -> x64func mut?)
 	fn.stack_slot_cap = 0;
 
 	idx ::= x64prog_add_func(ref(x64api.prog), ref fn);
-	out->tag = x64val_tag.fnref;
+	out.tag = x64val_tag.fnref;
 	[x64val_fnref_get_index(out)] = idx;
 
 	x64api.funcpos = idx;
@@ -37,7 +37,7 @@ x64_add_func : func(out : x64val mut? -> x64func mut?)
 x64_add_glob : func(out : x64val mut?, g : x64glob mut?, memory_size : u64 -> v0)
 {
 	idx ::= x64prog_add_glob(ref(x64api.prog), g);
-	out->tag = x64val_tag.globref;
+	out.tag = x64val_tag.globref;
 	[x64val_globref_get_index(out)] = idx;
 	[x64val_globref_get_size(out)] = memory_size;
 	[x64val_globref_get_displacement(out)] = 0;
@@ -57,21 +57,21 @@ x64_find_const_glob_matching_bytes : func(data : u8?, data_count : u64, out : x6
 	for(i = 0; i < count; i = i + 1)
 	{
 		cur_glob ::= x64api.prog.globs # i;
-		if((cur_glob->data_finalised) && (cur_glob->tag == x64glob_tag.readonly))
+		if((cur_glob.data_finalised) && (cur_glob.tag == x64glob_tag.readonly))
 		{
-			if((cur_glob->init_data_size == data_count) && cur_glob->data_finalised)
+			if((cur_glob.init_data_size == data_count) && cur_glob.data_finalised)
 			{
 				all_match : bool mut := false;
 				for(j = 0; j < data_count; j = j + 1)
 				{
-					if([cur_glob->init_data # j] != [data # j])
+					if([cur_glob.init_data # j] != [data # j])
 					{
 						all_match = false;
 					}
 				}
 				if(all_match)
 				{
-					out->tag = x64val_tag.globref;
+					out.tag = x64val_tag.globref;
 					[x64val_globref_get_index(out)] = i;
 					[x64val_globref_get_displacement(out)] = 0;
 					return true;
@@ -131,7 +131,7 @@ x64_position_start_func : func(func_index : u64 -> v0)
 x64_position_end_func : func(func_index : u64 -> v0)
 {
 	x64api.funcpos = func_index;
-	count ::= (x64api.prog.funcs # func_index)->insts_count;
+	count ::= (x64api.prog.funcs # func_index).insts_count;
 	if(count == 0)
 	{
 		x64api.instpos = 0;
@@ -168,17 +168,17 @@ x64_add_instruction : func(inst : x64inst mut? -> v0)
 x64_delete_instruction : func(-> v0)
 {
 	fn ::= x64_current_func();
-	x64inst_make_invalid(fn->insts # x64api.instpos);
+	x64inst_make_invalid(fn.insts # x64api.instpos);
 };
 
 x64_current_instruction : func(-> x64inst mut?)
 {
-	return x64_current_func()->insts # x64api.instpos;
+	return x64_current_func().insts # x64api.instpos;
 };
 
 x64val_imm_as_globref : func(imm : x64val mut?, out : x64val mut? -> v0)
 {
-	if(imm->tag != x64val_tag.imm)
+	if(imm.tag != x64val_tag.imm)
 	{
 		[out] = [imm];
 		return;
@@ -206,7 +206,7 @@ x64val_imm_as_globref : func(imm : x64val mut?, out : x64val mut? -> v0)
 
 x64_lea_globref_as_reg : func(globref : x64val mut?, intermediate_reg : x64_reg, out : x64val mut? -> v0)
 {
-	if(globref->tag != x64val_tag.globref)
+	if(globref.tag != x64val_tag.globref)
 	{
 		[out] = [globref];
 		return;

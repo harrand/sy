@@ -46,19 +46,19 @@ x64enc_catch_edge_cases : func(inst : x64inst mut?, m : x64enc_meta mut? -> v0)
 {
 	i : u64 mut;
 	// edge case 1: movzx r64, r/m32 does not exist. patch it to mov r32, r/m32 instead
-	if(inst->tag == x64inst_tag.movzx)
+	if(inst.tag == x64inst_tag.movzx)
 	{
-		if((x64val_get_size(inst->operands # 0) == 64) && (x64val_get_size(inst->operands # 1) == 32))
+		if((x64val_get_size(inst.operands # 0) == 64) && (x64val_get_size(inst.operands # 1) == 32))
 		{
-			inst->tag = x64inst_tag.mov;
-			[x64val_reg_get_size(inst->operands # 0)] = 32;
+			inst.tag = x64inst_tag.mov;
+			[x64val_reg_get_size(inst.operands # 0)] = 32;
 		}
 	}
 	count ::= x64inst_operands_count(inst);
 	for(i = 0; i < count; i = i + 1)
 	{
-		op ::= inst->operands # i;
-		if(op->tag == x64val_tag.memreg)
+		op ::= inst.operands # i;
+		if(op.tag == x64val_tag.memreg)
 		{
 			// edge case 2: if the base-reg of a memreg is rbp/r13 and there is no displacement, set one
 			base ::= [x64val_memreg_get_base(op)];
@@ -79,7 +79,7 @@ x64enc_pre_encode_empty : func(enc : x64enc_table_entry mut?, operands : x64val 
 	for(i = 0; i < operands_count; i = i + 1)
 	{
 		op ::= operands # i;
-		type ::= [enc->operand_types # i];
+		type ::= [enc.operand_types # i];
 		if((type == x64enc_operand_type.rm8) || (type == x64enc_operand_type.rm16) || (type == x64enc_operand_type.rm32) || (type == x64enc_operand_type.rm64) || (type == x64enc_operand_type.rm128) || (type == x64enc_operand_type.m8) || (type == x64enc_operand_type.m16) || (type == x64enc_operand_type.m32) || (type == x64enc_operand_type.m64))
 		{
 			has_any_rm = true;
@@ -99,7 +99,7 @@ x64enc_pre_encode_plus_reg : func(enc : x64enc_table_entry mut?, operands : x64v
 	i : u64 mut;
 	for(i = 0; i < operands_count; i = i + 1)
 	{
-		type ::= [enc->operand_types # i];
+		type ::= [enc.operand_types # i];
 		if((type == x64enc_operand_type.r8) || (type == x64enc_operand_type.r16) || (type == x64enc_operand_type.r32) || (type == x64enc_operand_type.r64) || (type == x64enc_operand_type.r128))
 		{
 			// this is our register
@@ -107,10 +107,10 @@ x64enc_pre_encode_plus_reg : func(enc : x64enc_table_entry mut?, operands : x64v
 			if(regbits@s64 > 0b111)
 			{
 				// rex_b to extend opcode
-				enc->rex_prefix = (enc->rex_prefix | x64enc_rex_prefix.rex_b);
+				enc.rex_prefix = (enc.rex_prefix | x64enc_rex_prefix.rex_b);
 			}
 			
-			enc->opcode = (enc->opcode + ((regbits@s64 & 0b111)@u16));
+			enc.opcode = (enc.opcode + ((regbits@s64 & 0b111)@u16));
 		}
 	}
 	[modrm_out] = zero;
@@ -131,7 +131,7 @@ x64enc_pre_encode_reg : func(enc : x64enc_table_entry mut?, operands : x64val mu
 	for(i = 0; i < operands_count; i = i + 1)
 	{
 		op = operands # i;
-		type = [enc->operand_types # i];
+		type = [enc.operand_types # i];
 		if((type == x64enc_operand_type.r8) || (type == x64enc_operand_type.r16) || (type == x64enc_operand_type.r32) || (type == x64enc_operand_type.r64) || (type == x64enc_operand_type.r128))
 		{
 			// this is our register
@@ -148,7 +148,7 @@ x64enc_pre_encode_reg : func(enc : x64enc_table_entry mut?, operands : x64val mu
 				if(regbits@s64 > 0b111)
 				{
 					// rex_r to extend modrm.reg
-					enc->rex_prefix = (enc->rex_prefix | x64enc_rex_prefix.rex_r);
+					enc.rex_prefix = (enc.rex_prefix | x64enc_rex_prefix.rex_r);
 				}
 				
 				reg_bits = (regbits@s64 & 0b111)@u8;
@@ -160,7 +160,7 @@ x64enc_pre_encode_reg : func(enc : x64enc_table_entry mut?, operands : x64val mu
 	for(i = 0; i < operands_count; i = i + 1)
 	{
 		op = operands # i;
-		type = [enc->operand_types # i];
+		type = [enc.operand_types # i];
 		if((type == x64enc_operand_type.rm8) || (type == x64enc_operand_type.rm16) || (type == x64enc_operand_type.rm32) || (type == x64enc_operand_type.rm64) || (type == x64enc_operand_type.rm128) || (type == x64enc_operand_type.m8) || (type == x64enc_operand_type.m16) || (type == x64enc_operand_type.m32) || (type == x64enc_operand_type.m64))
 		{
 			x64enc_pre_encode_handle_rm(enc, op, modrm_out, sib_out);
@@ -176,7 +176,7 @@ x64enc_pre_encode_handle_rm : func(enc : x64enc_table_entry mut?, rm_operand : x
 	index_bits : u8 mut := 0;
 	base_bits : u8 mut := 0;
 	// we need to see if the rm_operand is a reg or a memreg
-	if(rm_operand->tag == x64val_tag.reg)
+	if(rm_operand.tag == x64val_tag.reg)
 	{
 		// rm is a register
 		rm_regbits ::= [x64val_reg_get_reg(rm_operand)];
@@ -185,7 +185,7 @@ x64enc_pre_encode_handle_rm : func(enc : x64enc_table_entry mut?, rm_operand : x
 		if(rm_regbits@s64 > 0b111)
 		{
 			// extend rm via rex.b
-			enc->rex_prefix = (enc->rex_prefix | x64enc_rex_prefix.rex_b);
+			enc.rex_prefix = (enc.rex_prefix | x64enc_rex_prefix.rex_b);
 		}
 		[sib_out] = zero;
 		return;
@@ -195,7 +195,7 @@ x64enc_pre_encode_handle_rm : func(enc : x64enc_table_entry mut?, rm_operand : x
 		// rm is a memory rm_operand
 		rm_baseregbits : x64_reg mut := [x64val_memreg_get_base(rm_operand)];
 		// catch ripreli/globref/fnref (which should be treated as a 32-bit rip-relative memory operand
-		if((rm_operand->tag == x64val_tag.globref) || (rm_operand->tag == x64val_tag.fnref))
+		if((rm_operand.tag == x64val_tag.globref) || (rm_operand.tag == x64val_tag.fnref))
 		{
 			rm_baseregbits = x64_reg.rip;
 		}
@@ -203,12 +203,12 @@ x64enc_pre_encode_handle_rm : func(enc : x64enc_table_entry mut?, rm_operand : x
 		if((rm_baseregbits@s64 > 0b111) && (rm_baseregbits != x64_reg.rip))
 		{
 			// extend rm via rex.b
-			enc->rex_prefix = (enc->rex_prefix | x64enc_rex_prefix.rex_b);
+			enc.rex_prefix = (enc.rex_prefix | x64enc_rex_prefix.rex_b);
 		}
 		// check if we have a displacement
 		disp_sz : u64 mut := [x64val_memreg_get_displacement_size(rm_operand)];
 		// catch ripreli/globref/fnref (which should be treated as a 32-bit rip-relative memory operand
-		if((rm_operand->tag == x64val_tag.globref) || (rm_operand->tag == x64val_tag.fnref))
+		if((rm_operand.tag == x64val_tag.globref) || (rm_operand.tag == x64val_tag.fnref))
 		{
 			disp_sz = 32;
 		}
@@ -245,7 +245,7 @@ x64enc_pre_encode_handle_rm : func(enc : x64enc_table_entry mut?, rm_operand : x
 		sib_edge_case ::= (rm_baseregbits == x64_reg.rsp) || (rm_baseregbits == x64_reg.r12);
 		// do we need a sib?
 		// note: r12 and rsp as base registers require a SIB!
-		if(((rm_operand->tag == x64val_tag.fnref) || (rm_operand->tag == x64val_tag.globref) || ([x64val_memreg_get_index_size(rm_operand)] == 0) || ([x64val_memreg_get_scale(rm_operand)] == 0)) && !sib_edge_case)
+		if(((rm_operand.tag == x64val_tag.fnref) || (rm_operand.tag == x64val_tag.globref) || ([x64val_memreg_get_index_size(rm_operand)] == 0) || ([x64val_memreg_get_scale(rm_operand)] == 0)) && !sib_edge_case)
 		{
 			[sib_out] = zero;
 			return;
@@ -265,7 +265,7 @@ x64enc_pre_encode_handle_rm : func(enc : x64enc_table_entry mut?, rm_operand : x
 			if(rm_idxregbits@s64 > 0b111)
 			{
 				// rex_x
-				enc->rex_prefix = (enc->rex_prefix | x64enc_rex_prefix.rex_x);
+				enc.rex_prefix = (enc.rex_prefix | x64enc_rex_prefix.rex_x);
 			}
 			index_bits = (rm_idxregbits@s64 & 0b111)@u8;
 		}
@@ -298,7 +298,7 @@ x64enc_pre_encode_plus_n : func(enc : x64enc_table_entry mut?, operands : x64val
 	for(i = 0; i < operands_count; i = i + 1)
 	{
 		op ::= operands # i;
-		type ::= [enc->operand_types # i];
+		type ::= [enc.operand_types # i];
 		if((type == x64enc_operand_type.rm8) || (type == x64enc_operand_type.rm16) || (type == x64enc_operand_type.rm32) || (type == x64enc_operand_type.rm64) || (type == x64enc_operand_type.rm128) || (type == x64enc_operand_type.m8) || (type == x64enc_operand_type.m16) || (type == x64enc_operand_type.m32) || (type == x64enc_operand_type.m64))
 		{
 			x64enc_pre_encode_handle_rm(enc, op, modrm_out, sib_out);
@@ -307,24 +307,24 @@ x64enc_pre_encode_plus_n : func(enc : x64enc_table_entry mut?, operands : x64val
 
 	// note: if in theory we encounter a plus_n instruction encoding with no rm operands, then the mod and rm bits are unset. but i dont really know what we would do in that scenario anyway? so currently we just assume there is always an rm operand and x64_enc_pre_encode_handle_rm sets the rm and mod bits above
 	base : x64enc_opmode := x64enc_opmode.plus_0;
-	modrm_set_reg([modrm_out], (enc->ext@s64 - base@s64)@u8);
+	modrm_set_reg([modrm_out], (enc.ext@s64 - base@s64)@u8);
 };
 
 x64enc_pre_encode : func(enc : x64enc_table_entry mut?, operands : x64val mut?, operands_count : u64, modrm_out : u8 mut? mut?, sib_out : u8 mut? mut? -> v0)
 {
-	if(enc->ext == zero)
+	if(enc.ext == zero)
 	{
 		x64enc_pre_encode_empty(enc, operands, operands_count, modrm_out, sib_out);
 	}
-	if(enc->ext == x64enc_opmode.plus_reg)
+	if(enc.ext == x64enc_opmode.plus_reg)
 	{
 		x64enc_pre_encode_plus_reg(enc, operands, operands_count, modrm_out, sib_out);
 	}
-	if(enc->ext == x64enc_opmode.reg)
+	if(enc.ext == x64enc_opmode.reg)
 	{
 		x64enc_pre_encode_reg(enc, operands, operands_count, modrm_out, sib_out);
 	}
-	if(enc->ext@s64 >= x64enc_opmode.plus_0@s64)
+	if(enc.ext@s64 >= x64enc_opmode.plus_0@s64)
 	{
 		x64enc_pre_encode_plus_n(enc, operands, operands_count, modrm_out, sib_out);
 	}
@@ -336,7 +336,7 @@ x64inst_encode_to : func(w : bwriter mut?, inst : x64inst mut?, fn : x64func mut
 	{
 		return;
 	}
-	inst->enc_byte_offset_begin = w->cursor;
+	inst.enc_byte_offset_begin = w.cursor;
 	count ::= x64inst_operands_count(inst);
 	x64enc_catch_edge_cases(inst, m);
 
@@ -355,7 +355,7 @@ x64inst_encode_to : func(w : bwriter mut?, inst : x64inst mut?, fn : x64func mut
 	modrm : u8 mut? mut := ref modrm_val;
 	sib_val : u8 mut := 0;
 	sib : u8 mut? mut := ref sib_val;
-	x64enc_pre_encode(ref enc, inst->operands # 0, count, ref modrm, ref sib);
+	x64enc_pre_encode(ref enc, inst.operands # 0, count, ref modrm, ref sib);
 	// first write out legacy prefixes (todo)
 	i : u64 mut;
 	for(i = 0; i < countof typeof(enc.legacy_prefixes); i = i + 1)
@@ -370,8 +370,8 @@ x64inst_encode_to : func(w : bwriter mut?, inst : x64inst mut?, fn : x64func mut
 	for(i = 0; i < count; i = i + 1)
 	{
 		// sil dil bpl spl => rex prefix
-		op ::= inst->operands # i;
-		if((op->tag == x64val_tag.reg) && ([x64val_reg_get_size(op)] == 8))
+		op ::= inst.operands # i;
+		if((op.tag == x64val_tag.reg) && ([x64val_reg_get_size(op)] == 8))
 		{
 			// sil dil bpl spl => 8-bit rsp rbp rsi rdi
 			if(([x64val_reg_get_reg(op)] == x64_reg.rsp)
@@ -409,7 +409,7 @@ x64inst_encode_to : func(w : bwriter mut?, inst : x64inst mut?, fn : x64func mut
 	}
 	for(i = 0; i < count; i = i + 1)
 	{
-		op ::= inst->operands # i;
+		op ::= inst.operands # i;
 		if(!x64val_is_encodeable(op) && !allow_unencodeable)
 		{
 			//panic_begin();
@@ -423,7 +423,7 @@ x64inst_encode_to : func(w : bwriter mut?, inst : x64inst mut?, fn : x64func mut
 			warn_end();
 			//panic_end();
 		}
-		if(op->tag == x64val_tag.memreg)
+		if(op.tag == x64val_tag.memreg)
 		{
 			disp_sz ::= [x64val_memreg_get_displacement_size(op)];
 			if(disp_sz == 8)
@@ -435,11 +435,11 @@ x64inst_encode_to : func(w : bwriter mut?, inst : x64inst mut?, fn : x64func mut
 				bwrite32(w, [x64val_memreg_get_displacement(op)]);
 			}
 		}
-		if((op->tag == x64val_tag.riprelimm) || (op->tag == x64val_tag.fnref) || (op->tag == x64val_tag.globref))
+		if((op.tag == x64val_tag.riprelimm) || (op.tag == x64val_tag.fnref) || (op.tag == x64val_tag.globref))
 		{
 			bwrite32(w, zero);
 		}
-		if(op->tag == x64val_tag.imm)
+		if(op.tag == x64val_tag.imm)
 		{
 			immval ::= [x64val_imm_get_value(op)];
 			immsz ::= [x64val_imm_get_size(op)];
@@ -461,24 +461,24 @@ x64inst_encode_to : func(w : bwriter mut?, inst : x64inst mut?, fn : x64func mut
 			}
 		}
 	}
-	inst->enc_byte_offset_end = w->cursor;
+	inst.enc_byte_offset_end = w.cursor;
 };
 
 x64func_encode_to : func(w : bwriter mut?, fn : x64func mut?, p : x64prog mut?, m : x64enc_meta mut? -> v0)
 {
-	fn->enc_byte_offset_begin = w->cursor;
+	fn.enc_byte_offset_begin = w.cursor;
 	i : u64 mut;
-	for(i = 0; i < fn->insts_count; i = i + 1)
+	for(i = 0; i < fn.insts_count; i = i + 1)
 	{
-		x64inst_encode_to(w, fn->insts # i, fn, p, m, false);
+		x64inst_encode_to(w, fn.insts # i, fn, p, m, false);
 	}
 };
 
 x64glob_encode_to : func(w : bwriter mut?, glob : x64glob mut?, p : x64prog mut?, m : x64enc_meta mut? -> v0)
 {
 	i : u64 mut;
-	bwrite_bytes(w, glob->init_data, glob->init_data_size);
-	for(i = glob->init_data_size; i < glob->size; i = i + 1)
+	bwrite_bytes(w, glob.init_data, glob.init_data_size);
+	for(i = glob.init_data_size; i < glob.size; i = i + 1)
 	{
 		bwrite8(w, 0);
 	}
@@ -488,91 +488,91 @@ x64prog_encode_to : func(codew : bwriter mut?, readonlyw : bwriter mut?, mutable
 {
 	i : u64 mut;
 	j : u64 mut;
-	m->readonly_size = 0;
-	m->mutable_size = 0;
-	m->mutablezero_size = 0;
+	m.readonly_size = 0;
+	m.mutable_size = 0;
+	m.mutablezero_size = 0;
 
 	glob : x64glob mut? mut;
 
-	for(i = 0; i < p->globs_count; i = i + 1)
+	for(i = 0; i < p.globs_count; i = i + 1)
 	{
-		glob = p->globs # i;
-		if(glob->tag == x64glob_tag.readonly)
+		glob = p.globs # i;
+		if(glob.tag == x64glob_tag.readonly)
 		{
-			glob->data_begin_offset_bytes = m->readonly_size;
-			m->readonly_size = m->readonly_size + glob->size;
+			glob.data_begin_offset_bytes = m.readonly_size;
+			m.readonly_size = m.readonly_size + glob.size;
 		}
-		if(glob->tag == x64glob_tag.mutable)
+		if(glob.tag == x64glob_tag.mutable)
 		{
-			glob->data_begin_offset_bytes = m->mutable_size;
-			m->mutable_size = m->mutable_size + glob->size;
+			glob.data_begin_offset_bytes = m.mutable_size;
+			m.mutable_size = m.mutable_size + glob.size;
 		}
-		if(glob->tag == x64glob_tag.mutablezero)
+		if(glob.tag == x64glob_tag.mutablezero)
 		{
-			glob->data_begin_offset_bytes = m->mutablezero_size;
-			m->mutablezero_size = m->mutablezero_size + glob->size;
+			glob.data_begin_offset_bytes = m.mutablezero_size;
+			m.mutablezero_size = m.mutablezero_size + glob.size;
 		}
 	}
 	// assumes our headers etc are less than a page size
-	m->begin_readonly_glob_vaddr = 0x1000;
-	m->begin_mutable_glob_vaddr = align_up_pagesize(m->begin_readonly_glob_vaddr + m->readonly_size);
-	m->begin_mutablezero_glob_vaddr = m->begin_mutable_glob_vaddr + m->mutable_size;
-	m->begin_code_vaddr = align_up_pagesize(m->begin_mutablezero_glob_vaddr);
+	m.begin_readonly_glob_vaddr = 0x1000;
+	m.begin_mutable_glob_vaddr = align_up_pagesize(m.begin_readonly_glob_vaddr + m.readonly_size);
+	m.begin_mutablezero_glob_vaddr = m.begin_mutable_glob_vaddr + m.mutable_size;
+	m.begin_code_vaddr = align_up_pagesize(m.begin_mutablezero_glob_vaddr);
 
-	m->readonly_size = align_up_pagesize(m->readonly_size);
-	m->mutable_size = align_up_pagesize(m->mutable_size);
+	m.readonly_size = align_up_pagesize(m.readonly_size);
+	m.mutable_size = align_up_pagesize(m.mutable_size);
 
 	x64prog_patch_everything(p, m);
-	for(i = 0; i < p->funcs_count; i = i + 1)
+	for(i = 0; i < p.funcs_count; i = i + 1)
 	{
-		x64func_encode_to(codew, p->funcs # i, p, m);
+		x64func_encode_to(codew, p.funcs # i, p, m);
 	}
 
-	glob_vaddrs : u64 mut? := arena_alloc(scratch_arena, p->globs_count * sizeof u64);
+	glob_vaddrs : u64 mut? := arena_alloc(scratch_arena, p.globs_count * sizeof u64);
 	readonly_counter : u64 mut := 0;
 	mutable_counter : u64 mut := 0;
-	for(i = 0; i < p->globs_count; i = i + 1)
+	for(i = 0; i < p.globs_count; i = i + 1)
 	{
-		glob = p->globs # i;
-		if(glob->tag == x64glob_tag.readonly)
+		glob = p.globs # i;
+		if(glob.tag == x64glob_tag.readonly)
 		{
-			[glob_vaddrs # i] = m->base_vaddr + m->begin_readonly_glob_vaddr + glob->data_begin_offset_bytes;
+			[glob_vaddrs # i] = m.base_vaddr + m.begin_readonly_glob_vaddr + glob.data_begin_offset_bytes;
 		}
-		if(glob->tag == x64glob_tag.mutable)
+		if(glob.tag == x64glob_tag.mutable)
 		{
-			[glob_vaddrs # i] = m->base_vaddr + m->begin_mutable_glob_vaddr + glob->data_begin_offset_bytes;
+			[glob_vaddrs # i] = m.base_vaddr + m.begin_mutable_glob_vaddr + glob.data_begin_offset_bytes;
 		}
 	}
 
 	for(i = 0; i < irapi.prog.globs_count; i = i + 1)
 	{
 		glob_ir ::= irapi.prog.globs # i;
-		for(j = 0; j < glob_ir->relocs.count; j = j + 1)
+		for(j = 0; j < glob_ir.relocs.count; j = j + 1)
 		{
-			reloc ::= glob_ir->relocs.data # j;
-			the_data_to_patch ::= glob_ir->data # reloc->data_offset;
-			if(reloc->tag == irreloc_tag.glob)
+			reloc ::= glob_ir.relocs.data # j;
+			the_data_to_patch ::= glob_ir.data # reloc.data_offset;
+			if(reloc.tag == irreloc_tag.glob)
 			{
-				// patch pointer to the glob at reloc->idx
-				[the_data_to_patch@u64 mut?] = [glob_vaddrs # reloc->idx];
+				// patch pointer to the glob at reloc.idx
+				[the_data_to_patch@u64 mut?] = [glob_vaddrs # reloc.idx];
 			}
-			if(reloc->tag == irreloc_tag.fn)
+			if(reloc.tag == irreloc_tag.fn)
 			{
-				// patch virtual address of function id reloc->idx
-				function_vaddr ::= m->base_vaddr + m->begin_code_vaddr + (x64api.prog.funcs # reloc->idx)->enc_byte_offset_begin;
+				// patch virtual address of function id reloc.idx
+				function_vaddr ::= m.base_vaddr + m.begin_code_vaddr + (x64api.prog.funcs # reloc.idx).enc_byte_offset_begin;
 				[the_data_to_patch@u64 mut?] = function_vaddr;
 			}
 		}
 	}
 
-	for(i = 0; i < p->globs_count; i = i + 1)
+	for(i = 0; i < p.globs_count; i = i + 1)
 	{
-		glob = p->globs # i;
-		if(glob->tag == x64glob_tag.readonly)
+		glob = p.globs # i;
+		if(glob.tag == x64glob_tag.readonly)
 		{
 			x64glob_encode_to(readonlyw, glob, p, m);
 		}
-		if(glob->tag == x64glob_tag.mutable)
+		if(glob.tag == x64glob_tag.mutable)
 		{
 			x64glob_encode_to(mutablew, glob, p, m);
 		}
@@ -584,101 +584,101 @@ x64enc_clobber_as_value : func(inst : x64inst mut?, enc : x64enc_table_entry mut
 {
 	if(clob == x64enc_clobber.op0)
 	{
-		[out] = [inst->operands # 0];
+		[out] = [inst.operands # 0];
 		return true;
 	}
 	if(clob == x64enc_clobber.op1)
 	{
-		[out] = [inst->operands # 1];
+		[out] = [inst.operands # 1];
 		return true;
 	}
 	if(clob == x64enc_clobber.rax)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rax;
 		[x64val_reg_get_size(out)] = 64;
 		return true;
 	}
 	if(clob == x64enc_clobber.eax)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rax;
 		[x64val_reg_get_size(out)] = 32;
 		return true;
 	}
 	if(clob == x64enc_clobber.ax)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rax;
 		[x64val_reg_get_size(out)] = 16;
 		return true;
 	}
 	if(clob == x64enc_clobber.al)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rax;
 		[x64val_reg_get_size(out)] = 8;
 		return true;
 	}
 	if(clob == x64enc_clobber.rdx)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rdx;
 		[x64val_reg_get_size(out)] = 64;
 		return true;
 	}
 	if(clob == x64enc_clobber.edx)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rdx;
 		[x64val_reg_get_size(out)] = 32;
 		return true;
 	}
 	if(clob == x64enc_clobber.dx)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rdx;
 		[x64val_reg_get_size(out)] = 16;
 		return true;
 	}
 	if(clob == x64enc_clobber.dl)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rdx;
 		[x64val_reg_get_size(out)] = 8;
 		return true;
 	}
 	if(clob == x64enc_clobber.rcx)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rcx;
 		[x64val_reg_get_size(out)] = 64;
 		return true;
 	}
 	if(clob == x64enc_clobber.ecx)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rcx;
 		[x64val_reg_get_size(out)] = 32;
 		return true;
 	}
 	if(clob == x64enc_clobber.cx)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rcx;
 		[x64val_reg_get_size(out)] = 16;
 		return true;
 	}
 	if(clob == x64enc_clobber.cl)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rcx;
 		[x64val_reg_get_size(out)] = 8;
 		return true;
 	}
 	if(clob == x64enc_clobber.rsp)
 	{
-		out->tag = x64val_tag.reg;
+		out.tag = x64val_tag.reg;
 		[x64val_reg_get_reg(out)] = x64_reg.rsp;
 		[x64val_reg_get_size(out)] = 64;
 		return true;
@@ -687,15 +687,15 @@ x64enc_clobber_as_value : func(inst : x64inst mut?, enc : x64enc_table_entry mut
 	operand : x64val mut? mut;
 	if(clob == x64enc_clobber.membase)
 	{
-		for(i = 0; i < countof typeof(enc->operand_types); i = i + 1)
+		for(i = 0; i < countof typeof(enc.operand_types); i = i + 1)
 		{
-			type ::= [enc->operand_types # i];
+			type ::= [enc.operand_types # i];
 			if((type == x64enc_operand_type.m8) || (type == x64enc_operand_type.m16) || (type == x64enc_operand_type.m32) || (type == x64enc_operand_type.m64) || (type == x64enc_operand_type.m128))
 			{
-				operand = inst->operands # i;
-				if(operand->tag == x64val_tag.memreg)
+				operand = inst.operands # i;
+				if(operand.tag == x64val_tag.memreg)
 				{
-					out->tag = x64val_tag.reg;
+					out.tag = x64val_tag.reg;
 					[x64val_reg_get_reg(out)] = [x64val_memreg_get_base(operand)];
 					[x64val_reg_get_size(out)] = [x64val_memreg_get_base_size(operand)];
 					return true;
@@ -705,15 +705,15 @@ x64enc_clobber_as_value : func(inst : x64inst mut?, enc : x64enc_table_entry mut
 	}
 	if(clob == x64enc_clobber.memidx)
 	{
-		for(i = 0; i < countof typeof(enc->operand_types); i = i + 1)
+		for(i = 0; i < countof typeof(enc.operand_types); i = i + 1)
 		{
-			type ::= [enc->operand_types # i];
+			type ::= [enc.operand_types # i];
 			if((type == x64enc_operand_type.m8) || (type == x64enc_operand_type.m16) || (type == x64enc_operand_type.m32) || (type == x64enc_operand_type.m64) || (type == x64enc_operand_type.m128))
 			{
-				operand = inst->operands # i;
-				if(operand->tag == x64val_tag.memreg)
+				operand = inst.operands # i;
+				if(operand.tag == x64val_tag.memreg)
 				{
-					out->tag = x64val_tag.reg;
+					out.tag = x64val_tag.reg;
 					[x64val_reg_get_reg(out)] = [x64val_memreg_get_index(operand)];
 					[x64val_reg_get_size(out)] = [x64val_memreg_get_index_size(operand)];
 					return true;
@@ -728,10 +728,10 @@ x64enc_clobber_as_value : func(inst : x64inst mut?, enc : x64enc_table_entry mut
 x64enc_reads_count : func(enc : x64enc_table_entry mut? -> u64)
 {
 	i : u64 mut;
-	count ::= countof typeof(enc->reads);
+	count ::= countof typeof(enc.reads);
 	for(i = 0; i < count; i = i + 1)
 	{
-		if([enc->reads # i] == zero)
+		if([enc.reads # i] == zero)
 		{
 			return i;
 		}
@@ -742,11 +742,11 @@ x64enc_reads_count : func(enc : x64enc_table_entry mut? -> u64)
 // write into 'out' an x64val corresponding to the Nth thing that this instruction encoding reads from (idx should be between 0 and x64enc_reads_count(enc)) and return true. on failure, out is unchanged and we return false.
 x64enc_get_read : func(inst : x64inst mut?, enc : x64enc_table_entry mut?, idx : u64, out : x64val mut? -> bool)
 {
-	if(idx >= countof typeof(enc->reads))
+	if(idx >= countof typeof(enc.reads))
 	{
 		return false;
 	}
-	clob ::= [enc->reads # idx];
+	clob ::= [enc.reads # idx];
 	if(clob == zero)
 	{
 		return false;
@@ -758,10 +758,10 @@ x64enc_get_read : func(inst : x64inst mut?, enc : x64enc_table_entry mut?, idx :
 x64enc_writes_count : func(enc : x64enc_table_entry mut? -> u64)
 {
 	i : u64 mut;
-	count ::= countof typeof(enc->writes);
+	count ::= countof typeof(enc.writes);
 	for(i = 0; i < count; i = i + 1)
 	{
-		if([enc->writes # i] == zero)
+		if([enc.writes # i] == zero)
 		{
 			return i;
 		}
@@ -772,11 +772,11 @@ x64enc_writes_count : func(enc : x64enc_table_entry mut? -> u64)
 // write into 'out' an x64val corresponding to the Nth thing that this instruction encoding writes to (idx should be between 0 and x64enc_reads_count(enc)) and return true. on failure, out is unchanged and we return false.
 x64enc_get_write : func(inst : x64inst mut?, enc : x64enc_table_entry mut?, idx : u64, out : x64val mut? -> bool)
 {
-	if(idx >= countof typeof(enc->writes))
+	if(idx >= countof typeof(enc.writes))
 	{
 		return false;
 	}
-	clob ::= [enc->writes # idx];
+	clob ::= [enc.writes # idx];
 	if(clob == zero)
 	{
 		return false;
@@ -795,7 +795,7 @@ x64inst_encode_size : func(inst : x64inst mut? -> u64)
 	bwriter_create_native(w, 16, scratch_arena);
 	// todo: x64inst_encode_to shouldnt take an x64func and x64prog and x64enc_meta anyway because they're not needed.
 	x64inst_encode_to(w, inst, zero, zero, zero, true);
-	return w->cursor;
+	return w.cursor;
 };
 
 x64prog_patch_everything : func(p : x64prog mut?, m : x64enc_meta mut? -> v0)
@@ -812,24 +812,24 @@ x64prog_patch_everything : func(p : x64prog mut?, m : x64enc_meta mut? -> v0)
 	total_instructions_count : u64 mut := 0;
 	instruction_counter : u64 mut := 0;
 	instruction_byte_counter : u64 mut := 0;
-	for(i = 0; i < p->funcs_count; i = i + 1)
+	for(i = 0; i < p.funcs_count; i = i + 1)
 	{
-		total_instructions_count = total_instructions_count + (p->funcs # i)->insts_count;
+		total_instructions_count = total_instructions_count + (p.funcs # i).insts_count;
 	}
 	instruction_byte_distances : u64 mut? := arena_alloc(scratch_arena, total_instructions_count * sizeof u64);
-	function_byte_distances : u64 mut? := arena_alloc(scratch_arena, p->funcs_count * sizeof u64);
+	function_byte_distances : u64 mut? := arena_alloc(scratch_arena, p.funcs_count * sizeof u64);
 	// todo: massive array of all functions toring a u64 representing the byte distance from code_segment to the beginning of the function
 	j : u64 mut;
 	// fill the aforementioned arrays
 	fnx64 : x64func mut? mut;
 	inst : x64inst mut? mut;
-	for(i = 0; i < p->funcs_count; i = i + 1)
+	for(i = 0; i < p.funcs_count; i = i + 1)
 	{
-		fnx64 = p->funcs # i;
+		fnx64 = p.funcs # i;
 		[function_byte_distances # i] = instruction_byte_counter;
-		for(j = 0; j < fnx64->insts_count; j = j + 1)
+		for(j = 0; j < fnx64.insts_count; j = j + 1)
 		{
-			inst = fnx64->insts # j;
+			inst = fnx64.insts # j;
 			// encode the instruction to a temporary scratch encoder so we can figure out its length
 			cur_inst_bytes ::= x64inst_encode_size(inst);
 			[instruction_byte_distances # instruction_counter] = instruction_byte_counter;
@@ -845,12 +845,12 @@ x64prog_patch_everything : func(p : x64prog mut?, m : x64enc_meta mut? -> v0)
 	// everytime we see a riprelimm, patch it to an immediate
 	instruction_counter = 0;
 	k : u64 mut;
-	for(i = 0; i < p->funcs_count; i = i + 1)
+	for(i = 0; i < p.funcs_count; i = i + 1)
 	{
-		fnx64 = p->funcs # i;
-		for(j = 0; j < fnx64->insts_count; j = j + 1)
+		fnx64 = p.funcs # i;
+		for(j = 0; j < fnx64.insts_count; j = j + 1)
 		{
-			inst = fnx64->insts # j;
+			inst = fnx64.insts # j;
 			old_sz ::= x64inst_encode_size(inst);
 			// dst from code begin to start of our instruction
 			code_segment_offset_bytes ::= [instruction_byte_distances # instruction_counter];
@@ -865,9 +865,9 @@ x64prog_patch_everything : func(p : x64prog mut?, m : x64enc_meta mut? -> v0)
 			opcpy : x64val mut;
 			for(k = 0; k < count; k = k + 1)
 			{
-				op ::= inst->operands # k;
+				op ::= inst.operands # k;
 				// globref -> riprel
-				if(op->tag == x64val_tag.globref)
+				if(op.tag == x64val_tag.globref)
 				{
 					// get the glob
 					glob ::= x64api.prog.globs # [x64val_globref_get_index(op)];
@@ -875,20 +875,20 @@ x64prog_patch_everything : func(p : x64prog mut?, m : x64enc_meta mut? -> v0)
 					// get its dst from <region_begin>
 					// we are in the code section
 					// the order goes: readonly, mutable (+ mutablezero), code
-					if(glob->tag == x64glob_tag.readonly)
+					if(glob.tag == x64glob_tag.readonly)
 					{
-						glob_dst = -(code_segment_offset_bytes_next + m->mutablezero_size + m->mutable_size + (m->readonly_size - glob->data_begin_offset_bytes));
+						glob_dst = -(code_segment_offset_bytes_next + m.mutablezero_size + m.mutable_size + (m.readonly_size - glob.data_begin_offset_bytes));
 					}
-					if(glob->tag == x64glob_tag.mutable)
+					if(glob.tag == x64glob_tag.mutable)
 					{
-						glob_dst = -(code_segment_offset_bytes_next + m->mutablezero_size + (m->mutable_size - glob->data_begin_offset_bytes));
+						glob_dst = -(code_segment_offset_bytes_next + m.mutablezero_size + (m.mutable_size - glob.data_begin_offset_bytes));
 					}
-					if(glob->tag == x64glob_tag.mutablezero)
+					if(glob.tag == x64glob_tag.mutablezero)
 					{
-						glob_dst = -(code_segment_offset_bytes_next + (m->mutablezero_size - glob->data_begin_offset_bytes));
+						glob_dst = -(code_segment_offset_bytes_next + (m.mutablezero_size - glob.data_begin_offset_bytes));
 					}
 					opcpy = [op];
-					op->tag = x64val_tag.memreg;
+					op.tag = x64val_tag.memreg;
 					disp ::= [x64val_globref_get_displacement(op)];
 
 					[x64val_memreg_get_base(op)] = x64_reg.rip;
@@ -906,14 +906,14 @@ x64prog_patch_everything : func(p : x64prog mut?, m : x64enc_meta mut? -> v0)
 					//putchar('\n');
 				}
 				// fnref -> rel32 (or riprel if lea)
-				if(op->tag == x64val_tag.fnref)
+				if(op.tag == x64val_tag.fnref)
 				{
 					// get the fn
 					fn_begin_bytes ::= [function_byte_distances # [x64val_fnref_get_index(op)]];
 					opcpy = [op];
-					if(inst->tag == x64inst_tag.lea)
+					if(inst.tag == x64inst_tag.lea)
 					{
-						op->tag = x64val_tag.memreg;
+						op.tag = x64val_tag.memreg;
 						[x64val_memreg_get_base(op)] = x64_reg.rip;
 						[x64val_memreg_get_base_size(op)] = 64;
 						[x64val_memreg_get_index_size(op)] = zero;
@@ -924,7 +924,7 @@ x64prog_patch_everything : func(p : x64prog mut?, m : x64enc_meta mut? -> v0)
 					}
 					else
 					{
-						op->tag = x64val_tag.imm;
+						op.tag = x64val_tag.imm;
 						[x64val_imm_get_value(op)] = x64enc_meta_calculate_fnref_riprel(fn_begin_bytes, code_segment_offset_bytes_next);
 						[x64val_imm_get_size(op)] = 32;
 					}
@@ -936,12 +936,12 @@ x64prog_patch_everything : func(p : x64prog mut?, m : x64enc_meta mut? -> v0)
 					//putchar('\n');
 				}
 				// riprelimm -> immediate
-				if(op->tag == x64val_tag.riprelimm)
+				if(op.tag == x64val_tag.riprelimm)
 				{
 					delta ::= [x64val_riprelimm_get_delta(op)];
 					target_inst_begin ::= [instruction_byte_distances # (instruction_counter@u32@s32 + delta)];
 					opcpy = [op];
-					op->tag = x64val_tag.imm;
+					op.tag = x64val_tag.imm;
 					[x64val_imm_get_value(op)] = x64enc_meta_calculate_ripreli_riprel(target_inst_begin, code_segment_offset_bytes_next);
 					[x64val_imm_get_size(op)] = 32;
 

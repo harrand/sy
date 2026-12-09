@@ -17,17 +17,17 @@ abi_chunk : struct
 abi_chunk_as_irsz : func(chunk : abi_chunk mut? -> irsz)
 {
 	i : u64 mut;
-	if(chunk->tag == abi_chunk_tag.mem)
+	if(chunk.tag == abi_chunk_tag.mem)
 	{
 		return irsz.q;
 	}
-	if(chunk->tag == abi_chunk_tag.fp)
+	if(chunk.tag == abi_chunk_tag.fp)
 	{
-		if(chunk->sz == 4)
+		if(chunk.sz == 4)
 		{
 			return irsz.f;
 		}
-		if(chunk->sz == 8)
+		if(chunk.sz == 8)
 		{
 			return irsz.g;
 		}
@@ -35,7 +35,7 @@ abi_chunk_as_irsz : func(chunk : abi_chunk mut? -> irsz)
 	}
 	for(i = 0; i < countof irsz; i = i + 1)
 	{
-		if(chunk->sz == [irsz_sizes # i])
+		if(chunk.sz == [irsz_sizes # i])
 		{
 			return i@s64@irsz;
 		}

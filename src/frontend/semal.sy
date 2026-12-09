@@ -6,7 +6,7 @@ populate_structures : func(-> v0)
 	{
 		cur ::= ty_storage.data # i;
 		// structs need to be populated now
-		if(cur->tag == tydata_tag.structure)
+		if(cur.tag == tydata_tag.structure)
 		{
 			populate_structure_type(cur);
 		}
@@ -21,37 +21,37 @@ populate_structure_type : func(d : tydata mut? -> v0)
 {
 	// we have a bunch of decls as children
 	i : u64 mut;
-	member_decl_nodes ::= ast_structure_get_data_members(d->reference);
-	for(i = 0; i < d->members_count; i = i + 1)
+	member_decl_nodes ::= ast_structure_get_data_members(d.reference);
+	for(i = 0; i < d.members_count; i = i + 1)
 	{
 		typename_node ::= ast_decl_get_typename(member_decl_nodes # i);
 		typename_ctx : source_context mut;
 		typename_ctx.node = typename_node;
 		typename_ctx.parent_fn = zero;
-		typename_ctx.src = d->src;
+		typename_ctx.src = d.src;
 		typename_ctx.type_only = true;
-		[d->members # i] = ty_from_typename_node(ref typename_ctx);
+		[d.members # i] = ty_from_typename_node(ref typename_ctx);
 	}
 };
 
 semal_variable : func(var : variable_t mut?, ctx : source_context mut? -> v0)
 {
-	if((var->type != ty.invalid) && (var->storage.tag != val_tag.invalid))
+	if((var.type != ty.invalid) && (var.storage.tag != val_tag.invalid))
 	{
 		// this variable doesn't need semantic analysis. chances are this variable was $define'd within a build region so we don't need to touch it.
 		return;
 	}
-	typename_node ::= ast_decl_get_typename(var->node);
+	typename_node ::= ast_decl_get_typename(var.node);
 	if([ast_typename_get_tag(typename_node)] == ast_typename_tag.deduced)
 	{
 		// must have an initialiser
-		init ::= ast_decl_maybe_get_init_node(var->node);
+		init ::= ast_decl_maybe_get_init_node(var.node);
 		if(init == zero)
 		{
 			err_begin();
 			putzstr("deduced declaration \0");
 			putchar('"');
-			putchars([ast_decl_get_name(var->node)], [ast_decl_get_name_len(var->node)]);
+			putchars([ast_decl_get_name(var.node)], [ast_decl_get_name_len(var.node)]);
 			putchar('"');
 			putzstr(" did not have an initialiser. all deduced declarations *must* have an initialiser\0");
 			err_end();
@@ -65,33 +65,33 @@ semal_variable : func(var : variable_t mut?, ctx : source_context mut? -> v0)
 			err_begin();
 			putzstr("deduced declaration \0");
 			putchar('"');
-			putchars([ast_decl_get_name(var->node)], [ast_decl_get_name_len(var->node)]);
+			putchars([ast_decl_get_name(var.node)], [ast_decl_get_name_len(var.node)]);
 			putchar('"');
 			putzstr(" had a 'zero' initialiser. if you want to zero-initialise a variable its type must be explicitly specificed at \0");
-			putsrc(var->src, init->src_beg@u64, init->src_end@u64, putcol.red_underline);
+			putsrc(var.src, init.src_beg@u64, init.src_end@u64, putcol.red_underline);
 			err_end();
 		}
-		var->type = type_from_node(ref init_ctx);
+		var.type = type_from_node(ref init_ctx);
 	}
 	else
 	{
 		typename_ctx : source_context mut := [ctx];
 		typename_ctx.node = typename_node;
 		typename_ctx.type_only = true;
-		var->type = ty_from_typename_node(ref typename_ctx);
+		var.type = ty_from_typename_node(ref typename_ctx);
 	}
-	if(var->type == ty.invalid)
+	if(var.type == ty.invalid)
 	{
 		err_begin();
 		putzstr("could not decipher type of global variable \0");
-		putchars([ast_decl_get_name(var->node)], [ast_decl_get_name_len(var->node)]);
+		putchars([ast_decl_get_name(var.node)], [ast_decl_get_name_len(var.node)]);
 		putzstr("\n\0");
-		putsrc(var->src, var->node->src_beg@u64, var->node->src_end@u64, putcol.red_underline);
+		putsrc(var.src, var.node.src_beg@u64, var.node.src_end@u64, putcol.red_underline);
 		err_end();
 	}
-	storage_ptr ::= ref(var->storage);
-	storage_ptr->type = var->type;
-	storage_ptr->tag = val_tag.invalid;
+	storage_ptr ::= ref(var.storage);
+	storage_ptr.type = var.type;
+	storage_ptr.tag = val_tag.invalid;
 };
 
 populate_globals : func(-> v0)
@@ -103,9 +103,9 @@ populate_globals : func(-> v0)
 	{
 		var ::= prog.global_scope.vars # i;
 		global_variable_ctx : source_context mut;
-		global_variable_ctx.node = var->node;
+		global_variable_ctx.node = var.node;
 		global_variable_ctx.parent_fn = zero;
-		global_variable_ctx.src = var->src;
+		global_variable_ctx.src = var.src;
 		global_variable_ctx.type_only = true;
 		semal_variable(var, ref global_variable_ctx);
 	}
@@ -119,20 +119,20 @@ populate_function_declarations : func(-> v0)
 	for(i = 0; i < count; i = i + 1)
 	{
 		fn ::= prog.global_scope.funcs # i;
-		fn_typename_node ::= ast_function_get_typename(fn->node);
+		fn_typename_node ::= ast_function_get_typename(fn.node);
 		fn_typename_ctx : source_context mut;
 		fn_typename_ctx.node = fn_typename_node;
 		fn_typename_ctx.parent_fn = zero;
-		fn_typename_ctx.src = fn->src;
+		fn_typename_ctx.src = fn.src;
 		fn_typename_ctx.type_only = true;
-		fn->type = ty_from_typename_node(ref fn_typename_ctx);
+		fn.type = ty_from_typename_node(ref fn_typename_ctx);
 
-		if(ty_is_abi_sysv(fn->type))
+		if(ty_is_abi_sysv(fn.type))
 		{
-			fn->abi = abi_tag.sysv;
+			fn.abi = abi_tag.sysv;
 		}
 
-		param_count ::= ty_countof(fn->type);
+		param_count ::= ty_countof(fn.type);
 		param_decls ::= ast_typename_function_get_param_decls(fn_typename_node);
 		for(j = 0; j < param_count; j = j + 1)
 		{
@@ -140,17 +140,17 @@ populate_function_declarations : func(-> v0)
 			param_ctx : source_context mut;
 			param_ctx.node = ast_decl_get_typename(param_node);
 			param_ctx.parent_fn = fn;
-			param_ctx.src = fn->src;
+			param_ctx.src = fn.src;
 			param_ctx.type_only = true;
 
 			var : variable_t mut;
 			var.node = param_node;
-			var.src = fn->src;
+			var.src = fn.src;
 			var.type = ty_from_typename_node(ref param_ctx);
 			var.local_param_idx = j;
 			storage_ptr ::= ref(var.storage);
-			storage_ptr->type = var.type;
-			scope_add_variable(ref(fn->scope), ref var);
+			storage_ptr.type = var.type;
+			scope_add_variable(ref(fn.scope), ref var);
 		}
 	}
 };
@@ -214,7 +214,7 @@ semal_func_collect_locals_callback : func(node : ast mut?, usrdata : v0? weak ->
 		{
 			body_count = body_count - 1;
 		}
-		if(semal_if_should_be_ignored(node, u->src, u->scope))
+		if(semal_if_should_be_ignored(node, u.src, u.scope))
 		{
 		}
 		else
@@ -223,37 +223,37 @@ semal_func_collect_locals_callback : func(node : ast mut?, usrdata : v0? weak ->
 		}
 		if(maybe_else != zero)
 		{
-			semal_node_collect_locals(maybe_else, 0, maybe_else->children_count@u64, u);
+			semal_node_collect_locals(maybe_else, 0, maybe_else.children_count@u64, u);
 		}
 	}
 	if((t == ast_stmt_tag.while_blk))
 	{
-		semal_node_collect_locals(node, 1, node->children_count@u64, u);
+		semal_node_collect_locals(node, 1, node.children_count@u64, u);
 	}
 	if((t == ast_stmt_tag.for_blk))
 	{
-		semal_node_collect_locals(node, 3, node->children_count@u64, u);
+		semal_node_collect_locals(node, 3, node.children_count@u64, u);
 	}
 	if((t == ast_stmt_tag.else_blk))
 	{
-		semal_node_collect_locals(node, 0, node->children_count@u64, u);
+		semal_node_collect_locals(node, 0, node.children_count@u64, u);
 	}
 	if((t == ast_stmt_tag.decl))
 	{
 		var : variable_t mut;	
 		var.node = node;
-		var.src = u->src;
+		var.src = u.src;
 		var.type = zero;
 		var.local_param_idx = ~0;
 		var.storage.tag = val_tag.invalid;
 
 		var_ctx : source_context mut;
 		var_ctx.node = node;
-		var_ctx.parent_fn = u->fn;
-		var_ctx.src = u->src;
+		var_ctx.parent_fn = u.fn;
+		var_ctx.src = u.src;
 		var_ctx.type_only = true;
 		semal_variable(ref var, ref var_ctx);
-		scope_add_variable(u->scope, ref var);
+		scope_add_variable(u.scope, ref var);
 	}
 };
 
@@ -266,9 +266,9 @@ semal_func_collect_locals : func(fn : function_t mut? -> v0)
 {
 	usrdata : semal_func_collect_locals_usrdata mut;
 	usrdata.fn = fn;
-	usrdata.scope = ref(fn->scope);
-	usrdata.src = fn->src;
-	semal_node_collect_locals(fn->node, 1, fn->node->children_count@u64, ref usrdata);
+	usrdata.scope = ref(fn.scope);
+	usrdata.src = fn.src;
+	semal_node_collect_locals(fn.node, 1, fn.node.children_count@u64, ref usrdata);
 };
 
 populate_assemblies : func(-> v0)
@@ -279,54 +279,54 @@ populate_assemblies : func(-> v0)
 	for(i = 0; i < count; i = i + 1)
 	{
 		as ::= prog.global_scope.asms # i;
-		for(j = 0; j < (as->return_constraints_len + as->constraints_len); j = j + 1)
+		for(j = 0; j < (as.return_constraints_len + as.constraints_len); j = j + 1)
 		{
 			cur_constraint : assembly_constraint mut? mut;
-			if(j < as->constraints_len)
+			if(j < as.constraints_len)
 			{
-				cur_constraint = as->constraints # j;
+				cur_constraint = as.constraints # j;
 			}
 			else
 			{
-				cur_constraint = as->return_constraints # (j - as->constraints_len);
+				cur_constraint = as.return_constraints # (j - as.constraints_len);
 			}
-			decl_node ::= ast_assembly_get_constraints(as->node) # j;
-			cur_constraint->name = [ast_decl_get_name(decl_node)];
-			cur_constraint->name_len = [ast_decl_get_name_len(decl_node)];
+			decl_node ::= ast_assembly_get_constraints(as.node) # j;
+			cur_constraint.name = [ast_decl_get_name(decl_node)];
+			cur_constraint.name_len = [ast_decl_get_name_len(decl_node)];
 			typename_ctx : source_context mut;
 			typename_node ::= ast_decl_get_typename(decl_node);
 			// note: the typename node could actually be a token ("clobber") which means we give it an invalid type
-			if(typename_node->tag == ast_tag.typename)
+			if(typename_node.tag == ast_tag.typename)
 			{
 				typename_ctx.node = typename_node;
 				typename_ctx.parent_fn = zero;
-				typename_ctx.src = as->src;
+				typename_ctx.src = as.src;
 				typename_ctx.type_only = true;
-				cur_constraint->type = ty_from_typename_node(ref typename_ctx);
-				if(cur_constraint->type == ty.invalid)
+				cur_constraint.type = ty_from_typename_node(ref typename_ctx);
+				if(cur_constraint.type == ty.invalid)
 				{
 					err_begin();
 					putzstr("unknown type of assembly constraint at \0");
-					putsrc(as->src, typename_node->src_beg@u64, typename_node->src_end@u64, putcol.red_underline);
+					putsrc(as.src, typename_node.src_beg@u64, typename_node.src_end@u64, putcol.red_underline);
 					err_end();
 				}
 			}
 			else
 			{
-				if((typename_node->tag == ast_tag.token) && ([ast_token_get_tag(typename_node)] == token_tag.keyword_clobber))
+				if((typename_node.tag == ast_tag.token) && ([ast_token_get_tag(typename_node)] == token_tag.keyword_clobber))
 				{
-					cur_constraint->type = ty.invalid;
+					cur_constraint.type = ty.invalid;
 				}
 				else
 				{
 					err_begin();
 					putzstr("dodgy assembly constraint. expected either a typename or a clobber keyword at \0");
-					putsrc(as->src, typename_node->src_beg@u64, typename_node->src_end@u64, putcol.red_underline);
+					putsrc(as.src, typename_node.src_beg@u64, typename_node.src_end@u64, putcol.red_underline);
 					err_end();
 				}
 			}
 		}
 
-		as->type = x64_constraints_to_ty(as->constraints, as->constraints_len, as->return_constraints, as->return_constraints_len);
+		as.type = x64_constraints_to_ty(as.constraints, as.constraints_len, as.return_constraints, as.return_constraints_len);
 	}
 };

@@ -8,12 +8,12 @@
 // and record a reference to their respective nodes within the whole program state 'prog'
 treewalk : func(s : source -> v0)
 {
-	node ::= ref(prog_get_source(s)->node);
+	node ::= ref(prog_get_source(s).node);
 	i : u32 mut;
-	count ::= node->children_count;
+	count ::= node.children_count;
 	for(i = 0; i < count; i = i + 1)
 	{
-		child ::= node->children # i;
+		child ::= node.children # i;
 		[treewalk_stmt_tbl # [ast_stmt_get_tag(child)]@s64](child, s);
 	}
 };
@@ -26,7 +26,7 @@ treewalk_stmt_none_but_warn : func(stmt : ast mut?, s : source -> v0)
 {
 	err_begin();
 	putzstr("the following expression is dead code, because the containing statement is not a context that undergoes code generation (for example, you are trying to call a function in a top-level statement, outside of another function) at \0");
-	putsrc(s, stmt->src_beg@u64, stmt->src_end@u64, putcol.red_underline);
+	putsrc(s, stmt.src_beg@u64, stmt.src_end@u64, putcol.red_underline);
 	msg_begin();	
 	putzstr("hint: delete the above code, or move it inside a function body.\0");
 	msg_end();
@@ -66,9 +66,9 @@ treewalk_stmt_structure : func(stmt : ast mut?, s : source -> v0)
 		putzstr("redefinition of type '\0");
 		putchars(structty.name, structty.name_len);
 		putzstr("' at \0");
-		putsrc(s, stmt->src_beg@u64, stmt->src_end@u64, putcol.red_underline);
+		putsrc(s, stmt.src_beg@u64, stmt.src_end@u64, putcol.red_underline);
 		putzstr("\npreviously defined at \0");
-		putsrc(already_node->src, already_node->reference->src_beg@u64, already_node->reference->src_end@u64, putcol.blue_underline);
+		putsrc(already_node.src, already_node.reference.src_beg@u64, already_node.reference.src_end@u64, putcol.blue_underline);
 		err_end();
 	}
 	ty_wrap(ref structty);
@@ -104,14 +104,14 @@ treewalk_stmt_enumeration : func(stmt : ast mut?, s : source -> v0)
 	{
 		err_begin();
 		putzstr("underlying type of enum yielded invalid type at \0");
-		putsrc(s, underlying_ctx.node->src_beg@u64, underlying_ctx.node->src_end@u64, putcol.red_underline);
+		putsrc(s, underlying_ctx.node.src_beg@u64, underlying_ctx.node.src_end@u64, putcol.red_underline);
 		err_end();
 	}
 	if((ty_integral_size(enumty.underlying) == 0) && !ty_is_pointer(enumty.underlying) && !ty_is_enumeration(enumty.underlying))
 	{
 		err_begin();
 		putzstr("underlying type of enum does not seem to be an integral type \0");
-		putsrc(s, underlying_ctx.node->src_beg@u64, underlying_ctx.node->src_end@u64, putcol.red_underline);
+		putsrc(s, underlying_ctx.node.src_beg@u64, underlying_ctx.node.src_end@u64, putcol.red_underline);
 		err_end();
 	}
 
@@ -137,14 +137,14 @@ treewalk_stmt_enumeration : func(stmt : ast mut?, s : source -> v0)
 		{
 			err_begin();
 			putzstr("enum entry initialiser is non-scalar at \0");
-			putsrc(init_ctx.src, init_ctx.node->src_beg@u64, init_ctx.node->src_end@u64, putcol.red_underline);
+			putsrc(init_ctx.src, init_ctx.node.src_beg@u64, init_ctx.node.src_end@u64, putcol.red_underline);
 			err_end();
 		}
-		if(val_scalar_get_irval(ref init_val)->tag != irval_tag.imm)
+		if(val_scalar_get_irval(ref init_val).tag != irval_tag.imm)
 		{
 			err_begin();
 			putzstr("enum entry initialiser is a non-immediate scalar at \0");
-			putsrc(init_ctx.src, init_ctx.node->src_beg@u64, init_ctx.node->src_end@u64, putcol.red_underline);
+			putsrc(init_ctx.src, init_ctx.node.src_beg@u64, init_ctx.node.src_end@u64, putcol.red_underline);
 			err_end();
 		}
 		[enumty.members # i] = [irval_imm_get_integer(val_scalar_get_irval(ref init_val))]@ty;
@@ -159,9 +159,9 @@ treewalk_stmt_enumeration : func(stmt : ast mut?, s : source -> v0)
 		putzstr("redefinition of type '\0");
 		putchars(enumty.name, enumty.name_len);
 		putzstr("' at \0");
-		putsrc(s, stmt->src_beg@u64, stmt->src_end@u64, putcol.red_underline);
+		putsrc(s, stmt.src_beg@u64, stmt.src_end@u64, putcol.red_underline);
 		putzstr("\npreviously defined at \0");
-		putsrc(already_node->src, already_node->reference->src_beg@u64, already_node->reference->src_end@u64, putcol.blue_underline);
+		putsrc(already_node.src, already_node.reference.src_beg@u64, already_node.reference.src_end@u64, putcol.blue_underline);
 		err_end();
 	}
 	ty_wrap(ref enumty);
@@ -205,9 +205,9 @@ treewalk_stmt_if : func(stmt : ast mut?, s : source -> v0)
 		if(maybe_else != zero)
 		{
 			// do treewalk the else if the static_if was false
-			for(i = 0; i < maybe_else->children_count@u64; i = i + 1)
+			for(i = 0; i < maybe_else.children_count@u64; i = i + 1)
 			{
-				child_node = maybe_else->children # i;
+				child_node = maybe_else.children # i;
 				[treewalk_stmt_tbl # [ast_stmt_get_tag(child_node)]@s64](child_node, s);
 			}
 		}
@@ -217,7 +217,7 @@ treewalk_stmt_if : func(stmt : ast mut?, s : source -> v0)
 		// do treewalk the body if the static_if was false
 		for(i = true_off; i < true_off + body_count@u64; i = i + 1)
 		{
-			child_node = stmt->children # i;
+			child_node = stmt.children # i;
 			[treewalk_stmt_tbl # [ast_stmt_get_tag(child_node)]@s64](child_node, s);
 		}
 	}

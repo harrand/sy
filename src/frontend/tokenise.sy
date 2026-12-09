@@ -98,58 +98,58 @@ tokenise_state : struct
 
 tokenise_state_reset : func(state : tokenise_state mut? -> v0)
 {
-	state->cur_tbl = ref lex_main;
-	state->cur_begin = state->cursor;
+	state.cur_tbl = ref lex_main;
+	state.cur_begin = state.cursor;
 };
 
 tokenise_done : func(state : tokenise_state mut? -> bool)
 {
-	return state->cursor >= prog_get_source(state->src)->src_len;
+	return state.cursor >= prog_get_source(state.src).src_len;
 };
 
 tokenise_step : func(state : tokenise_state mut? -> v0)
 {
-	f ::= prog_get_source(state->src);
-	entry : lex_entry mut? := state->cur_tbl->tbl # [f->src # state->cursor];
-	state->cur_tbl = entry->next;
+	f ::= prog_get_source(state.src);
+	entry : lex_entry mut? := state.cur_tbl.tbl # [f.src # state.cursor];
+	state.cur_tbl = entry.next;
 	out_tok : token mut;
 
 	// index into the table and get the entry
-	if(entry->tag == lex_entry_tag.error)
+	if(entry.tag == lex_entry_tag.error)
 	{
 		err_begin();
 		putzstr("tokenise error - unsupported character '\0");
-		ch ::= [f->src # state->cursor];
+		ch ::= [f.src # state.cursor];
 		putchar(ch);
 		putzstr("' (ascii \0");
 		putsint(ch);
 		putzstr(")\n\0");
-		putsrc(state->src, state->cursor, state->cursor + 1, putcol.red_underline);
+		putsrc(state.src, state.cursor, state.cursor + 1, putcol.red_underline);
 		err_end();
 	}
 
-	if(entry->tag != lex_entry_tag.finish_exclusive)
+	if(entry.tag != lex_entry_tag.finish_exclusive)
 	{
-		state->cursor = state->cursor + 1;
+		state.cursor = state.cursor + 1;
 	}
 
-	if(entry->tag == lex_entry_tag.finish_exclusive)
+	if(entry.tag == lex_entry_tag.finish_exclusive)
 	{
-		out_tok.tag = entry->data;
-		out_tok.begin = state->cur_begin;
-		out_tok.end = state->cursor;
-		token_buffer_append(state->toks, ref out_tok);
+		out_tok.tag = entry.data;
+		out_tok.begin = state.cur_begin;
+		out_tok.end = state.cursor;
+		token_buffer_append(state.toks, ref out_tok);
 		tokenise_state_reset(state);
 	}
-	if(entry->tag == lex_entry_tag.finish_inclusive)
+	if(entry.tag == lex_entry_tag.finish_inclusive)
 	{
-		out_tok.tag = entry->data;
-		out_tok.begin = state->cur_begin;
-		out_tok.end = state->cursor;
-		token_buffer_append(state->toks, ref out_tok);
+		out_tok.tag = entry.data;
+		out_tok.begin = state.cur_begin;
+		out_tok.end = state.cursor;
+		token_buffer_append(state.toks, ref out_tok);
 		tokenise_state_reset(state);
 	}
-	if(entry->tag == lex_entry_tag.discard)
+	if(entry.tag == lex_entry_tag.discard)
 	{
 		tokenise_state_reset(state);
 	}
@@ -174,46 +174,46 @@ tokenise : func(toks : token_buffer mut?, s : source -> v0)
 
 	if(args_should_dump_tokens())
 	{
-		dump_tokens(state.toks, srcfile->src, srcfile->src_len);
+		dump_tokens(state.toks, srcfile.src, srcfile.src_len);
 	}
 };
 
 token_buffer_append : func(toks : token_buffer mut?, tok : token? -> v0)
 {
-	if(toks->tokens == zero)
+	if(toks.tokens == zero)
 	{
-		toks->tokens_cap = 1024;
-		toks->tokens = arena_alloc(scratch_arena, toks->tokens_cap * sizeof typeof([toks # 0]));
+		toks.tokens_cap = 1024;
+		toks.tokens = arena_alloc(scratch_arena, toks.tokens_cap * sizeof typeof([toks # 0]));
 	}
-	while(toks->tokens_count >= toks->tokens_cap)
+	while(toks.tokens_count >= toks.tokens_cap)
 	{
-		olddata ::= toks->tokens;
-		oldcap ::= toks->tokens_cap;
-		toks->tokens_cap = (toks->tokens_cap * 2);
-		toks->tokens = arena_alloc(scratch_arena, toks->tokens_cap * sizeof typeof([toks # 0]));
-		memcopy(toks->tokens, olddata, oldcap * sizeof typeof([toks # 0]));
+		olddata ::= toks.tokens;
+		oldcap ::= toks.tokens_cap;
+		toks.tokens_cap = (toks.tokens_cap * 2);
+		toks.tokens = arena_alloc(scratch_arena, toks.tokens_cap * sizeof typeof([toks # 0]));
+		memcopy(toks.tokens, olddata, oldcap * sizeof typeof([toks # 0]));
 	}
-	[toks->tokens # (toks->tokens_count)] = [tok];
-	toks->tokens_count = (toks->tokens_count + 1);
+	[toks.tokens # (toks.tokens_count)] = [tok];
+	toks.tokens_count = (toks.tokens_count + 1);
 };
 
 dump_a_token : func(t : token?, src : u8?, src_len : u64 -> v0)
 {
 	putzstr("token \0");
-	putuint(t->tag@s64);
+	putuint(t.tag@s64);
 	putchar(' ');
-	putchars(src # t->begin, t->end - t->begin);
+	putchars(src # t.begin, t.end - t.begin);
 	putzstr("\n\0");
 };
 
 dump_tokens : func(toks : token_buffer mut?, src : u8?, src_len : u64 -> v0)
 {
 	putzstr("\ntokens count: \0");
-	putuint(toks->tokens_count);
+	putuint(toks.tokens_count);
 	putchar('\n');
 	i : u64 mut;
-	for(i = 0; i < toks->tokens_count; i = i + 1)
+	for(i = 0; i < toks.tokens_count; i = i + 1)
 	{
-		dump_a_token(toks->tokens # i, src, src_len);
+		dump_a_token(toks.tokens # i, src, src_len);
 	}
 };

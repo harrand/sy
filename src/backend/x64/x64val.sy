@@ -67,64 +67,64 @@ x64val : struct
 
 x64val_is_valid : func(v : x64val mut? -> bool)
 {
-	return v->tag != zero;
+	return v.tag != zero;
 };
 
 x64val_is_encodeable : func(v : x64val mut? -> bool)
 {
 	base : x64val_tag := x64val_tag.memreg;
-	return (v->tag != zero) && (v->tag@s64 <= base@s64);
+	return (v.tag != zero) && (v.tag@s64 <= base@s64);
 };
 
 // deprecated: use x64val_imm_get_u64
 x64val_imm_get_value : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 x64val_imm_get_s64 : func(v : x64val mut? -> s64 mut?)
 {
-	return ref(v->v1)@s64 mut?;
+	return ref(v.v1)@s64 mut?;
 };
 
 x64val_imm_get_s32 : func(v : x64val mut? -> s32 mut?)
 {
-	return ref(v->v1)@s32 mut?;
+	return ref(v.v1)@s32 mut?;
 };
 
 x64val_imm_get_s16 : func(v : x64val mut? -> s16 mut?)
 {
-	return ref(v->v1)@s16 mut?;
+	return ref(v.v1)@s16 mut?;
 };
 
 x64val_imm_get_s8 : func(v : x64val mut? -> s8 mut?)
 {
-	return ref(v->v1)@s8 mut?;
+	return ref(v.v1)@s8 mut?;
 };
 
 x64val_imm_get_u64 : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v1)@u64 mut?;
+	return ref(v.v1)@u64 mut?;
 };
 
 x64val_imm_get_u32 : func(v : x64val mut? -> u32 mut?)
 {
-	return ref(v->v1)@u32 mut?;
+	return ref(v.v1)@u32 mut?;
 };
 
 x64val_imm_get_u16 : func(v : x64val mut? -> u16 mut?)
 {
-	return ref(v->v1)@u16 mut?;
+	return ref(v.v1)@u16 mut?;
 };
 
 x64val_imm_get_u8 : func(v : x64val mut? -> u8 mut?)
 {
-	return ref(v->v1)@u8 mut?;
+	return ref(v.v1)@u8 mut?;
 };
 
 x64val_imm_get_size : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v2);
+	return ref(v.v2);
 };
 
 x64val_imm_get_value_as_u64 : func(v : x64val mut? -> u64)
@@ -185,7 +185,7 @@ x64val_imm_compare_signed_equal : func(v : x64val mut?, cmp : s64 weak -> bool)
 x64val_imm_try_match_integer : func(imm : x64val mut?, immsize : u64 -> bool)
 {
 	// same as x64val_imm_try_truncate_integer, but is allowed to increase the size of the mmediate
-	if(imm->tag != x64val_tag.imm)
+	if(imm.tag != x64val_tag.imm)
 	{
 		return true;
 	}
@@ -215,7 +215,7 @@ x64val_imm_try_truncate_integer : func(imm : x64val mut?, immsize : u64 -> bool)
 	// returns true on success (written to imm) or the value isnt an immediate
 	// returns false on failure (the immediate value doesnt fit in the new size)
 	// whether the values 'fits' is conservative - if the top N size-immsize bits are all zeros or all ones, then it 'fits'. otherwise, it doesnt
-	if(imm->tag != x64val_tag.imm)
+	if(imm.tag != x64val_tag.imm)
 	{
 		return true;
 	}
@@ -239,93 +239,93 @@ x64val_imm_try_truncate_integer : func(imm : x64val mut?, immsize : u64 -> bool)
 
 x64val_reg_get_reg : func(v : x64val mut? -> x64_reg mut?)
 {
-	return ref(v->r1);
+	return ref(v.r1);
 };
 
 x64val_reg_get_size : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 x64val_memreg_get_segmentation : func(v : x64val mut? -> x64_sreg mut?)
 {
-	return ref(v->s1);
+	return ref(v.s1);
 };
 
 x64val_memreg_get_base : func(v : x64val mut? -> x64_reg mut?)
 {
-	return ref(v->r1);
+	return ref(v.r1);
 };
 
 x64val_memreg_get_base_size : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 x64val_memreg_get_index : func(v : x64val mut? -> x64_reg mut?)
 {
-	return ref(v->r2);
+	return ref(v.r2);
 };
 
 x64val_memreg_get_index_size : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v2);
+	return ref(v.v2);
 };
 
 x64val_memreg_get_scale : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v3);
+	return ref(v.v3);
 };
 
 x64val_memreg_get_displacement : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v4);
+	return ref(v.v4);
 };
 
 x64val_memreg_get_displacement_size : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v5);
+	return ref(v.v5);
 };
 
 x64val_memreg_get_size : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v6);
+	return ref(v.v6);
 };
 
 x64val_memreg_get_memsize : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v1);
+	return ref(v.v1);
 };
 
 x64val_riprelimm_get_delta : func(v : x64val mut? -> s32 mut?)
 {
-	return ref(v->v1)@s32 mut?;
+	return ref(v.v1)@s32 mut?;
 };
 
 x64val_fnref_get_index : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v1)@u64 mut?;
+	return ref(v.v1)@u64 mut?;
 };
 
 x64val_globref_get_index : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v1)@u64 mut?;
+	return ref(v.v1)@u64 mut?;
 };
 
 x64val_globref_get_size : func(v : x64val mut? -> u64 mut?)
 {
-	return ref(v->v2)@u64 mut?;
+	return ref(v.v2)@u64 mut?;
 };
 
 x64val_globref_get_displacement : func(v : x64val mut? -> s32 mut?)
 {
-	return ref(v->v3)@s32 mut?;
+	return ref(v.v3)@s32 mut?;
 };
 
 x64val_is_custom : func(v : x64val mut?, custom_idx : s64 weak -> bool)
 {
 	tagbase : x64val_tag := x64val_tag.custom;
-	dst ::= v->tag@s64 - tagbase@s64;
+	dst ::= v.tag@s64 - tagbase@s64;
 	if(dst < 0)
 	{
 		return false;
@@ -335,7 +335,7 @@ x64val_is_custom : func(v : x64val mut?, custom_idx : s64 weak -> bool)
 
 x64val_is_any_custom : func(v : x64val mut? -> bool)
 {
-	return v->tag@s64 >= (x64val_tag.custom@s64);
+	return v.tag@s64 >= (x64val_tag.custom@s64);
 };
 
 x64val_custom_is_any_register_handler : func(v : x64val mut? -> bool) mut := zero;
@@ -345,12 +345,12 @@ x64val_is_any_register : func(v : x64val mut? -> bool)
 	{
 		return x64val_custom_is_any_register_handler(v);
 	}
-	return (v->tag == x64val_tag.reg);
+	return (v.tag == x64val_tag.reg);
 };
 
 x64val_is_encodeable_register : func(v : x64val mut? -> bool)
 {
-	return v->tag == x64val_tag.reg;
+	return v.tag == x64val_tag.reg;
 };
 
 // given any x64val, return the number of any-registers within the instruction
@@ -359,11 +359,11 @@ x64val_is_encodeable_register : func(v : x64val mut? -> bool)
 x64val_custom_contained_registers_count_handler : func(v : x64val mut? -> u64) mut := zero;
 x64val_contained_registers_count : func(v : x64val mut? -> u64)
 {
-	if(v->tag == x64val_tag.reg)
+	if(v.tag == x64val_tag.reg)
 	{
 		return 1;
 	}
-	if(v->tag == x64val_tag.memreg)
+	if(v.tag == x64val_tag.memreg)
 	{
 		count : u64 mut := 0;
 		if([x64val_memreg_get_base_size(v)] != 0)
@@ -388,7 +388,7 @@ x64val_contained_registers_count : func(v : x64val mut? -> u64)
 x64val_custom_get_contained_register_handler : func(v : x64val mut?, out : x64val mut?, idx : u64 -> bool) mut := zero;
 x64val_get_contained_register : func(v : x64val mut?, out : x64val mut?, idx : u64 -> bool)
 {
-	if(v->tag == x64val_tag.reg)
+	if(v.tag == x64val_tag.reg)
 	{
 		if(idx == 0)
 		{
@@ -396,14 +396,14 @@ x64val_get_contained_register : func(v : x64val mut?, out : x64val mut?, idx : u
 			return true;
 		}
 	}
-	if(v->tag == x64val_tag.memreg)
+	if(v.tag == x64val_tag.memreg)
 	{
 		count : u64 mut := 0;
 		if([x64val_memreg_get_base_size(v)] != 0)
 		{
 			if(idx == count)
 			{
-				out->tag = x64val_tag.reg;
+				out.tag = x64val_tag.reg;
 				[x64val_reg_get_reg(out)] = [x64val_memreg_get_base(v)];
 				[x64val_reg_get_size(out)] = [x64val_memreg_get_base_size(v)];
 				return false;
@@ -414,7 +414,7 @@ x64val_get_contained_register : func(v : x64val mut?, out : x64val mut?, idx : u
 		{
 			if(idx == count)
 			{
-				out->tag = x64val_tag.reg;
+				out.tag = x64val_tag.reg;
 				[x64val_reg_get_reg(out)] = [x64val_memreg_get_index(v)];
 				[x64val_reg_get_size(out)] = [x64val_memreg_get_index_size(v)];
 				return false;
@@ -438,7 +438,7 @@ x64val_is_any_memory : func(v : x64val mut? -> bool)
 	{
 		return x64val_custom_is_any_memory_handler(v);
 	}
-	return (v->tag == x64val_tag.memreg) || (v->tag == x64val_tag.globref) || (v->tag == x64val_tag.fnref);
+	return (v.tag == x64val_tag.memreg) || (v.tag == x64val_tag.globref) || (v.tag == x64val_tag.fnref);
 };
 
 x64val_is_encodeable_memory : func(v : x64val mut? -> bool)
@@ -447,12 +447,12 @@ x64val_is_encodeable_memory : func(v : x64val mut? -> bool)
 	{
 		return false;
 	}
-	return (v->tag == x64val_tag.memreg);
+	return (v.tag == x64val_tag.memreg);
 };
 
 x64val_is_any_immediate : func(v : x64val mut? -> bool)
 {
-	return (v->tag == x64val_tag.imm) || (v->tag == x64val_tag.riprelimm);
+	return (v.tag == x64val_tag.imm) || (v.tag == x64val_tag.riprelimm);
 };
 
 x64val_custom_get_size : func(v : x64val mut? -> u64) mut := zero;
@@ -463,27 +463,27 @@ x64val_get_size : func(v : x64val mut? -> u64)
 		return x64val_custom_get_size(v);
 	}
 	// given any val type, get the size. doesnt return ptr because some sizes are implicit for a x64val tag and cannot be changed
-	if(v->tag == x64val_tag.imm)
+	if(v.tag == x64val_tag.imm)
 	{
 		return [x64val_imm_get_size(v)];
 	}
-	if(v->tag == x64val_tag.reg)
+	if(v.tag == x64val_tag.reg)
 	{
 		return [x64val_reg_get_size(v)];
 	}
-	if(v->tag == x64val_tag.memreg)
+	if(v.tag == x64val_tag.memreg)
 	{
 		return [x64val_memreg_get_size(v)];
 	}
-	if(v->tag == x64val_tag.riprelimm)
+	if(v.tag == x64val_tag.riprelimm)
 	{
 		return 32;
 	}
-	if(v->tag == x64val_tag.fnref)
+	if(v.tag == x64val_tag.fnref)
 	{
 		return 64;
 	}
-	if(v->tag == x64val_tag.globref)
+	if(v.tag == x64val_tag.globref)
 	{
 		return [x64val_globref_get_size(v)];
 	}
@@ -500,23 +500,23 @@ x64val_satisfies_optype_encodeably : func(v : x64val mut?, type : x64enc_operand
 	sz ::= x64val_get_size(v);
 	if(type == x64enc_operand_type.cl)
 	{
-		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rcx);
+		return (v.tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rcx);
 	}
 	if(type == x64enc_operand_type.al)
 	{
-		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+		return (v.tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
 	}
 	if(type == x64enc_operand_type.ax)
 	{
-		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 16) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+		return (v.tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 16) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
 	}
 	if(type == x64enc_operand_type.eax)
 	{
-		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 32) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+		return (v.tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 32) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
 	}
 	if(type == x64enc_operand_type.rax)
 	{
-		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 64) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+		return (v.tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 64) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
 	}
 	if(x64val_is_encodeable_memory(v))
 	{
@@ -564,7 +564,7 @@ x64val_satisfies_optype_encodeably : func(v : x64val mut?, type : x64enc_operand
 			return (type == x64enc_operand_type.r128) || (type == x64enc_operand_type.rm128);
 		}
 	}
-	if(v->tag == x64val_tag.imm)
+	if(v.tag == x64val_tag.imm)
 	{
 		immsz ::= [x64val_imm_get_size(v)];
 		if((immsz == 8) && (type == x64enc_operand_type.imm8))
@@ -584,7 +584,7 @@ x64val_satisfies_optype_encodeably : func(v : x64val mut?, type : x64enc_operand
 			return true;
 		}
 	}
-	if(v->tag == x64val_tag.riprelimm)
+	if(v.tag == x64val_tag.riprelimm)
 	{
 		return type == x64enc_operand_type.imm32;
 	}
@@ -596,26 +596,26 @@ x64val_satisfies_optype : func(v : x64val mut?, type : x64enc_operand_type -> bo
 {
 	if(type == x64enc_operand_type.cl)
 	{
-		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rcx);
+		return (v.tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rcx);
 	}
 	if(type == x64enc_operand_type.al)
 	{
-		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+		return (v.tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 8) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
 	}
 	if(type == x64enc_operand_type.ax)
 	{
-		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 16) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+		return (v.tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 16) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
 	}
 	if(type == x64enc_operand_type.eax)
 	{
-		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 32) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+		return (v.tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 32) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
 	}
 	if(type == x64enc_operand_type.rax)
 	{
-		return (v->tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 64) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
+		return (v.tag == x64val_tag.reg) && ([x64val_reg_get_size(v)] == 64) && ([x64val_reg_get_reg(v)] == x64_reg.rax);
 	}
 	sz ::= x64val_get_size(v);
-	if((v->tag == x64val_tag.fnref))
+	if((v.tag == x64val_tag.fnref))
 	{
 		// fnref works for either an imm32 (riprelimm) or a memory operand (for lea)
 		return (type == x64enc_operand_type.rm64) || (type == x64enc_operand_type.m64) || (type == x64enc_operand_type.imm32);
@@ -666,7 +666,7 @@ x64val_satisfies_optype : func(v : x64val mut?, type : x64enc_operand_type -> bo
 			return (type == x64enc_operand_type.r128) || (type == x64enc_operand_type.rm128);
 		}
 	}
-	if(v->tag == x64val_tag.imm)
+	if(v.tag == x64val_tag.imm)
 	{
 		immsz ::= [x64val_imm_get_size(v)];
 		if((immsz == 8) && (type == x64enc_operand_type.imm8))
@@ -686,7 +686,7 @@ x64val_satisfies_optype : func(v : x64val mut?, type : x64enc_operand_type -> bo
 			return true;
 		}
 	}
-	if(v->tag == x64val_tag.riprelimm)
+	if(v.tag == x64val_tag.riprelimm)
 	{
 		return type == x64enc_operand_type.imm32;
 	}
@@ -749,7 +749,7 @@ x64val_equal_to_tbl_globref : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
 x64val_custom_equal_to_handler : func(lhs : x64val mut?, rhs : x64val mut? -> bool) mut := zero;
 x64val_equal_to : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
 {
-	if(lhs->tag != rhs->tag)
+	if(lhs.tag != rhs.tag)
 	{
 		return false;
 	}
@@ -757,7 +757,7 @@ x64val_equal_to : func(lhs : x64val mut?, rhs : x64val mut? -> bool)
 	{
 		return x64val_custom_equal_to_handler(lhs, rhs);
 	}
-	return [x64val_equal_to_tbl # (lhs->tag@s64)](lhs, rhs);
+	return [x64val_equal_to_tbl # (lhs.tag@s64)](lhs, rhs);
 };
 
 x64memreg_size_name ::= u8?[7]

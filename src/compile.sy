@@ -52,13 +52,13 @@ postbuild : func(-> v0)
 	for(i = 0; i < prog.postbuild_commands_count; i = i + 1)
 	{
 		cmd ::= prog.postbuild_commands # i;
-		return_code : s32 := shell_command(cmd->cmd, cmd->rel);
+		return_code : s32 := shell_command(cmd.cmd, cmd.rel);
 		if(return_code != 0)
 		{
 			warn_begin();
 			putzstr("postbuild command \0");
 			putchar('"');
-			putzstr(cmd->cmd);
+			putzstr(cmd.cmd);
 			putchar('"');
 			putzstr(" exited with code \0");
 			putsint(return_code);
@@ -139,39 +139,39 @@ dump_metrics : func(-> v0)
 dump_metrics_for : func(fn : function_t mut?, out_stmt_count : u64 mut?, out_irinst_count : u64 mut?, out_x64inst_count : u64 mut? -> v0)
 {
 	colour_green_underline();
-	putchars([ast_decl_get_name(fn->node)], [ast_decl_get_name_len(fn->node)]);
+	putchars([ast_decl_get_name(fn.node)], [ast_decl_get_name_len(fn.node)]);
 	colour_reset();
 	putzstr(" : \0");
-	putty(fn->type);
+	putty(fn.type);
 	putzstr(":\n\0");
 	putzstr("\tdefined at: \0");
-	putsrc_noquote(fn->src, fn->node->src_beg@u64, fn->node->src_end@u64);
+	putsrc_noquote(fn.src, fn.node.src_beg@u64, fn.node.src_end@u64);
 	i : u64 mut;
 
 	putzstr("\tstmt count: \0");
-	putuint(ast_get_child_statements_count(fn->node));
-	if(irapi.prog.funcs_count > fn->irfunc_idx)
+	putuint(ast_get_child_statements_count(fn.node));
+	if(irapi.prog.funcs_count > fn.irfunc_idx)
 	{
-		irfn ::= irapi.prog.funcs # fn->irfunc_idx;
-		x64fn ::= x64api.prog.funcs # fn->irfunc_idx;
+		irfn ::= irapi.prog.funcs # fn.irfunc_idx;
+		x64fn ::= x64api.prog.funcs # fn.irfunc_idx;
 		putzstr("\n\tir-params count: \0");
-		putuint(irfn->params_count);
+		putuint(irfn.params_count);
 		putzstr("\n\tir-returns count: \0");
-		putuint(irfn->returns_count);
+		putuint(irfn.returns_count);
 		putzstr("\n\tirblk count: \0");
-		putuint(irfn->blks_count);
+		putuint(irfn.blks_count);
 		inst_count : u64 mut := 0;
-		for(i = 0; i < irfn->blks_count; i = i + 1)
+		for(i = 0; i < irfn.blks_count; i = i + 1)
 		{
-			inst_count = inst_count + (irfn->blks # i)->insts_count;
+			inst_count = inst_count + (irfn.blks # i).insts_count;
 		}
 		putzstr("\n\tirinst count: \0");
 		putuint(inst_count);
 		putzstr("\n\tx64inst count: \0");
 		x64inst_count : u64 mut := 0;
-		for(i = 0; i < x64fn->insts_count; i = i + 1)
+		for(i = 0; i < x64fn.insts_count; i = i + 1)
 		{
-			if(x64inst_is_valid(x64fn->insts # i))
+			if(x64inst_is_valid(x64fn.insts # i))
 			{
 				x64inst_count = x64inst_count + 1;
 			}
@@ -179,7 +179,7 @@ dump_metrics_for : func(fn : function_t mut?, out_stmt_count : u64 mut?, out_iri
 		putuint(x64inst_count);
 		if(out_stmt_count != zero)
 		{
-			[out_stmt_count] = [out_stmt_count] + ast_get_child_statements_count(fn->node);
+			[out_stmt_count] = [out_stmt_count] + ast_get_child_statements_count(fn.node);
 		}
 		if(out_irinst_count != zero)
 		{
@@ -272,12 +272,12 @@ write_output_x64 : func(-> v0)
 
 	edata : elf_data mut;
 	edata.base_vaddr = meta.base_vaddr;
-	edata.code = code->buf;
-	edata.code_len = code->cursor;
-	edata.rodata = readonly->buf;
-	edata.rodata_len = readonly->cursor;
-	edata.data = mutable->buf;
-	edata.data_len = mutable->cursor;
+	edata.code = code.buf;
+	edata.code_len = code.cursor;
+	edata.rodata = readonly.buf;
+	edata.rodata_len = readonly.cursor;
+	edata.data = mutable.buf;
+	edata.data_len = mutable.cursor;
 	edata.bss_len = meta.mutablezero_size;
 	edata.progsrc = ref(x64api.prog);
 	edata.include_function_names = prog.debug_symbols;
@@ -298,10 +298,10 @@ write_output_x64 : func(-> v0)
 			putzstr(" could not be found\0");
 			err_end();
 		}
-		entrypoint_irfn ::= irapi.prog.funcs # (the_entrypoint->irfunc_idx);
-		entrypoint_fn ::= x64api.prog.funcs # (the_entrypoint->irfunc_idx);
-		edata.entrypoint = entrypoint_fn->enc_byte_offset_begin;
-		if((entrypoint_irfn->blks_count == 1) && ((entrypoint_irfn->blks # 0)->insts_count == 1))
+		entrypoint_irfn ::= irapi.prog.funcs # (the_entrypoint.irfunc_idx);
+		entrypoint_fn ::= x64api.prog.funcs # (the_entrypoint.irfunc_idx);
+		edata.entrypoint = entrypoint_fn.enc_byte_offset_begin;
+		if((entrypoint_irfn.blks_count == 1) && ((entrypoint_irfn.blks # 0).insts_count == 1))
 		{
 			warn_begin();
 			putzstr("entrypoint function \0");
@@ -309,18 +309,18 @@ write_output_x64 : func(-> v0)
 			putchars(prog.entrypoint.data, prog.entrypoint.len);
 			putchar('"');
 			putzstr(" contains no real instructions, which is likely to crash on most platforms at \0");
-			putsrc(the_entrypoint->src, the_entrypoint->node->src_beg@u64, the_entrypoint->node->src_end@u64, putcol.yellow_underline);
+			putsrc(the_entrypoint.src, the_entrypoint.node.src_beg@u64, the_entrypoint.node.src_end@u64, putcol.yellow_underline);
 			warn_end();
 		}
 	}
 
 	// repurpose code to be the final elf writer
-	code->cursor = 0;
-	code->len = 0;
-	code->buf = zero;
+	code.cursor = 0;
+	code.len = 0;
+	code.buf = zero;
 	elf_encode_to(code, ref edata);
 
-	file_write(f, code->buf, code->cursor);
+	file_write(f, code.buf, code.cursor);
 	file_close(f);
 };
 
@@ -332,7 +332,7 @@ add_build_file : func(p : path, target : u8?, target_len : u64, rel : file -> v0
 
 	src ::= add_source_file(p, rel, false);
 
-	file_node ::= ref(prog_get_source(src)->node);
+	file_node ::= ref(prog_get_source(src).node);
 	region_node ::= find_build_region(file_node, target, target_len);
 	if(region_node == zero)
 	{

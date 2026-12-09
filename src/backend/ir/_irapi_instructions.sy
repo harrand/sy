@@ -14,17 +14,17 @@ ir_stack : func(out : irval mut?, size : irval mut?, align : irval mut? -> v0)
 
 ir_stack_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_stack_get_size : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_stack_get_align : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_load : func(out : irval mut?, sz : irsz, base : irval mut?, disp : s32 -> v0)
@@ -46,17 +46,17 @@ ir_load : func(out : irval mut?, sz : irsz, base : irval mut?, disp : s32 -> v0)
 
 ir_load_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_load_get_base : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_load_get_disp : func(inst : irinst mut? -> s32 mut?)
 {
-	return irval_imm_get_integer(inst->operands # 2)@s32 mut?;
+	return irval_imm_get_integer(inst.operands # 2)@s32 mut?;
 };
 
 ir_loadat : func(out : irval mut?, sz : irsz, base : irval mut?, index : irval mut?, scale : u8, disp : s32 -> v0)
@@ -84,27 +84,27 @@ ir_loadat : func(out : irval mut?, sz : irsz, base : irval mut?, index : irval m
 
 ir_loadat_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_loadat_get_base : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_loadat_get_index : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_loadat_get_scale : func(inst : irinst mut? -> u8 mut?)
 {
-	return irval_imm_get_integer(inst->operands # 3)@u8 mut?;
+	return irval_imm_get_integer(inst.operands # 3)@u8 mut?;
 };
 
 ir_loadat_get_disp : func(inst : irinst mut? -> s32 mut?)
 {
-	return irval_imm_get_integer(inst->operands # 4)@s32 mut?;
+	return irval_imm_get_integer(inst.operands # 4)@s32 mut?;
 };
 
 ir_store : func(value : irval mut?, base : irval mut?, disp : s32 -> v0)
@@ -127,17 +127,17 @@ ir_store : func(value : irval mut?, base : irval mut?, disp : s32 -> v0)
 
 ir_store_get_value : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_store_get_base : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_store_get_disp : func(inst : irinst mut? -> s32 mut?)
 {
-	return irval_imm_get_integer(inst->operands # 2)@s32 mut?;
+	return irval_imm_get_integer(inst.operands # 2)@s32 mut?;
 };
 
 ir_storeat : func(value : irval mut?, base : irval mut?, index : irval mut?, scale : u8, disp : s32 -> v0)
@@ -162,27 +162,27 @@ ir_storeat : func(value : irval mut?, base : irval mut?, index : irval mut?, sca
 
 ir_storeat_get_value : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_storeat_get_base : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_storeat_get_index : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_storeat_get_scale : func(inst : irinst mut? -> u8 mut?)
 {
-	return irval_imm_get_integer(inst->operands # 3)@u8 mut?;
+	return irval_imm_get_integer(inst.operands # 3)@u8 mut?;
 };
 
 ir_storeat_get_disp : func(inst : irinst mut? -> s32 mut?)
 {
-	return irval_imm_get_integer(inst->operands # 4)@s32 mut?;
+	return irval_imm_get_integer(inst.operands # 4)@s32 mut?;
 };
 
 ir_ret : func(return_vals : irval mut?, return_vals_count : u64 -> v0)
@@ -200,12 +200,12 @@ ir_ret : func(return_vals : irval mut?, return_vals_count : u64 -> v0)
 
 ir_ret_get_vals : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_ret_get_vals_count : func(inst : irinst mut? -> u64)
 {
-	return inst->operands_count;
+	return inst.operands_count;
 };
 
 ir_jmp : func(blkidx : u64 -> v0)
@@ -222,12 +222,12 @@ ir_jmp : func(blkidx : u64 -> v0)
 
 ir_jmp_get_loc : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_jmp_get_blkidx : func(inst : irinst mut? -> u64 mut?)
 {
-	return irval_blkref_get_idx(inst->operands # 0);
+	return irval_blkref_get_idx(inst.operands # 0);
 };
 
 ir_jmpif : func(cond : irval mut?, blkidx_true : u64, blkidx_false : u64 -> v0)
@@ -235,7 +235,7 @@ ir_jmpif : func(cond : irval mut?, blkidx_true : u64, blkidx_false : u64 -> v0)
 	inst : irinst mut := zero;
 	inst.tag = irinst_tag.jmpif;
 
-	if(cond->tag == irval_tag.imm)
+	if(cond.tag == irval_tag.imm)
 	{
 		// just check it now
 		if([irval_imm_get_integer(cond)] == 0)
@@ -263,27 +263,27 @@ ir_jmpif : func(cond : irval mut?, blkidx_true : u64, blkidx_false : u64 -> v0)
 
 ir_jmpif_get_cond : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_jmpif_get_true_loc : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_jmpif_get_true_blkidx : func(inst : irinst mut? -> u64 mut?)
 {
-	return irval_blkref_get_idx(inst->operands # 1);
+	return irval_blkref_get_idx(inst.operands # 1);
 };
 
 ir_jmpif_get_false_loc : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_jmpif_get_false_blkidx : func(inst : irinst mut? -> u64 mut?)
 {
-	return irval_blkref_get_idx(inst->operands # 2);
+	return irval_blkref_get_idx(inst.operands # 2);
 };
 
 ir_sex : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
@@ -299,7 +299,7 @@ ir_sex : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
 		[out] = [operand];
 		return;
 	}
-	if(operand->tag == irval_tag.imm)
+	if(operand.tag == irval_tag.imm)
 	{
 		// if its an imm then we really dont need to emit an instruction
 		[out] = opcpy;
@@ -314,12 +314,12 @@ ir_sex : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
 
 ir_sex_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_sex_get_operand : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_zex : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
@@ -335,7 +335,7 @@ ir_zex : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
 		[out] = [operand];
 		return;
 	}
-	if(operand->tag == irval_tag.imm)
+	if(operand.tag == irval_tag.imm)
 	{
 		// if its an imm then we really dont need to emit an instruction
 		[out] = opcpy;
@@ -350,12 +350,12 @@ ir_zex : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
 
 ir_zex_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_zex_get_operand : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_trunc : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
@@ -371,7 +371,7 @@ ir_trunc : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
 		[out] = [operand];
 		return;
 	}
-	if(operand->tag == irval_tag.imm)
+	if(operand.tag == irval_tag.imm)
 	{
 		// if its an imm then we really dont need to emit an instruction
 		[out] = opcpy;
@@ -402,12 +402,12 @@ ir_trunc : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
 
 ir_trunc_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_trunc_get_operand : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cvtf : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
@@ -417,7 +417,7 @@ ir_cvtf : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
 
 	// catch incase out and operand alias (and we overwrite our own operand)
 	opcpy ::= [operand];
-	if(operand->tag == irval_tag.imm)
+	if(operand.tag == irval_tag.imm)
 	{
 		// if its an imm then we really dont need to emit an instruction
 		[out] = opcpy;
@@ -448,12 +448,12 @@ ir_cvtf : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
 
 ir_cvtf_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cvtf_get_operand : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cvti : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
@@ -463,7 +463,7 @@ ir_cvti : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
 
 	// catch incase out and operand alias (and we overwrite our own operand)
 	opcpy ::= [operand];
-	if(operand->tag == irval_tag.imm)
+	if(operand.tag == irval_tag.imm)
 	{
 		// if its an imm then we really dont need to emit an instruction
 		[out] = opcpy;
@@ -486,12 +486,12 @@ ir_cvti : func(out : irval mut?, sz : irsz, operand : irval mut? -> v0)
 
 ir_cvti_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cvti_get_operand : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_add : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -502,14 +502,14 @@ ir_add : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 	// copy lhs/rhs just incase they alias the output (which is perfectly allowed)
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
 		[irval_imm_get_integer(out)] = [irval_imm_get_integer(lhs)] + [irval_imm_get_integer(rhs)];
 		return;
 	}
-	if((rhs->tag == irval_tag.imm) && ([irval_imm_get_integer(rhs)] == 0))
+	if((rhs.tag == irval_tag.imm) && ([irval_imm_get_integer(rhs)] == 0))
 	{
 		// rhs immN 0 is a noop
 		[out] = lhscpy;
@@ -524,17 +524,17 @@ ir_add : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_add_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_add_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_add_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_sub : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -544,14 +544,14 @@ ir_sub : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
 		[irval_imm_get_integer(out)] = [irval_imm_get_integer(lhs)] - [irval_imm_get_integer(rhs)];
 		return;
 	}
-	if((rhs->tag == irval_tag.imm) && ([irval_imm_get_integer(rhs)] == 0))
+	if((rhs.tag == irval_tag.imm) && ([irval_imm_get_integer(rhs)] == 0))
 	{
 		// rhs immN 0 is a noop
 		[out] = lhscpy;
@@ -566,17 +566,17 @@ ir_sub : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_sub_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_sub_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_sub_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_smul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -586,14 +586,14 @@ ir_smul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
 		[irval_imm_get_integer(out)] = [irval_imm_get_integer(lhs)] * [irval_imm_get_integer(rhs)];
 		return;
 	}
-	if((rhs->tag == irval_tag.imm))
+	if((rhs.tag == irval_tag.imm))
 	{
 		immval ::= [irval_imm_get_integer(rhs)];
 		if(is_pow2(immval@_))
@@ -614,17 +614,17 @@ ir_smul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_smul_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_smul_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_smul_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_umul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -634,14 +634,14 @@ ir_umul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
 		[irval_imm_get_integer(out)] = [irval_imm_get_integer(lhs)] * [irval_imm_get_integer(rhs)];
 		return;
 	}
-	if((rhs->tag == irval_tag.imm))
+	if((rhs.tag == irval_tag.imm))
 	{
 		immval ::= [irval_imm_get_integer(rhs)];
 		if(is_pow2(immval@_))
@@ -662,17 +662,17 @@ ir_umul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_umul_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_umul_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_umul_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_sdiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -682,14 +682,14 @@ ir_sdiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
 		[irval_imm_get_integer(out)] = [irval_imm_get_integer(lhs)] / [irval_imm_get_integer(rhs)];
 		return;
 	}
-	if((rhs->tag == irval_tag.imm))
+	if((rhs.tag == irval_tag.imm))
 	{
 		immval ::= [irval_imm_get_integer(rhs)];
 		if(is_pow2(immval@_))
@@ -709,17 +709,17 @@ ir_sdiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_sdiv_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_sdiv_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_sdiv_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_udiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -729,14 +729,14 @@ ir_udiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
 		[irval_imm_get_integer(out)] = [irval_imm_get_integer(lhs)] / [irval_imm_get_integer(rhs)];
 		return;
 	}
-	if((rhs->tag == irval_tag.imm))
+	if((rhs.tag == irval_tag.imm))
 	{
 		immval ::= [irval_imm_get_integer(rhs)];
 		if(is_pow2(immval@_))
@@ -756,17 +756,17 @@ ir_udiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_udiv_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_udiv_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_udiv_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_smod : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -776,7 +776,7 @@ ir_smod : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -792,17 +792,17 @@ ir_smod : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_smod_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_smod_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_smod_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_umod : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -812,7 +812,7 @@ ir_umod : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -828,17 +828,17 @@ ir_umod : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_umod_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_umod_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_umod_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_fadd : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -849,7 +849,7 @@ ir_fadd : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 	// copy lhs/rhs just incase they alias the output (which is perfectly allowed)
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -865,17 +865,17 @@ ir_fadd : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_fadd_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_fadd_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_fadd_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_fsub : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -886,7 +886,7 @@ ir_fsub : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 	// copy lhs/rhs just incase they alias the output (which is perfectly allowed)
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -902,17 +902,17 @@ ir_fsub : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_fsub_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_fsub_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_fsub_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_fmul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -923,7 +923,7 @@ ir_fmul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 	// copy lhs/rhs just incase they alias the output (which is perfectly allowed)
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -939,17 +939,17 @@ ir_fmul : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_fmul_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_fmul_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_fmul_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_fdiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -960,7 +960,7 @@ ir_fdiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 	// copy lhs/rhs just incase they alias the output (which is perfectly allowed)
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -976,17 +976,17 @@ ir_fdiv : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_fdiv_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_fdiv_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_fdiv_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_xor : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -996,7 +996,7 @@ ir_xor : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -1012,17 +1012,17 @@ ir_xor : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_xor_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_xor_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_xor_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_or : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1032,7 +1032,7 @@ ir_or : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -1048,17 +1048,17 @@ ir_or : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_or_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_or_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_or_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_and : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1068,7 +1068,7 @@ ir_and : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -1084,17 +1084,17 @@ ir_and : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_and_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_and_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_and_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_shl : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1104,7 +1104,7 @@ ir_shl : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -1120,17 +1120,17 @@ ir_shl : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_shl_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_shl_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_shl_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_ushr : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1140,7 +1140,7 @@ ir_ushr : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -1156,17 +1156,17 @@ ir_ushr : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_ushr_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_ushr_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_ushr_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_sshr : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1176,7 +1176,7 @@ ir_sshr : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = lhscpy;
@@ -1192,17 +1192,17 @@ ir_sshr : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_sshr_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_sshr_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_sshr_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_not : func(out : irval mut?, op : irval mut? -> v0)
@@ -1211,7 +1211,7 @@ ir_not : func(out : irval mut?, op : irval mut? -> v0)
 	inst.tag = irinst_tag.not;
 
 	opcpy : irval mut := [op];
-	if(op->tag == irval_tag.imm)
+	if(op.tag == irval_tag.imm)
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = opcpy;
@@ -1244,12 +1244,12 @@ ir_not : func(out : irval mut?, op : irval mut? -> v0)
 
 ir_not_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_not_get_operand : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_neg : func(out : irval mut?, op : irval mut? -> v0)
@@ -1258,7 +1258,7 @@ ir_neg : func(out : irval mut?, op : irval mut? -> v0)
 	inst.tag = irinst_tag.neg;
 
 	opcpy : irval mut := [op];
-	if(op->tag == irval_tag.imm)
+	if(op.tag == irval_tag.imm)
 	{
 		// if both operands are imms then we really dont need to emit an instruction
 		[out] = opcpy;
@@ -1273,12 +1273,12 @@ ir_neg : func(out : irval mut?, op : irval mut? -> v0)
 
 ir_neg_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_neg_get_operand : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_eq : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1288,10 +1288,10 @@ ir_cmp_eq : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
-		out->tag = irval_tag.imm;
+		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
 		[irval_imm_get_integer(out)] = ([irval_imm_get_integer(ref lhscpy)] == [irval_imm_get_integer(ref rhscpy)])@bool@s64;
 		return;
@@ -1307,17 +1307,17 @@ ir_cmp_eq : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_cmp_eq_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cmp_eq_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_eq_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_cmp_ne : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1327,10 +1327,10 @@ ir_cmp_ne : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
-		out->tag = irval_tag.imm;
+		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
 		[irval_imm_get_integer(out)] = ([irval_imm_get_integer(ref lhscpy)] != [irval_imm_get_integer(ref rhscpy)])@bool@s64;
 		return;
@@ -1346,17 +1346,17 @@ ir_cmp_ne : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_cmp_ne_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cmp_ne_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_ne_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_cmp_slt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1366,10 +1366,10 @@ ir_cmp_slt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
-		out->tag = irval_tag.imm;
+		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
 		[irval_imm_get_integer(out)] = ([irval_imm_get_integer(ref lhscpy)] < [irval_imm_get_integer(ref rhscpy)])@bool@s64;
 		return;
@@ -1385,17 +1385,17 @@ ir_cmp_slt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_cmp_slt_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cmp_slt_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_slt_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_cmp_sle : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1405,10 +1405,10 @@ ir_cmp_sle : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
-		out->tag = irval_tag.imm;
+		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
 		[irval_imm_get_integer(out)] = ([irval_imm_get_integer(ref lhscpy)] <= [irval_imm_get_integer(ref rhscpy)])@bool@s64;
 		return;
@@ -1424,17 +1424,17 @@ ir_cmp_sle : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_cmp_sle_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cmp_sle_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_sle_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_cmp_sgt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1444,10 +1444,10 @@ ir_cmp_sgt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
-		out->tag = irval_tag.imm;
+		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
 		[irval_imm_get_integer(out)] = ([irval_imm_get_integer(ref lhscpy)] > [irval_imm_get_integer(ref rhscpy)])@bool@s64;
 		return;
@@ -1463,17 +1463,17 @@ ir_cmp_sgt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_cmp_sgt_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cmp_sgt_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_sgt_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_cmp_sge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1483,10 +1483,10 @@ ir_cmp_sge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
-		out->tag = irval_tag.imm;
+		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
 		[irval_imm_get_integer(out)] = ([irval_imm_get_integer(ref lhscpy)] >= [irval_imm_get_integer(ref rhscpy)])@bool@s64;
 		return;
@@ -1502,17 +1502,17 @@ ir_cmp_sge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_cmp_sge_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cmp_sge_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_sge_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_cmp_ult : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1522,10 +1522,10 @@ ir_cmp_ult : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
-		out->tag = irval_tag.imm;
+		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
 		[irval_imm_get_integer(out)] = ([irval_imm_get_integer(ref lhscpy)] < [irval_imm_get_integer(ref rhscpy)])@bool@s64;
 		return;
@@ -1541,17 +1541,17 @@ ir_cmp_ult : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_cmp_ult_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cmp_ult_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_ult_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_cmp_ule : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1561,10 +1561,10 @@ ir_cmp_ule : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
-		out->tag = irval_tag.imm;
+		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
 		[irval_imm_get_integer(out)] = ([irval_imm_get_integer(ref lhscpy)] <= [irval_imm_get_integer(ref rhscpy)])@bool@s64;
 		return;
@@ -1580,17 +1580,17 @@ ir_cmp_ule : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_cmp_ule_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cmp_ule_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_ule_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_cmp_ugt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1600,10 +1600,10 @@ ir_cmp_ugt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
-		out->tag = irval_tag.imm;
+		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
 		[irval_imm_get_integer(out)] = ([irval_imm_get_integer(ref lhscpy)] > [irval_imm_get_integer(ref rhscpy)])@bool@s64;
 		return;
@@ -1619,17 +1619,17 @@ ir_cmp_ugt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_cmp_ugt_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cmp_ugt_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_ugt_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_cmp_uge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
@@ -1639,10 +1639,10 @@ ir_cmp_uge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 	lhscpy : irval mut := [lhs];
 	rhscpy : irval mut := [rhs];
-	if((lhs->tag == irval_tag.imm) && (rhs->tag == irval_tag.imm))
+	if((lhs.tag == irval_tag.imm) && (rhs.tag == irval_tag.imm))
 	{
 		// if both operands are imms then we really dont need to emit an instruction
-		out->tag = irval_tag.imm;
+		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
 		[irval_imm_get_integer(out)] = ([irval_imm_get_integer(ref lhscpy)] >= [irval_imm_get_integer(ref rhscpy)])@bool@s64;
 		return;
@@ -1658,17 +1658,17 @@ ir_cmp_uge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? -> v0)
 
 ir_cmp_uge_get_out : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 0;
+	return inst.operands # 0;
 };
 
 ir_cmp_uge_get_lhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_cmp_uge_get_rhs : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 2;
+	return inst.operands # 2;
 };
 
 ir_call : func(szs : irsz mut?, szs_count : u64, callable : irval mut?, params : irval mut?, params_count : u64, outs : irval mut? -> v0)
@@ -1702,12 +1702,12 @@ ir_call : func(szs : irsz mut?, szs_count : u64, callable : irval mut?, params :
 
 ir_call_get_returns_count : func(inst : irinst mut? -> u32)
 {
-	return [irval_imm_get_integer(inst->operands # 0)]@u32;
+	return [irval_imm_get_integer(inst.operands # 0)]@u32;
 };
 
 ir_call_get_returns : func(inst : irinst mut? -> irval mut?)
 {
-	return inst->operands # 1;
+	return inst.operands # 1;
 };
 
 ir_call_get_callee : func(inst : irinst mut? -> irval mut?)
@@ -1722,7 +1722,7 @@ ir_call_get_params : func(inst : irinst mut? -> irval mut?)
 
 ir_call_get_params_count : func(inst : irinst mut? -> u32)
 {
-	return inst->operands_count@u32 - (ir_call_get_returns_count(inst) + 2);
+	return inst.operands_count@u32 - (ir_call_get_returns_count(inst) + 2);
 };
 
 ir_brk : func(-> v0)

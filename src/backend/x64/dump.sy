@@ -30,14 +30,14 @@ x64val_memreg_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	bwrite_zstr(w, [x64memreg_size_name # memsz]);
 	bwrite_zstr(w, " PTR \0");
 
-	segidx ::= v->s1@s64;
+	segidx ::= v.s1@s64;
 	if(segidx >= countof typeof(x64sreg_name))
 	{
 		bwrite_zstr(w, "badseg:\0");
 	}
 	else
 	{
-		bwrite_zstr(w, [x64sreg_name # v->s1@s64]);
+		bwrite_zstr(w, [x64sreg_name # v.s1@s64]);
 	}
 	bwrite8(w, '[');
 	base_idx : u64 mut := [x64val_memreg_get_base_size(v)];
@@ -106,9 +106,9 @@ x64val_fnref_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	if(x64api.prog.funcs_count > idx)
 	{
 		fnx64 ::= x64api.prog.funcs # idx;
-		if(fnx64->custom_name != zero)
+		if(fnx64.custom_name != zero)
 		{
-			bwrite_bytes(w, fnx64->custom_name, fnx64->custom_name_len);
+			bwrite_bytes(w, fnx64.custom_name, fnx64.custom_name_len);
 		}
 		else
 		{
@@ -132,9 +132,9 @@ x64val_globref_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 	if(idx > x64api.prog.globs_count)
 	{
 		the_glob ::= x64api.prog.globs # idx;
-		if(the_glob->custom_name != zero)
+		if(the_glob.custom_name != zero)
 		{
-			bwrite_bytes(w, the_glob->custom_name, the_glob->custom_name_len);
+			bwrite_bytes(w, the_glob.custom_name, the_glob.custom_name_len);
 		}
 		else
 		{
@@ -186,13 +186,13 @@ x64val_dump_to_tbl ::= func(w : bwriter mut?, v : x64val mut? -> v0)[countof x64
 x64val_dump_to : func(w : bwriter mut?, v : x64val mut? -> v0)
 {
 	custombase : x64val_tag := x64val_tag.custom;
-	if(v->tag@s64 >= custombase@s64)
+	if(v.tag@s64 >= custombase@s64)
 	{
 		x64val_custom_dump_to(w, v);
 	}
 	else
 	{
-		[x64val_dump_to_tbl # v->tag@s64](w, v);
+		[x64val_dump_to_tbl # v.tag@s64](w, v);
 	}
 };
 
@@ -202,13 +202,13 @@ x64val_dump : func(v : x64val mut? -> v0)
 	w ::= ref tmp;
 	bwriter_create_native(w, 16, scratch_arena);
 	x64val_dump_to(w, v);
-	putchars(w->buf, w->cursor);
+	putchars(w.buf, w.cursor);
 };
 
 x64inst_custom_dump_to_handler : func(w : bwriter mut?, inst : x64inst mut? -> v0) mut := zero;
 x64inst_dump_to : func(w : bwriter mut?, inst : x64inst mut? -> v0)
 {
-	tag ::= inst->tag;
+	tag ::= inst.tag;
 	if(!x64inst_is_valid(inst))
 	{
 		return;
@@ -251,8 +251,8 @@ x64inst_dump_to : func(w : bwriter mut?, inst : x64inst mut? -> v0)
 		satisfies : bool mut := true;
 		if(enc != zero)
 		{
-			satisfies_encodeably = x64val_satisfies_optype_encodeably(inst->operands # i, [enc->operand_types # i]);
-			satisfies = x64val_satisfies_optype(inst->operands # i, [enc->operand_types # i]);
+			satisfies_encodeably = x64val_satisfies_optype_encodeably(inst.operands # i, [enc.operand_types # i]);
+			satisfies = x64val_satisfies_optype(inst.operands # i, [enc.operand_types # i]);
 		}
 		if(!satisfies_encodeably)
 		{
@@ -265,7 +265,7 @@ x64inst_dump_to : func(w : bwriter mut?, inst : x64inst mut? -> v0)
 				bwrite_colour_red(w);
 			}
 		}
-		x64val_dump_to(w, inst->operands # i);
+		x64val_dump_to(w, inst.operands # i);
 		if(!satisfies_encodeably)
 		{
 			bwrite_colour_reset(w);
@@ -284,28 +284,28 @@ x64inst_dump : func(inst : x64inst mut? -> v0)
 	w ::= ref tmp;
 	bwriter_create_native(w, 32, scratch_arena);
 	x64inst_dump_to(w, inst);
-	putchars(w->buf, w->cursor);
+	putchars(w.buf, w.cursor);
 };
 
 x64func_dump_to : func(w : bwriter mut?, fn : x64func mut? -> v0)
 {
 	i : u64 mut;
-	for(i = 0; i < fn->insts_count; i = i + 1)
+	for(i = 0; i < fn.insts_count; i = i + 1)
 	{
 		if(i == 0)
 		{
 			bwrite_zstr(w, "               ;\0");
-			if(fn->custom_name != zero)
+			if(fn.custom_name != zero)
 			{
-				bwrite_bytes(w, fn->custom_name, fn->custom_name_len);
+				bwrite_bytes(w, fn.custom_name, fn.custom_name_len);
 			}
 			else
 			{
-				bwrite_uint(w, fn->idx);
+				bwrite_uint(w, fn.idx);
 			}
 			bwrite8(w, '\r');
 		}
-		x64inst_dump_to(w, fn->insts # i);
+		x64inst_dump_to(w, fn.insts # i);
 	}
 };
 
@@ -315,15 +315,15 @@ x64func_dump : func(fn : x64func mut? -> v0)
 	w ::= ref tmp;
 	bwriter_create_native(w, 1024, scratch_arena);
 	x64func_dump_to(w, fn);
-	putchars(w->buf, w->cursor);
+	putchars(w.buf, w.cursor);
 };
 
 x64prog_dump_to : func(w : bwriter mut?, p : x64prog mut? -> v0)
 {
 	i : u64 mut;
-	for(i = 0; i < p->funcs_count; i = i + 1)
+	for(i = 0; i < p.funcs_count; i = i + 1)
 	{
-		x64func_dump_to(w, p->funcs # i);
+		x64func_dump_to(w, p.funcs # i);
 	}
 };
 
@@ -333,5 +333,5 @@ x64prog_dump : func(p : x64prog mut? -> v0)
 	w ::= ref tmp;
 	bwriter_create_native(w, 1024, scratch_arena);
 	x64prog_dump_to(w, p);
-	putchars(w->buf, w->cursor);
+	putchars(w.buf, w.cursor);
 };

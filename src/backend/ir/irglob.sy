@@ -18,5 +18,5 @@ irglob : struct
 
 irglob_add_reloc : func(glob : irglob mut?, reloc : irreloc mut? -> v0)
 {
-	irreloc_list_append(ref(glob->relocs), reloc);
+	irreloc_list_append(ref(glob.relocs), reloc);
 };

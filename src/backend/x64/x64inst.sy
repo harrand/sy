@@ -93,12 +93,12 @@ x64inst_tag : enum
 
 x64inst_is_valid : func(inst : x64inst mut? -> bool)
 {
-	return inst->tag != ~0;
+	return inst.tag != ~0;
 };
 
 x64inst_make_invalid : func(inst : x64inst mut? -> v0)
 {
-	inst->tag = ~0;
+	inst.tag = ~0;
 };
 
 x64inst : struct
@@ -113,9 +113,9 @@ x64inst : struct
 x64inst_operands_count : func(inst : x64inst mut? -> u64)
 {
 	i : u64 mut;
-	for(i = 0; i < countof typeof(inst->operands); i = i + 1)
+	for(i = 0; i < countof typeof(inst.operands); i = i + 1)
 	{
-		if(!x64val_is_valid(inst->operands # i))
+		if(!x64val_is_valid(inst.operands # i))
 		{
 			return i;
 		}
@@ -126,7 +126,7 @@ x64inst_operands_count : func(inst : x64inst mut? -> u64)
 x64inst_add_operand : func(inst : x64inst mut?, op : x64val mut? -> u64)
 {
 	idx ::= x64inst_operands_count(inst);
-	if(idx == countof typeof(inst->operands))
+	if(idx == countof typeof(inst.operands))
 	{
 		panic_begin();
 		putzstr("attempt to add another operand to instruction \0");
@@ -134,23 +134,23 @@ x64inst_add_operand : func(inst : x64inst mut?, op : x64val mut? -> u64)
 		x64inst_dump(inst);
 		putchar('"');
 		putzstr(" but it already has the maximum allowed number of operands (\0");
-		putuint(countof typeof(inst->operands));
+		putuint(countof typeof(inst.operands));
 		putzstr(")\0");
 		panic_end();
 	}
-	[inst->operands # idx] = [op];
+	[inst.operands # idx] = [op];
 	return idx;
 };
 
 x64inst_is_any_custom : func(inst : x64inst mut? -> bool)
 {
-	return inst->tag@s64 >= x64inst_tag.custom@s64;
+	return inst.tag@s64 >= x64inst_tag.custom@s64;
 };
 
 x64inst_is_custom : func(inst : x64inst mut?, custom_idx : s64 weak -> bool)
 {
 	tagbase : x64inst_tag := x64inst_tag.custom;
-	dst ::= inst->tag@s64 - tagbase@s64;
+	dst ::= inst.tag@s64 - tagbase@s64;
 	if(dst < 0)
 	{
 		return false;
@@ -170,7 +170,7 @@ x64inst_is_encodeable : func(inst : x64inst mut? -> bool)
 	enc ::= x64enc_fetch(inst);
 	for(i = 0; i < count; i = i + 1)
 	{
-		if(!x64val_is_encodeable(inst->operands # i) || !x64val_satisfies_optype_encodeably(inst->operands # i, [enc->operand_types # i]))
+		if(!x64val_is_encodeable(inst.operands # i) || !x64val_satisfies_optype_encodeably(inst.operands # i, [enc.operand_types # i]))
 		{
 			return false;
 		}
@@ -190,7 +190,7 @@ x64inst_is_legal : func(inst : x64inst mut? -> bool)
 	count ::= x64inst_operands_count(inst);
 	for(i = 0; i < count; i = i + 1)
 	{
-		if(!x64val_satisfies_optype(inst->operands # i, [enc->operand_types # i]))
+		if(!x64val_satisfies_optype(inst.operands # i, [enc.operand_types # i]))
 		{
 			return false;
 		}

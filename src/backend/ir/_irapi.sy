@@ -17,7 +17,7 @@ irapi ::= irapi_t mut
 ir_add_func : func(out : irval mut? -> irfunc mut?)
 {
 	ret ::= irprog_add_func(ref(irapi.prog));
-	irapi.funcpos = ret->idx;
+	irapi.funcpos = ret.idx;
 	irapi.blkpos = 0;
 	irapi.instpos = 0;
 
@@ -27,7 +27,7 @@ ir_add_func : func(out : irval mut? -> irfunc mut?)
 
 ir_apply_function_attrib : func(attrib : irfunc_attrib -> v0)
 {
-	attrib_ptr ::= ref(ir_current_func()->attribs);
+	attrib_ptr ::= ref(ir_current_func().attribs);
 	[attrib_ptr] = [attrib_ptr] | attrib;
 };
 
@@ -39,31 +39,31 @@ ir_current_func : func(-> irfunc mut?)
 ir_add_asm : func(out : irval mut?, params : irsz mut?, params_count : u64, ret : irsz, code : u8 mut?, code_len : u64 -> irasm mut?)
 {
 	iras ::= irprog_add_asm(ref(irapi.prog), params, params_count, ret, code, code_len);
-	irval_asmref(iras->idx, out);
+	irval_asmref(iras.idx, out);
 	return iras;
 };
 
 ir_new_reg_of : func(sz : irsz, out : irval mut? -> v0)
 {
-	out->tag = irval_tag.reg;
+	out.tag = irval_tag.reg;
 	[irval_reg_get_sz(out)] = sz;
 	fn ::= ir_current_func();
-	[irval_reg_get_idx(out)] = fn->counter;
-	fn->counter = fn->counter + 1;
+	[irval_reg_get_idx(out)] = fn.counter;
+	fn.counter = fn.counter + 1;
 };
 
 ir_new_scratch_reg_of : func(fn : irfunc mut?, sz : irsz, out : irval mut? -> v0)
 {
-	out->tag = irval_tag.reg;
+	out.tag = irval_tag.reg;
 	[irval_reg_get_sz(out)] = sz;
-	[irval_reg_get_idx(out)] = fn->counter + fn->scratch_counter;
-	fn->scratch_counter = fn->scratch_counter + 1;
+	[irval_reg_get_idx(out)] = fn.counter + fn.scratch_counter;
+	fn.scratch_counter = fn.scratch_counter + 1;
 };
 
 
 ir_current_blk : func(-> irblk mut?)
 {
-	return ir_current_func()->blks # irapi.blkpos;
+	return ir_current_func().blks # irapi.blkpos;
 };
 
 ir_add_param : func(sz : irsz, out : irval mut? -> v0)
@@ -79,9 +79,9 @@ ir_add_return : func(sz : irsz -> v0)
 ir_add_blk : func(out : irval mut? -> irblk mut?)
 {
 	ret ::= irfunc_add_blk(irapi.prog.funcs # (irapi.funcpos));
-	irapi.blkpos = ret->idx;
+	irapi.blkpos = ret.idx;
 	irapi.instpos = 0;
-	irval_blkref(ret->idx, out);
+	irval_blkref(ret.idx, out);
 	return ret;
 };
 
@@ -99,10 +99,10 @@ ir_add_instruction : func(inst : irinst mut? -> v0)
 ir_delete_instruction : func(-> v0)
 {
 	blk ::= ir_current_blk();
-	cpydst ::= blk->insts # irapi.instpos;
-	count ::= blk->insts_count - (irapi.instpos + 1);
+	cpydst ::= blk.insts # irapi.instpos;
+	count ::= blk.insts_count - (irapi.instpos + 1);
 	memcopy(cpydst, cpydst # 1, sizeof irinst * count);
-	blk->insts_count = blk->insts_count - 1;
+	blk.insts_count = blk.insts_count - 1;
 };
 
 ir_current_instruction : func(-> irinst mut?)
@@ -111,7 +111,7 @@ ir_current_instruction : func(-> irinst mut?)
 	{
 		return zero;
 	}
-	return ir_current_blk()->insts # (irapi.instpos - 1);
+	return ir_current_blk().insts # (irapi.instpos - 1);
 };
 
 ir_position_beginning_of_blk : func(blkidx : u64 -> v0)
@@ -123,7 +123,7 @@ ir_position_beginning_of_blk : func(blkidx : u64 -> v0)
 ir_position_end_of_blk : func(blkidx : u64 -> v0)
 {
 	irapi.blkpos = blkidx;
-	irapi.instpos = ir_current_blk()->insts_count;
+	irapi.instpos = ir_current_blk().insts_count;
 };
 
 ir_position_beginning_of : func(funcidx : u64, blkidx : u64 -> v0)
@@ -137,7 +137,7 @@ ir_position_end_of : func(funcidx : u64, blkidx : u64 -> v0)
 {
 	irapi.funcpos = funcidx;
 	irapi.blkpos = blkidx;
-	irapi.instpos = ir_current_blk()->insts_count;
+	irapi.instpos = ir_current_blk().insts_count;
 };
 
 ir_position_before : func(funcidx : u64, blkidx : u64, instidx : u64 -> v0)

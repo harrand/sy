@@ -44,24 +44,24 @@ abi_chunk_tys_sy64 : func(tys : ty?, tys_count : u64, out_chunks : abi_chunk mut
 					agg ::= ty_unwrap(curty);
 					subchunks : abi_chunk mut? mut;
 					subchunks_count : u64 mut := 0;
-					abi_chunk_tys_sy64(agg->members, ty_countof(curty), ref subchunks, ref subchunks_count, scratch_arena);
+					abi_chunk_tys_sy64(agg.members, ty_countof(curty), ref subchunks, ref subchunks_count, scratch_arena);
 					cumulative_chunk_byte_counter : u64 mut := 0;
 					current_subchunk_idx : u64 mut := 0;
 					for(j = 0; j < subchunks_count; j = j + 1)
 					{
 						// number of bytes from the very start = byte_counter (to get to the beginning of this struct) + the offset of the chunk from the start of the struct + the cumulative chunk bytes for this chunk
 						memptr ::= subchunks # j;
-						if(memptr->src_idx_begin != current_subchunk_idx)
+						if(memptr.src_idx_begin != current_subchunk_idx)
 						{
-							current_subchunk_idx = memptr->src_idx_begin;
+							current_subchunk_idx = memptr.src_idx_begin;
 							cumulative_chunk_byte_counter = 0;
 						}
-						memptr->src_byte_offset = byte_counter + abi_offsetof_struct_sy64(curty, memptr->src_idx_begin) + cumulative_chunk_byte_counter;
-						memptr->src_idx_begin = i;
-						memptr->src_idx_end = i;
+						memptr.src_byte_offset = byte_counter + abi_offsetof_struct_sy64(curty, memptr.src_idx_begin) + cumulative_chunk_byte_counter;
+						memptr.src_idx_begin = i;
+						memptr.src_idx_end = i;
 						// number of bytes from the very start = byte_counter (to get to the beginning of this struct) + the offset of the chunk from the start of the struct + the cumulative chunk bytes for this chunk
 						_chunkhelper_append(out_chunks, out_chunks_count, ref chunks_cap, memptr, ar);
-						cumulative_chunk_byte_counter = cumulative_chunk_byte_counter + memptr->sz;
+						cumulative_chunk_byte_counter = cumulative_chunk_byte_counter + memptr.sz;
 					}
 				}
 				else
@@ -79,9 +79,9 @@ abi_chunk_tys_sy64 : func(tys : ty?, tys_count : u64, out_chunks : abi_chunk mut
 						for(k = 0; k < array_element_chunks_count; k = k + 1)
 						{
 							eleptr ::= array_element_chunks # k;
-							eleptr->src_byte_offset = byte_counter + (j * array_element_sz) + eleptr->src_byte_offset;
-							eleptr->src_idx_begin = i;
-							eleptr->src_idx_end = i;
+							eleptr.src_byte_offset = byte_counter + (j * array_element_sz) + eleptr.src_byte_offset;
+							eleptr.src_idx_begin = i;
+							eleptr.src_idx_end = i;
 							_chunkhelper_append(out_chunks, out_chunks_count, ref chunks_cap, eleptr, ar);
 						}
 					}
@@ -130,10 +130,10 @@ abi_calibrate_structure_chunks_sy64 : func(chunks : abi_chunk mut?, chunks_count
 		for(j = 0; j < chunks_count; j = j + 1)
 		{
 			curchunk ::= chunks # j;
-			if(curchunk->src_byte_offset >= off)
+			if(curchunk.src_byte_offset >= off)
 			{
-				curchunk->src_idx_begin = i;
-				curchunk->src_idx_end = i;
+				curchunk.src_idx_begin = i;
+				curchunk.src_idx_end = i;
 			}
 		}
 	}
@@ -194,10 +194,10 @@ abi_sizeof_struct_sy64 : func(type : ty -> u64)
 	strct ::= ty_unwrap(type);
 	i : u64 mut;
 	cursor : u64 mut := 0;
-	for(i = 0; i < strct->members_count; i = i + 1)
+	for(i = 0; i < strct.members_count; i = i + 1)
 	{
-		curalign ::= abi_alignof(abi_tag.sy64, [strct->members # i]);
-		cursz ::= abi_sizeof(abi_tag.sy64, [strct->members # i]);
+		curalign ::= abi_alignof(abi_tag.sy64, [strct.members # i]);
+		cursz ::= abi_sizeof(abi_tag.sy64, [strct.members # i]);
 		padding ::= (-cursor) & (curalign - 1);
 		cursor = cursor + padding;
 		cursor = cursor + cursz;
@@ -258,9 +258,9 @@ abi_alignof_struct_sy64 : func(type : ty -> u64)
 	strct ::= ty_unwrap(type);
 	i : u64 mut;
 	max_align : u64 mut := 1;
-	for(i = 0; i < strct->members_count; i = i + 1)
+	for(i = 0; i < strct.members_count; i = i + 1)
 	{
-		curalign ::= abi_alignof(abi_tag.sy64, [strct->members # i]);
+		curalign ::= abi_alignof(abi_tag.sy64, [strct.members # i]);
 		if(curalign > max_align)
 		{
 			max_align = curalign;
@@ -276,28 +276,28 @@ abi_offsetof_struct_sy64 : func(type : ty, idx : u64 -> u64)
 	i : u64 mut;
 	for(i = 0; i < idx; i = i + 1)
 	{
-		curalign ::= abi_alignof(abi_tag.sy64, [strct->members # i]);
-		cursz ::= abi_sizeof(abi_tag.sy64, [strct->members # i]);
+		curalign ::= abi_alignof(abi_tag.sy64, [strct.members # i]);
+		cursz ::= abi_sizeof(abi_tag.sy64, [strct.members # i]);
 		padding ::= (-cursor) & (curalign - 1);
 		cursor = cursor + padding;
 		cursor = cursor + cursz;
 	}
-	final_align ::= abi_alignof(abi_tag.sy64, [strct->members # i]);
+	final_align ::= abi_alignof(abi_tag.sy64, [strct.members # i]);
 	return cursor + ((-cursor) & (final_align - 1));
 };
 
 abi_serialise_val_to_sy64 : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
 {
-	[abi_serialise_val_to_sy64_tbl # v->tag@s64](w, v, ctx, relocs);
+	[abi_serialise_val_to_sy64_tbl # v.tag@s64](w, v, ctx, relocs);
 };
 
 abi_serialise_val_to_sy64_nyi : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
 {
 	panic_begin();
 	putzstr("abi_serialise_val_to_sy64 is NYI for val_tag.\0");
-	putsint(v->tag@s64);
+	putsint(v.tag@s64);
 	putzstr(" at \0");
-	putsrc(ctx->src, ctx->node->src_beg@u64, ctx->node->src_end@u64, putcol.red_underline);
+	putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
 	panic_end();
 };
 
@@ -305,7 +305,7 @@ abi_serialise_val_to_sy64_invalid : func(w : bwriter mut?, v : val mut?, ctx : s
 {
 	err_begin();
 	putzstr("cannot compile-time-serialise a value that cannot be computed at compile-time at \0");
-	putsrc(ctx->src, ctx->node->src_beg@u64, ctx->node->src_end@u64, putcol.red_underline);
+	putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
 	err_end();
 };
 
@@ -313,41 +313,41 @@ abi_serialise_val_to_sy64_zerovalue : func(w : bwriter mut?, v : val mut?, ctx :
 {
 	err_begin();
 	putzstr("cannot compile-time-serialise a typeless zero-value at \0");
-	putsrc(ctx->src, ctx->node->src_beg@u64, ctx->node->src_end@u64, putcol.red_underline);
+	putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
 	err_end();
 };
 
 abi_serialise_val_to_sy64_scalar : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
 {
-	if(ty_floating_point_size(v->type) > 0)
+	if(ty_floating_point_size(v.type) > 0)
 	{
 		panic_begin();
 		putzstr("serialising floating point data is NYI at \0");
-		putsrc(ctx->src, ctx->node->src_beg@u64, ctx->node->src_end@u64, putcol.red_underline);
+		putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
 		panic_end();
 	}
-	sz ::= abi_sizeof_sy64(v->type);
+	sz ::= abi_sizeof_sy64(v.type);
 	scalar_irval ::= val_scalar_get_irval(v);
-	if(scalar_irval->tag != irval_tag.imm)
+	if(scalar_irval.tag != irval_tag.imm)
 	{
 		// non-imm implies its not known at compile-time, but thats not quite true.
 		// - globref, fnref, blkref and asmref are all known at compile time
 		// - however it makes no sense to reference a blkref and asmref so we only allow globref and fnref
 		reloc : irreloc mut;
-		if(scalar_irval->tag == irval_tag.globref)
+		if(scalar_irval.tag == irval_tag.globref)
 		{
 			// most likely a string literal
 			reloc.tag = irreloc_tag.glob;
-			reloc.data_offset = w->cursor;
+			reloc.data_offset = w.cursor;
 			bwrite64(w, 0);
 			reloc.idx = [irval_globref_get_idx(scalar_irval)];
 			irreloc_list_append(relocs, ref reloc);
 			return;
 		}
-		if(scalar_irval->tag == irval_tag.fnref)
+		if(scalar_irval.tag == irval_tag.fnref)
 		{
 			reloc.tag = irreloc_tag.fn;
-			reloc.data_offset = w->cursor;
+			reloc.data_offset = w.cursor;
 			bwrite64(w, 0);
 			reloc.idx = [irval_fnref_get_idx(scalar_irval)];
 			irreloc_list_append(relocs, ref reloc);
@@ -355,11 +355,11 @@ abi_serialise_val_to_sy64_scalar : func(w : bwriter mut?, v : val mut?, ctx : so
 		}
 		err_begin();
 		putzstr("cannot serialise this scalar value (or a particular scalar of type \0");
-		putty(v->type);
+		putty(v.type);
 		putzstr(" within an aggregate) to a compile-time buffer as it was not an immediate value - this probably means you have a global variable initialiser that is not known at compile-time. the value was irval_tag.\0");
-		putsint(scalar_irval->tag@s64);
+		putsint(scalar_irval.tag@s64);
 		putzstr(" at \0");
-		putsrc(ctx->src, ctx->node->src_beg@u64, ctx->node->src_end@u64, putcol.red_underline);
+		putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
 		err_end();
 	}
 	int_imm ::= scalar_irval;
@@ -388,13 +388,13 @@ abi_serialise_val_to_sy64_scalar : func(w : bwriter mut?, v : val mut?, ctx : so
 	putzstr("abi.sy64: don't know how to serialise integral scalar_literal of size \0");
 	putuint(sz);
 	putzstr(" at \0");
-	putsrc(ctx->src, ctx->node->src_beg@u64, ctx->node->src_end@u64, putcol.red_underline);
+	putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
 	panic_end();
 };
 
 abi_serialise_val_to_sy64_aggregate : func(w : bwriter mut?, v : val mut?, ctx : source_context mut?, relocs : irreloc_list mut? -> v0)
 {
-	data_begin ::= w->cursor;
+	data_begin ::= w.cursor;
 
 	count ::= [val_aggregate_get_members_count(v)];
 	members ::= [val_aggregate_get_members(v)];
@@ -404,8 +404,8 @@ abi_serialise_val_to_sy64_aggregate : func(w : bwriter mut?, v : val mut?, ctx :
 	for(i = 0; i < count; i = i + 1)
 	{
 		// do padding as necessary (tends to happen if we are a struct or are an aggregate which contains a struct)
-		offset_from_start ::= w->cursor - data_begin;
-		desired_offset_from_start ::= (chunks # i)->src_byte_offset;
+		offset_from_start ::= w.cursor - data_begin;
+		desired_offset_from_start ::= (chunks # i).src_byte_offset;
 		for(j = offset_from_start; j < desired_offset_from_start; j = j + 1)
 		{
 			bwrite8(w, zero);
@@ -413,17 +413,17 @@ abi_serialise_val_to_sy64_aggregate : func(w : bwriter mut?, v : val mut?, ctx :
 		// write the chunk
 		abi_serialise_val_to_sy64(w, members # i, ctx, relocs);
 	}
-	if((w->cursor - data_begin) != abi_sizeof(abi_tag.sy64, v->type))
+	if((w.cursor - data_begin) != abi_sizeof(abi_tag.sy64, v.type))
 	{
 		panic_begin();
 		putzstr("failed to serialise value properly for type \0");
-		putty(v->type);
+		putty(v.type);
 		putzstr(" expected to serialise \0");
-		putuint(abi_sizeof(abi_tag.sy64, v->type));
+		putuint(abi_sizeof(abi_tag.sy64, v.type));
 		putzstr(" bytes, but only did \0");
-		putuint(w->cursor - data_begin);
+		putuint(w.cursor - data_begin);
 		putzstr(" at \0");
-		putsrc(ctx->src, ctx->node->src_beg@u64, ctx->node->src_end@u64, putcol.red_underline);
+		putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
 		panic_end();
 	}
 };

@@ -72,31 +72,31 @@ irinst : struct
 
 irinst_could_have_side_effects : func(inst : irinst mut? -> bool)
 {
-	return inst->tag == irinst_tag.call;
+	return inst.tag == irinst_tag.call;
 };
 
 irinst_add_operand : func(inst : irinst mut?, op : irval mut? -> v0)
 {
-	if(inst->operands == zero)
+	if(inst.operands == zero)
 	{
-		inst->operands_cap = 8;
-		inst->operands = arena_alloc(global_arena, inst->operands_cap * sizeof irval);
+		inst.operands_cap = 8;
+		inst.operands = arena_alloc(global_arena, inst.operands_cap * sizeof irval);
 	}
-	while(inst->operands_cap <= inst->operands_count)
+	while(inst.operands_cap <= inst.operands_count)
 	{
-		oldcap ::= inst->operands_cap;
-		old ::= inst->operands;
-		inst->operands_cap = inst->operands_cap * 2;
-		inst->operands = arena_alloc(global_arena, inst->operands_cap * sizeof irval);
-		memcopy(inst->operands, old, oldcap * sizeof irval);
+		oldcap ::= inst.operands_cap;
+		old ::= inst.operands;
+		inst.operands_cap = inst.operands_cap * 2;
+		inst.operands = arena_alloc(global_arena, inst.operands_cap * sizeof irval);
+		memcopy(inst.operands, old, oldcap * sizeof irval);
 	}
-	[inst->operands # (inst->operands_count)] = [op];
-	inst->operands_count = inst->operands_count + 1;
+	[inst.operands # (inst.operands_count)] = [op];
+	inst.operands_count = inst.operands_count + 1;
 };
 
 irinst_is_terminator : func(inst : irinst mut? -> bool)
 {
-	return (inst->tag == irinst_tag.jmp) || (inst->tag == irinst_tag.jmpif) || (inst->tag == irinst_tag.ret) || (inst->tag == irinst_tag.unreach);
+	return (inst.tag == irinst_tag.jmp) || (inst.tag == irinst_tag.jmpif) || (inst.tag == irinst_tag.ret) || (inst.tag == irinst_tag.unreach);
 };
 
 irinst_names ::= u8?[countof irinst_tag]

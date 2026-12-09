@@ -26,108 +26,108 @@ bwriter : struct
 
 bwriter_create_native : func(w : bwriter mut?, initial_size : u64, ar : arena mut? -> v0)
 {
-	w->endian = native_endianness();
-	w->buf = zero;
-	w->len = zero;
-	w->cursor = zero;
-	w->ar = ar;
+	w.endian = native_endianness();
+	w.buf = zero;
+	w.len = zero;
+	w.cursor = zero;
+	w.ar = ar;
 	_bwriter_ensure(w, initial_size);
 };
 
 _bwriter_ensure : func(w : bwriter mut?, len : u64 -> v0)
 {
-	if(w->buf == zero)
+	if(w.buf == zero)
 	{
-		w->len = (len * 8);
-		w->buf = arena_alloc(w->ar, w->len);
+		w.len = (len * 8);
+		w.buf = arena_alloc(w.ar, w.len);
 	}
-	while((w->cursor + len) >= (w->len))
+	while((w.cursor + len) >= (w.len))
 	{
-		oldbuf ::= w->buf;
-		oldlen ::= w->len;
-		w->len = (w->len * 2);
-		w->buf = arena_alloc(w->ar, w->len);
-		memcopy(w->buf, oldbuf, oldlen);
-		//arena_free(w->ar, oldbuf, oldlen);
+		oldbuf ::= w.buf;
+		oldlen ::= w.len;
+		w.len = (w.len * 2);
+		w.buf = arena_alloc(w.ar, w.len);
+		memcopy(w.buf, oldbuf, oldlen);
+		//arena_free(w.ar, oldbuf, oldlen);
 	}
 };
 
 bwrite_bytes : func(w : bwriter mut?, buf : u8? weak, len : u64 -> v0)
 {
 	_bwriter_ensure(w, len);
-	memcopy(w->buf # (w->cursor), buf, len);
-	w->cursor = (w->cursor + len);
+	memcopy(w.buf # (w.cursor), buf, len);
+	w.cursor = (w.cursor + len);
 };
 
 bwrite8 : func(w : bwriter mut?, v : u8 weak -> v0)
 {
 	_bwriter_ensure(w, 1);
-	[w->buf # (w->cursor)] = v;
-	w->cursor = (w->cursor + 1);
+	[w.buf # (w.cursor)] = v;
+	w.cursor = (w.cursor + 1);
 };
 
 bwrite16 : func(w : bwriter mut?, v : u16 weak -> v0)
 {
 	_bwriter_ensure(w, 2);
-	if (w->endian == (endianness.little))
+	if (w.endian == (endianness.little))
 	{
-		[w->buf # (w->cursor + 0)] = (v & 0xFF);
-		[w->buf # (w->cursor + 1)] = ((v >> 8) & 0xFF);
+		[w.buf # (w.cursor + 0)] = (v & 0xFF);
+		[w.buf # (w.cursor + 1)] = ((v >> 8) & 0xFF);
 	}
 	else
 	{
-		[w->buf # (w->cursor + 0)] = ((v >> 8) & 0xFF);
-		[w->buf # (w->cursor + 1)] = (v & 0xFF);
+		[w.buf # (w.cursor + 0)] = ((v >> 8) & 0xFF);
+		[w.buf # (w.cursor + 1)] = (v & 0xFF);
 	}
-	w->cursor = (w->cursor + 2);
+	w.cursor = (w.cursor + 2);
 };
 
 bwrite32 : func(w : bwriter mut?, v : u32 weak -> v0)
 {
 	_bwriter_ensure(w, 4);
-	if (w->endian == (endianness.little))
+	if (w.endian == (endianness.little))
 	{
-		[w->buf # (w->cursor + 0)] = (v >> 0) & 0xFF;
-		[w->buf # (w->cursor + 1)] = (v >> 8) & 0xFF;
-		[w->buf # (w->cursor + 2)] = (v >> 16) & 0xFF;
-		[w->buf # (w->cursor + 3)] = (v >> 24) & 0xFF;
+		[w.buf # (w.cursor + 0)] = (v >> 0) & 0xFF;
+		[w.buf # (w.cursor + 1)] = (v >> 8) & 0xFF;
+		[w.buf # (w.cursor + 2)] = (v >> 16) & 0xFF;
+		[w.buf # (w.cursor + 3)] = (v >> 24) & 0xFF;
 	}
 	else
 	{
-		[w->buf # (w->cursor + 0)] = (v >> 24) & 0xFF;
-		[w->buf # (w->cursor + 1)] = (v >> 16) & 0xFF;
-		[w->buf # (w->cursor + 2)] = (v >> 8) & 0xFF;
-		[w->buf # (w->cursor + 3)] = (v >> 0) & 0xFF;
+		[w.buf # (w.cursor + 0)] = (v >> 24) & 0xFF;
+		[w.buf # (w.cursor + 1)] = (v >> 16) & 0xFF;
+		[w.buf # (w.cursor + 2)] = (v >> 8) & 0xFF;
+		[w.buf # (w.cursor + 3)] = (v >> 0) & 0xFF;
 	}
-	w->cursor = (w->cursor + 4);
+	w.cursor = (w.cursor + 4);
 };
 
 bwrite64 : func(w : bwriter mut?, v : u64 weak -> v0)
 {
 	_bwriter_ensure(w, 8);
-	if (w->endian == (endianness.little))
+	if (w.endian == (endianness.little))
 	{
-		[w->buf # (w->cursor + 0)] = (((v >> (8 * 0)) & 0xFF)@u8);
-		[w->buf # (w->cursor + 1)] = (((v >> (8 * 1)) & 0xFF)@u8);
-		[w->buf # (w->cursor + 2)] = (((v >> (8 * 2)) & 0xFF)@u8);
-		[w->buf # (w->cursor + 3)] = (((v >> (8 * 3)) & 0xFF)@u8);
-		[w->buf # (w->cursor + 4)] = (((v >> (8 * 4)) & 0xFF)@u8);
-		[w->buf # (w->cursor + 5)] = (((v >> (8 * 5)) & 0xFF)@u8);
-		[w->buf # (w->cursor + 6)] = (((v >> (8 * 6)) & 0xFF)@u8);
-		[w->buf # (w->cursor + 7)] = (((v >> (8 * 7)) & 0xFF)@u8);
+		[w.buf # (w.cursor + 0)] = (((v >> (8 * 0)) & 0xFF)@u8);
+		[w.buf # (w.cursor + 1)] = (((v >> (8 * 1)) & 0xFF)@u8);
+		[w.buf # (w.cursor + 2)] = (((v >> (8 * 2)) & 0xFF)@u8);
+		[w.buf # (w.cursor + 3)] = (((v >> (8 * 3)) & 0xFF)@u8);
+		[w.buf # (w.cursor + 4)] = (((v >> (8 * 4)) & 0xFF)@u8);
+		[w.buf # (w.cursor + 5)] = (((v >> (8 * 5)) & 0xFF)@u8);
+		[w.buf # (w.cursor + 6)] = (((v >> (8 * 6)) & 0xFF)@u8);
+		[w.buf # (w.cursor + 7)] = (((v >> (8 * 7)) & 0xFF)@u8);
 	}
 	else
 	{
-		[w->buf # (w->cursor + 0)] = (((v >> (8 * (7 - 0))) & 0xFF)@u8);
-		[w->buf # (w->cursor + 1)] = (((v >> (8 * (7 - 1))) & 0xFF)@u8);
-		[w->buf # (w->cursor + 2)] = (((v >> (8 * (7 - 2))) & 0xFF)@u8);
-		[w->buf # (w->cursor + 3)] = (((v >> (8 * (7 - 3))) & 0xFF)@u8);
-		[w->buf # (w->cursor + 4)] = (((v >> (8 * (7 - 4))) & 0xFF)@u8);
-		[w->buf # (w->cursor + 5)] = (((v >> (8 * (7 - 5))) & 0xFF)@u8);
-		[w->buf # (w->cursor + 6)] = (((v >> (8 * (7 - 6))) & 0xFF)@u8);
-		[w->buf # (w->cursor + 7)] = (((v >> (8 * (7 - 7))) & 0xFF)@u8);
+		[w.buf # (w.cursor + 0)] = (((v >> (8 * (7 - 0))) & 0xFF)@u8);
+		[w.buf # (w.cursor + 1)] = (((v >> (8 * (7 - 1))) & 0xFF)@u8);
+		[w.buf # (w.cursor + 2)] = (((v >> (8 * (7 - 2))) & 0xFF)@u8);
+		[w.buf # (w.cursor + 3)] = (((v >> (8 * (7 - 3))) & 0xFF)@u8);
+		[w.buf # (w.cursor + 4)] = (((v >> (8 * (7 - 4))) & 0xFF)@u8);
+		[w.buf # (w.cursor + 5)] = (((v >> (8 * (7 - 5))) & 0xFF)@u8);
+		[w.buf # (w.cursor + 6)] = (((v >> (8 * (7 - 6))) & 0xFF)@u8);
+		[w.buf # (w.cursor + 7)] = (((v >> (8 * (7 - 7))) & 0xFF)@u8);
 	}
-	w->cursor = (w->cursor + 8);
+	w.cursor = (w.cursor + 8);
 };
 
 bwritef32 : func(w : bwriter mut?, f : f32 weak -> v0)
@@ -301,24 +301,24 @@ breader : struct
 
 bread_bytes : func(r : breader mut?, buf : u8 mut? weak, len : u64 -> v0)
 {
-	memcopy(buf, r->buf # (r->cursor), len);
-	r->cursor = (r->cursor + len);
+	memcopy(buf, r.buf # (r.cursor), len);
+	r.cursor = (r.cursor + len);
 };
 
 bread8 : func(r : breader mut? -> u8 weak)
 {
-	v ::= [r->buf # r->cursor];
-	r->cursor = (r->cursor + 1);
+	v ::= [r.buf # r.cursor];
+	r.cursor = (r.cursor + 1);
 	return v;
 };
 
 bread16 : func(r : breader mut? -> u16 weak)
 {
-    b0 ::= [r->buf # r->cursor];
-    b1 ::= [r->buf # (r->cursor + 1)];
+    b0 ::= [r.buf # r.cursor];
+    b1 ::= [r.buf # (r.cursor + 1)];
 
 	v : u16 mut;
-    if (r->endian == (endianness.little))
+    if (r.endian == (endianness.little))
     {
         v = ((b0 @ u16) | ((b1 @ u16) << 8));
     }
@@ -327,19 +327,19 @@ bread16 : func(r : breader mut? -> u16 weak)
         v = (((b0 @ u16) << 8) | (b1 @ u16));
     }
 
-    r->cursor = (r->cursor + 2);
+    r.cursor = (r.cursor + 2);
     return v;
 };
 
 bread32 : func(r : breader mut? -> u32 weak)
 {
-    b0 ::= [r->buf # (r->cursor + 0)];
-    b1 ::= [r->buf # (r->cursor + 1)];
-    b2 ::= [r->buf # (r->cursor + 2)];
-    b3 ::= [r->buf # (r->cursor + 3)];
+    b0 ::= [r.buf # (r.cursor + 0)];
+    b1 ::= [r.buf # (r.cursor + 1)];
+    b2 ::= [r.buf # (r.cursor + 2)];
+    b3 ::= [r.buf # (r.cursor + 3)];
 
     v : u32 mut;
-    if (r->endian == (endianness.little))
+    if (r.endian == (endianness.little))
     {
         v = ((b0 @ u32) |
              ((b1 @ u32) << 8) |
@@ -354,23 +354,23 @@ bread32 : func(r : breader mut? -> u32 weak)
              (b3 @ u32));
     }
 
-    r->cursor = (r->cursor + 4);
+    r.cursor = (r.cursor + 4);
     return v;
 };
 
 bread64 : func(r : breader mut? -> u64 weak)
 {
-    b0 ::= [r->buf # (r->cursor + 0)];
-    b1 ::= [r->buf # (r->cursor + 1)];
-    b2 ::= [r->buf # (r->cursor + 2)];
-    b3 ::= [r->buf # (r->cursor + 3)];
-    b4 ::= [r->buf # (r->cursor + 4)];
-    b5 ::= [r->buf # (r->cursor + 5)];
-    b6 ::= [r->buf # (r->cursor + 6)];
-    b7 ::= [r->buf # (r->cursor + 7)];
+    b0 ::= [r.buf # (r.cursor + 0)];
+    b1 ::= [r.buf # (r.cursor + 1)];
+    b2 ::= [r.buf # (r.cursor + 2)];
+    b3 ::= [r.buf # (r.cursor + 3)];
+    b4 ::= [r.buf # (r.cursor + 4)];
+    b5 ::= [r.buf # (r.cursor + 5)];
+    b6 ::= [r.buf # (r.cursor + 6)];
+    b7 ::= [r.buf # (r.cursor + 7)];
 
     v : u64 mut;
-    if (r->endian == (endianness.little))
+    if (r.endian == (endianness.little))
     {
         v = ((b0 @ u64) |
              ((b1 @ u64) << 8) |
@@ -393,7 +393,7 @@ bread64 : func(r : breader mut? -> u64 weak)
              (b7 @ u64));
     }
 
-    r->cursor = (r->cursor + 8);
+    r.cursor = (r.cursor + 8);
     return v;
 };
 
