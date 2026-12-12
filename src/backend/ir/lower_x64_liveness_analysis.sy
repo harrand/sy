@@ -76,29 +76,6 @@ irfunc_liveness_analysis_block_setup_x64 : func(state : lower_x64_register_alloc
 			{
 				// we have an encoding and we are inside a block.
 				// calls clobber volatile registers (read + write) (abi-specific)
-				if(inst.tag == x64inst_tag.call)
-				{
-					// todo: dont just always assume the callee abi is the same as our current abi. we will need to represent the abi-ness of the callable somehow (thats within the type system, but we have long-since lost that by this point in the backend).
-					the_callee_abi : abi_tag mut := state.current_abi;
-					volatile_regs_begin ::= abi_volatile_registers_begin_x64(the_callee_abi);
-					volatile_regs_count ::= abi_volatile_registers_count_x64(the_callee_abi);
-					for(j = 0; j < volatile_regs_count; j = j + 1)
-					{
-						if(use != zero)
-						{
-							if(!x64val_list_contains(def, volatile_regs_begin # j))
-							{
-								x64val_list_append_unique(use, volatile_regs_begin # j);
-							}
-						}
-						if(def != zero)
-						{
-							x64val_list_append_unique(def, volatile_regs_begin # j);
-						}
-						x64val_list_append_unique(inst_def, volatile_regs_begin # j);
-						x64val_list_append_unique(inst_use, volatile_regs_begin # j);
-					}
-				}
 				// add the reads as uses, and the writes as defs
 				write_count ::= x64enc_writes_count(enc);
 				regcount : u64 mut;
