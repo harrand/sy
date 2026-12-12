@@ -309,22 +309,7 @@ irfunc_lower_x64 : func(fn : irfunc mut? ->)
 
 	// do register allocation
 	state : lower_x64_register_allocation_state mut := zero;
-	state.abi_param_regs = abi_param_registers_begin_x64(fn.abi);
-	state.abi_param_regs_count = abi_param_registers_count_x64(fn.abi);
-	state.abi_fp_param_regs = abi_param_fp_registers_begin_x64(fn.abi);
-	state.abi_fp_param_regs_count = abi_param_fp_registers_count_x64(fn.abi);
-	state.abi_hwregs = abi_general_registers_begin_x64(fn.abi);
-	state.abi_hwregs_count = abi_general_registers_count_x64(fn.abi);
-	state.abi_fp_hwregs = abi_general_fp_registers_begin_x64(fn.abi);
-	state.abi_fp_hwregs_count = abi_general_fp_registers_count_x64(fn.abi);
-	state.abi_volatile_regs = abi_volatile_registers_begin_x64(fn.abi);
-	state.abi_volatile_regs_count = abi_volatile_registers_count_x64(fn.abi);
-	state.abi_fp_volatile_regs = abi_volatile_fp_registers_begin_x64(fn.abi);
-	state.abi_fp_volatile_regs_count = abi_volatile_fp_registers_count_x64(fn.abi);
-	state.abi_nonvolatile_regs = abi_nonvolatile_registers_begin_x64(fn.abi);
-	state.abi_nonvolatile_regs_count = abi_nonvolatile_registers_count_x64(fn.abi);
-	state.abi_fp_nonvolatile_regs = abi_nonvolatile_fp_registers_begin_x64(fn.abi);
-	state.abi_fp_nonvolatile_regs_count = abi_nonvolatile_fp_registers_count_x64(fn.abi);
+	state.current_abi = fn.abi;
 	irfunc_register_allocation_x64(ref state, fn, fnx64);
 
 	epilog_state : ir_lower_epilog_state := zero;
@@ -360,14 +345,17 @@ irfunc_abi_caller_saved_x64 : func(fn : irfunc mut?, fnx64 : x64func mut?, state
 	curreg : x64val mut;
 	alloc_id : u64 mut;
 	node : igraph_node_x64 mut? mut;
+
+	hwregs_count ::= abi_general_registers_count_x64(regs.current_abi);
+	hwregs ::= abi_general_registers_begin_x64(regs.current_abi);
 	for(i = 0; i < abi_nonvolatile_registers_count_x64(fn.abi); i = i + 1)
 	{
 		nonvol = nonvolatiles # i;
 		// first check if the abi_hwregs contains our nonvolatile (if so, save the index of it)
 		alloc_id = ~0;
-		for(j = 0; j < regs.abi_hwregs_count; j = j + 1)
+		for(j = 0; j < hwregs_count; j = j + 1)
 		{
-			if(x64val_equal_to(nonvol, regs.abi_hwregs # j))
+			if(x64val_equal_to(nonvol, hwregs # j))
 			{
 				alloc_id = j;
 			}
@@ -389,14 +377,16 @@ irfunc_abi_caller_saved_x64 : func(fn : irfunc mut?, fnx64 : x64func mut?, state
 		}
 		// if their value is the nonvolatile, or they are assigned a hwreg of id matching the one we saved, then we need to add it.
 	}
+	fp_hwregs ::= abi_general_fp_registers_begin_x64(regs.current_abi);
+	fp_hwregs_count ::= abi_general_fp_registers_count_x64(regs.current_abi);
 	for(i = 0; i < abi_nonvolatile_fp_registers_count_x64(fn.abi); i = i + 1)
 	{
 		nonvol = nonvolatiles_fp # i;
 		// first check if the abi_hwregs contains our nonvolatile (if so, save the index of it)
 		alloc_id = ~0;
-		for(j = 0; j < regs.abi_fp_hwregs_count; j = j + 1)
+		for(j = 0; j < fp_hwregs_count; j = j + 1)
 		{
-			if(x64val_equal_to(nonvol, regs.abi_fp_hwregs # j))
+			if(x64val_equal_to(nonvol, fp_hwregs # j))
 			{
 				alloc_id = j;
 			}

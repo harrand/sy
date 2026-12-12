@@ -15,7 +15,7 @@
 
 == release ==
 {
-	$debug_symbols(false);
+	$debug_symbols(true);
 	$set_optimization(3);
 	is_debug ::= false;
 	build();

@@ -34,22 +34,7 @@ lower_x64_register_allocation_state : struct
 	inst_live_befores : x64val_list mut?;
 	inst_live_afters : x64val_list mut?;
 
-	abi_param_regs : x64val mut?;
-	abi_param_regs_count : u64;
-	abi_fp_param_regs : x64val mut?;
-	abi_fp_param_regs_count : u64;
-	abi_hwregs : x64val mut?;
-	abi_hwregs_count : u64;
-	abi_fp_hwregs : x64val mut?;
-	abi_fp_hwregs_count : u64;
-	abi_volatile_regs : x64val mut?;
-	abi_volatile_regs_count : u64;
-	abi_fp_volatile_regs : x64val mut?;
-	abi_fp_volatile_regs_count : u64;
-	abi_nonvolatile_regs : x64val mut?;
-	abi_nonvolatile_regs_count : u64;
-	abi_fp_nonvolatile_regs : x64val mut?;
-	abi_fp_nonvolatile_regs_count : u64;
+	current_abi : abi_tag;
 };
 
 igraph_node_is_floating_point : func(n : igraph_node_x64 mut? -> bool)
@@ -176,6 +161,8 @@ igraph_node_any_neighbour_has_colour : func(node : igraph_node_x64 mut?, state :
 {
 	i : u64 mut;
 	is_fp ::= igraph_node_is_floating_point(node);
+	fp_hwregs ::= abi_general_fp_registers_begin_x64(state.current_abi);
+	hwregs ::= abi_general_registers_begin_x64(state.current_abi);
 	for(i = 0; i < node.edges_count; i = i + 1)
 	{
 		neighbour_node ::= state.igraph_nodes.data # [node.edges # i];
@@ -190,7 +177,7 @@ igraph_node_any_neighbour_has_colour : func(node : igraph_node_x64 mut?, state :
 			if(is_fp)
 			{
 				// also check if the node *is* the hwreg
-				the_fp_hwreg ::= state.abi_fp_hwregs # (hwreg_col);
+				the_fp_hwreg ::= fp_hwregs # (hwreg_col);
 				if(x64val_equal_to(ref(neighbour_node.value), the_fp_hwreg))
 				{
 					return true;
@@ -199,7 +186,7 @@ igraph_node_any_neighbour_has_colour : func(node : igraph_node_x64 mut?, state :
 			else
 			{
 				// also check if the node *is* the hwreg
-				the_hwreg ::= state.abi_hwregs # (hwreg_col);
+				the_hwreg ::= hwregs # (hwreg_col);
 				if(x64val_equal_to(ref(neighbour_node.value), the_hwreg))
 				{
 					return true;
@@ -221,11 +208,14 @@ irfunc_do_graph_colouring_x64 : func(state : lower_x64_register_allocation_state
 	{
 		node ::= state.igraph_nodes.data # i;
 		is_fp ::= igraph_node_is_floating_point(node);
+
+		hwregs_count ::= abi_general_registers_count_x64(state.current_abi);
+		fp_hwregs_count ::= abi_general_fp_registers_count_x64(state.current_abi);
 		if(ir_lower_x64val_is_register(ref(node.value)) && (node.colour_tag == igraph_node_x64_colour_tag.unset))
 		{
 			if(is_fp)
 			{
-				for(j = 0; j < state.abi_fp_hwregs_count; j = j + 1)
+				for(j = 0; j < fp_hwregs_count; j = j + 1)
 				{
 					// colour j
 					// iterate over neighbours and see if j is taken
@@ -239,7 +229,7 @@ irfunc_do_graph_colouring_x64 : func(state : lower_x64_register_allocation_state
 			}
 			else
 			{
-				for(j = 0; j < state.abi_hwregs_count; j = j + 1)
+				for(j = 0; j < hwregs_count; j = j + 1)
 				{
 					// colour j
 					// iterate over neighbours and see if j is taken
@@ -283,26 +273,30 @@ irfunc_post_graph_colouring_patch_x64 : func(state : lower_x64_register_allocati
 			[vreg_idx_to_replacement_map # [x64val_vreg_get_idx(nodeval)]] = ref(node.replacement);
 		}
 		is_fp ::= igraph_node_is_floating_point(node);
+		fp_param_regs ::= abi_param_fp_registers_begin_x64(state.current_abi);
+		fp_hwregs ::= abi_general_fp_registers_begin_x64(state.current_abi);
+		param_regs ::= abi_param_registers_begin_x64(state.current_abi);
+		hwregs ::= abi_general_registers_begin_x64(state.current_abi);
 		if(is_fp)
 		{
 			if(node.colour_tag == igraph_node_x64_colour_tag.param)
 			{
-				node.replacement = [state.abi_fp_param_regs # node.colour];
+				node.replacement = [fp_param_regs # node.colour];
 			}
 			if(node.colour_tag == igraph_node_x64_colour_tag.hwreg)
 			{
-				node.replacement = [state.abi_fp_hwregs # node.colour];
+				node.replacement = [fp_hwregs # node.colour];
 			}
 		}
 		else
 		{
 			if(node.colour_tag == igraph_node_x64_colour_tag.param)
 			{
-				node.replacement = [state.abi_param_regs # node.colour];
+				node.replacement = [param_regs # node.colour];
 			}
 			if(node.colour_tag == igraph_node_x64_colour_tag.hwreg)
 			{
-				node.replacement = [state.abi_hwregs # node.colour];
+				node.replacement = [hwregs # node.colour];
 			}
 		}
 		if(node.colour_tag == igraph_node_x64_colour_tag.stack_spill)
