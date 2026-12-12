@@ -2055,8 +2055,6 @@ irinst_lower_x64_call : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst m
 		ir_lower_x64_generic_move_no_load(ref cur_abi_param, ref cur_param);
 	}
 
-	x64_call(ref callee);
-
 	abi_volatile_begin ::= abi_volatile_registers_begin_x64(the_abi);
 	abi_volatile_count ::= abi_volatile_registers_count_x64(the_abi);
 	abi_volatile_fp_begin ::= abi_volatile_fp_registers_begin_x64(the_abi);
@@ -2069,6 +2067,9 @@ irinst_lower_x64_call : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst m
 	{
 		x64_custom_clobber(abi_volatile_fp_begin # i);
 	}
+
+	x64_call(ref callee);
+
 
 	retbegin ::= ir_call_get_returns(inst);
 	retcount ::= ir_call_get_returns_count(inst)@u64;

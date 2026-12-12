@@ -22,6 +22,9 @@ irfunc_liveness_analysis_block_setup_x64 : func(state : lower_x64_register_alloc
 		x64val_list_empty(state.blk_live_outs # i);
 	}
 
+	current_clobber_list : x64val_list mut;
+	x64val_list_empty(ref current_clobber_list);
+
 	for(i = 0; i < fnx64.insts_count; i = i + 1)
 	{
 		x64val_list_empty(state.inst_uses # i);
@@ -57,20 +60,24 @@ irfunc_liveness_analysis_block_setup_x64 : func(state : lower_x64_register_alloc
 			// 1. calculate use/def for each irblk (using irblkref instructions in the x64 code)
 			if(x64inst_is_custom(inst, ir_lower_x64inst_tag.clob))
 			{
-				the_clobber ::= inst.operands # 0;
-				if(use != zero)
+				x64val_list_append_unique(ref current_clobber_list, inst.operands # 0);
+			}
+			else
+			{
+				// if we're not a clob, then the current list of clobbers applies to this instruction.
+				for(j = 0; j < current_clobber_list.count; j = j + 1)
 				{
-					if(!x64val_list_contains(def, the_clobber))
+					the_clobber ::= current_clobber_list.data # j;
+					if(def != zero)
 					{
-						x64val_list_append_unique(use, the_clobber);
+						if(!x64val_list_contains(def, the_clobber))
+						{
+							x64val_list_append_unique(def, the_clobber);
+						}
 					}
+					x64val_list_append_unique(inst_def, the_clobber);
 				}
-				if(def != zero)
-				{
-					x64val_list_append_unique(def, the_clobber);
-				}
-				x64val_list_append_unique(inst_def, the_clobber);
-				x64val_list_append_unique(inst_use, the_clobber);
+				current_clobber_list.count = 0;
 			}
 			if((enc != zero))
 			{
