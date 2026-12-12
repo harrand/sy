@@ -58,6 +58,11 @@ irinst_flag : enum
 	.sysv := 1;
 };
 
+irinst_flag_names ::= u8?[countof irinst_flag]
+{
+	.0 := "sysv\0";
+};
+
 irinst : struct
 {
 	tag : irinst_tag;

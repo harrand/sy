@@ -132,6 +132,20 @@ irinst_dump_to : func(w : bwriter mut?, inst : irinst mut? ->)
 	params_count : u64 mut;
 	irinst_analyse(inst, ref outs_begin, ref outs_count, ref params_begin, ref params_count);
 	i : u64 mut;
+	if(inst.flags != zero)
+	{
+		bwrite_colour_green(w);
+		for(i = 0; i < countof irinst_flag; i = i + 1)
+		{
+			flag ::= 1 << i@s64;
+			if((inst.flags@s64 & flag) != zero)
+			{
+				bwrite_zstr(w, [irinst_flag_names # i]);
+				bwrite8(w, ' ');
+			}
+		}
+		bwrite_colour_reset(w);
+	}
 	for(i = 0; i < outs_count; i = i + 1)
 	{
 		irval_dump_to(w, inst.operands # (outs_begin + i));
@@ -156,19 +170,6 @@ irinst_dump_to : func(w : bwriter mut?, inst : irinst mut? ->)
 		{
 			bwrite_zstr(w, ", \0");
 		}
-	}
-	if(inst.flags != zero)
-	{
-		bwrite8(w, ' ');
-		bwrite_colour_green(w);
-		bwrite8(w, '/');
-		bwrite8(w, '/');
-		bwrite8(w, ' ');
-		if((inst.flags & irinst_flag.sysv) != zero)
-		{
-			bwrite_zstr(w, "sysv\0");
-		}
-		bwrite_colour_reset(w);
 	}
 	bwrite8(w, '\n');
 };

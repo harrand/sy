@@ -114,6 +114,11 @@ ir_current_instruction : func(-> irinst mut?)
 	return ir_current_blk().insts # (irapi.instpos - 1);
 };
 
+ir_flag_current_instruction : func(flag : irinst_flag ->)
+{
+	ir_current_instruction().flags = ir_current_instruction().flags | flag;
+};
+
 ir_position_beginning_of_blk : func(blkidx : u64 ->)
 {
 	irapi.blkpos = blkidx;
