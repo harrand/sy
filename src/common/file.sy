@@ -109,7 +109,7 @@ path_get_parent : func(p : path, relative_to : file, out_path : path mut?, ar : 
 };
 
 // given a path to a file, retrieve stats about that file (relative to another file, which can be file.cwd)
-// use 'out.type != file_type.notfound' to check if the file actually exists. otherwise have a look at the file_stats struct and take what you need.
+// use 'out->type != file_type.notfound' to check if the file actually exists. otherwise have a look at the file_stats struct and take what you need.
 path_get_stats : func(p : path, out : file_stats mut?, relative_to : file -> err)
 {
 	linux_out : linux_stat_t mut;

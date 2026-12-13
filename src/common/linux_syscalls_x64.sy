@@ -105,9 +105,25 @@ linux_wait4 : func(pid : s32, stat_addr : s32 mut?, options : s32, rusage : v0 m
 	return syscall4(61, pid, stat_addr, options, rusage);
 };
 
-linux_mmap : func(addr : v0? weak, length : u64, prot : s32, flags : s32, fd : s32, offset : s64 -> v0? weak)
+PROT : enum(s32)
 {
-	return syscall6(9, addr@u64, length, prot, flags, fd, offset)@u64;
+	.NONE := 0x0;
+	.READ := 0x1;
+	.WRITE := 0x2;
+	.EXEC := 0x4;
+};
+
+MAP : enum(s32)
+{
+	.SHARED := 0x1;
+	.PRIVATE := 0x2;
+	.SHARED_VALIDATE := 0x3;
+	.ANONYMOUS := 0x20;
+};
+
+linux_mmap : func(addr : v0? weak, length : u64, prot : PROT, flags : MAP, fd : s32, offset : s64 -> v0? weak)
+{
+	return syscall6(9, addr@u64, length, prot@s32, flags@s32, fd, offset)@u64;
 };
 
 linux_munmap : func(addr : v0? weak, length : u64 -> s32)
@@ -115,9 +131,9 @@ linux_munmap : func(addr : v0? weak, length : u64 -> s32)
 	return syscall2(11, addr@u64, length);
 };
 
-linux_mprotect : func(addr : v0? weak, size : u64, prot : s32 -> s32)
+linux_mprotect : func(addr : v0? weak, size : u64, prot : PROT -> s32)
 {
-	return syscall3(10, addr@u64, size, prot);
+	return syscall3(10, addr@u64, size, prot@s32);
 };
 
 linux_getdents : func(fd : s32, dirents : linux_dirent mut?, count : u32 -> s64)
@@ -128,6 +144,11 @@ linux_getdents : func(fd : s32, dirents : linux_dirent mut?, count : u32 -> s64)
 linux_clock_gettime : func(clk_id : s32, tp : linux_timespec mut? -> s32)
 {
 	return syscall2(228, clk_id, tp);
+};
+
+linux_arch_prctl : func(op : s32, addr : v0? -> s32)
+{
+	return syscall2(158, op, addr);
 };
 
 linux_timespec : struct
