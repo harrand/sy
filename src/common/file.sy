@@ -274,16 +274,34 @@ file_read : func(f : file, out : u8 mut?, out_size : u64 -> err)
 	return err.unknown;
 };
 
-// write data to a file. returns zero on success
-// dev note: this may or may not write 'in_size' bytes, but there is no way for the caller to know lmao because that will still return zero
-file_write : func(f : file, in : u8 mut?, in_size  : u64 -> err)
+// write data to a file. returns zero on success.
+file_write : func(f : file, in : u8 mut?, in_size : u64 -> err)
 {
-	ret : s32 := linux_write(f@s64@s32, in, in_size)@s32;
-	if(ret >= 0)
+	total : u64 mut := 0;
+	while(total < in_size)
 	{
-		return zero;
+		ret : s32 := linux_write(f@s64@s32, in, in_size)@s32;
+		if(ret == 0)
+		{
+			return err.notenough;
+		}
+		if(ret < 0)
+		{
+			// which err is it
+			if((ret == -9) || (ret == -14))
+			{
+				// EBADF or EFAULT
+				return err.badparam;
+			}
+			if(ret == -1)
+			{
+				return err.noperm;
+			}
+			return err.unknown;
+		}
+		total = total + ret@_;
 	}
-	return err.unknown;
+	return zero;
 };
 
 // internal impl details.
