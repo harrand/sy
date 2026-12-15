@@ -200,9 +200,13 @@ token_buffer_append : func(toks : token_buffer mut?, tok : token? ->)
 dump_a_token : func(t : token?, src : u8?, src_len : u64 ->)
 {
 	putzstr("token \0");
+	putzstr([token_tag_names # t.tag@s64]);
+	putzstr(" (\0");
 	putuint(t.tag@s64);
-	putchar(' ');
+	putzstr(") \0");
+	putchar('"');
 	putchars(src # t.begin, t.end - t.begin);
+	putchar('"');
 	putzstr("\n\0");
 };
 
@@ -216,4 +220,77 @@ dump_tokens : func(toks : token_buffer mut?, src : u8?, src_len : u64 ->)
 	{
 		dump_a_token(toks.tokens # i, src, src_len);
 	}
+};
+
+token_tag_names ::= u8?[countof token_tag + 1]
+{
+	.0 := "<null token>\0";
+	.1 := "number\0";
+	.2 := "char_literal\0";
+	.3 := "string_literal\0";
+	.4 := "semicol\0";
+	.5 := "col\0";
+	.6 := "init\0";
+	.7 := "comma\0";
+	.8 := "dot\0";
+	.9 := "dollar\0";
+	.10 := "eqeq\0";
+	.11 := "noteq\0";
+	.12 := "eq\0";
+	.13 := "arrow\0";
+	.14 := "oparen\0";
+	.15 := "cparen\0";
+	.16 := "obrace\0";
+	.17 := "cbrace\0";
+	.18 := "obrack\0";
+	.19 := "cbrack\0";
+	.20 := "qmark\0";
+	.21 := "plus\0";
+	.22 := "dash\0";
+	.23 := "asterisk\0";
+	.24 := "fslash\0";
+	.25 := "cast\0";
+	.26 := "ampamp\0";
+	.27 := "amp\0";
+	.28 := "pipepipe\0";
+	.29 := "pipe\0";
+	.30 := "caret\0";	
+	.31 := "percent\0";
+	.32 := "tilde\0";
+	.33 := "emark\0";
+	.34 := "lesseq\0";
+	.35 := "greateq\0";
+	.36 := "oangleoangle\0";
+	.37 := "canglecangle\0";
+	.38 := "oangle\0";
+	.39 := "cangle\0";
+	.40 := "keyword_static_if\0";
+	.41 := "keyword_if\0";
+	.42 := "keyword_else\0";
+	.43 := "keyword_while\0";
+	.44 := "keyword_for\0";
+	.45 := "keyword_return\0";
+	.46 := "keyword_unreachable\0";
+	.47 := "keyword_func\0";
+	.48 := "keyword_extern\0";
+	.49 := "keyword_struct\0";
+	.50 := "keyword_enum\0";
+	.51 := "keyword_ref\0";
+	.52 := "keyword_typeof\0";
+	.53 := "keyword_defer\0";
+	.54 := "keyword_at\0";
+	.55 := "keyword_true\0";
+	.56 := "keyword_false\0";
+	.57 := "keyword_zero\0";
+	.58 := "keyword_asm\0";
+	.59 := "keyword_sizeof\0";
+	.60 := "keyword_alignof\0";
+	.61 := "keyword_countof\0";
+	.62 := "keyword_nameof\0";
+	.63 := "keyword_mut\0";
+	.64 := "keyword_static\0";
+	.65 := "keyword_weak\0";
+	.66 := "keyword_clobber\0";
+	.67 := "keyword_abi_sysv\0";
+	.68 := "symbol\0";
 };

@@ -133,6 +133,24 @@ ast_expr_tag : enum
 	.typeof_t := 13;
 };
 
+ast_expr_tag_names ::= u8?[countof ast_expr_tag]
+{
+	.0 := "symbol\0";
+	.1 := "literal\0";
+	.2 := "zero\0";
+	.3 := "unop\0";
+	.4 := "biop\0";
+	.5 := "call\0";
+	.6 := "blkinit\0";
+	.7 := "dereference\0";
+	.8 := "cast\0";
+	.9 := "field\0";
+	.10 := "sizeof\0";
+	.11 := "alignof\0";
+	.12 := "countof\0";
+	.13 := "typeof\0";
+};
+
 ast_typename_tag : enum
 {
 	.base := 0;
@@ -170,6 +188,14 @@ ast_unop_tag : enum
 	.reference := 3;
 };
 
+ast_unop_tag_names ::= u8?[countof ast_unop_tag]
+{
+	.0 := "-\0";
+	.1 := "~\0";
+	.2 := "!\0";
+	.3 := "ref\0";
+};
+
 ast_biop_tag : enum
 {
 	.assign := 0;
@@ -192,6 +218,30 @@ ast_biop_tag : enum
 	.bitshift_right := 17;
 	.modulo := 18;
 	.at := 19;
+};
+
+ast_biop_tag_names ::= u8?[countof ast_biop_tag]
+{
+	.0 := "assign\0";
+	.1 := "compare_equal\0";
+	.2 := "compare_not_equal\0";
+	.3 := "compare_less\0";
+	.4 := "compare_less_equal\0";
+	.5 := "compare_greater\0";
+	.6 := "compare_greater_equal\0";
+	.7 := "add\0";
+	.8 := "sub\0";
+	.9 := "mul\0";
+	.10 := "div\0";
+	.11 := "bitwise_or\0";
+	.12 := "bitwise_and\0";
+	.13 := "logical_or\0";
+	.14 := "logical_and\0";
+	.15 := "xor\0";
+	.16 := "bitshift_left\0";
+	.17 := "bitshift_right\0";
+	.18 := "modulo\0";
+	.19 := "at\0";
 };
 
 ast_biop_default_precedence ::= u64[countof ast_biop_tag]
@@ -1395,17 +1445,115 @@ ast_dump_root : func(n : ast mut?, src : u8?, src_len : u64 ->)
 
 ast_dump_token : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
+	toktag ::= [ast_token_get_tag(n)];
 	putzstr("token \0");
-	putuint([ast_token_get_tag(n)]@s64);
-	putchar(' ');
+	putzstr([token_tag_names # toktag@s64]);
+	putzstr(" (\0");
+	putuint(toktag@s64);
+	putzstr(") \0");
+	putchar('"');
 	putchars(src # n.src_beg, (n.src_end - n.src_beg)@u64);
+	putchar('"');
 	putzstr("\n\0");
 };
 
 ast_dump_expr : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
-	putsint([ast_expr_get_tag(n)]@s64);
-	putzstr(" expr\n\0");
+	tag ::= [ast_expr_get_tag(n)];
+	putzstr([ast_expr_tag_names # tag@s64]);
+	putzstr("-expr \0");
+	[ast_dump_expr_tbl # tag@s64](n, src, src_len);
+	putchar('\n');
+};
+
+ast_dump_expr_symbol : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putchars([ast_symbol_get_data(n)], [ast_symbol_get_data_len(n)]);
+};
+
+ast_dump_expr_literal : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	[ast_dump_expr_literal_tbl # [ast_literal_get_tag(n)]@s64](n, src, src_len);
+};
+
+ast_dump_expr_literal_tbl ::= func(n : ast mut?, src : u8?, src_len : u64 ->)[countof ast_literal_tag]
+{
+	.0 := ast_dump_expr_literal_integer;
+	.1 := ast_dump_expr_literal_floating_point;
+	.2 := ast_dump_expr_literal_char;
+	.3 := ast_dump_expr_literal_string;
+	.4 := ast_dump_expr_literal_boolean;
+};
+
+ast_dump_expr_literal_integer : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putzstr("integer \0");
+	putsint([ast_literal_get_integer(n)]);
+};
+
+ast_dump_expr_literal_floating_point : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putzstr("floating-point \0");
+	putfloat([ast_literal_get_floating_point(n)]);
+};
+
+ast_dump_expr_literal_char : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putzstr("char \0");
+	putchar([ast_literal_get_char(n)]);
+};
+
+ast_dump_expr_literal_string : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putzstr("string \0");
+	putchar('"');
+	putchars([ast_literal_get_string(n)], [ast_literal_get_string_len(n)]);
+	putchar('"');
+};
+
+ast_dump_expr_literal_boolean : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putzstr("boolean \0");
+	if([ast_literal_get_bool(n)])
+	{
+		putzstr("true\0");
+	}
+	else
+	{
+		putzstr("false\0");
+	}
+};
+
+ast_dump_expr_unop : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putzstr([ast_unop_tag_names # [ast_unop_get_tag(n)]@s64]);
+};
+
+ast_dump_expr_biop : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putzstr([ast_biop_tag_names # [ast_biop_get_tag(n)]@s64]);
+};
+
+ast_dump_expr_empty : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+};
+
+ast_dump_expr_tbl ::= func(n : ast mut?, src : u8?, src_len : u64 ->)[countof ast_expr_tag]
+{
+	.0 := ast_dump_expr_symbol;
+	.1 := ast_dump_expr_literal;
+	.2 := ast_dump_expr_empty;
+	.3 := ast_dump_expr_unop;
+	.4 := ast_dump_expr_biop;
+	.5 := ast_dump_expr_empty;
+	.6 := ast_dump_expr_empty;
+	.7 := ast_dump_expr_empty;
+	.8 := ast_dump_expr_empty;
+	.9 := ast_dump_expr_empty;
+	.10 := ast_dump_expr_empty;
+	.11 := ast_dump_expr_empty;
+	.12 := ast_dump_expr_empty;
+	.13 := ast_dump_expr_empty;
 };
 
 ast_dump_stmt : func(n : ast mut?, src : u8?, src_len : u64 ->)
