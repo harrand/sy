@@ -119,3 +119,19 @@ zstrcombz : func(lhs : u8?, rhs : u8?, combinator : u8, ar : arena mut? -> u8 mu
 	[ret # retlen] = zero;
 	return ret;
 };
+
+sstrdup : func(str : u8?, len : u64, ar : arena mut? -> u8?)
+{
+	ret : u8? := arena_alloc(ar, len);
+	memcopy(ret, str, len);
+	return ret;
+};
+
+zstrdup : func(z : u8?, ar : arena mut? -> u8?)
+{
+	len ::= zstrlen(z);
+	ret : u8? := arena_alloc(ar, len + 1);
+	memcopy(ret, z, len);
+	[ret # len] = zero;
+	return ret;
+};

@@ -112,8 +112,10 @@ rule_stringlit2literalexpr : func(nodes : ast mut?, nodes_count : u64, out_resul
 	[ast_literal_get_tag(out)] = ast_literal_tag.string;
 	str ::= parse_state.src.src # out.src_beg # 1;
 	len : u64 mut := (out.src_end - out.src_beg - 2)@u64;
-	len = parseutil_escape_string(str, len);
-	[ast_literal_get_string(out)] = str;
+	
+	dupstr ::= sstrdup(str, len, global_arena);
+	len = parseutil_escape_string(dupstr, len);
+	[ast_literal_get_string(out)] = dupstr;
 	[ast_literal_get_string_len(out)] = len;
 };
 
@@ -182,14 +184,17 @@ rule_charlit2literalexpr : func(nodes : ast mut?, nodes_count : u64, out_result 
 	[ast_expr_get_tag(out)] = ast_expr_tag.literal;
 	[ast_literal_get_tag(out)] = ast_literal_tag.char;
 	chardata ::= parse_state.src.src # (out.src_beg + 1);
-	if(!parseutil_escape_char_literal(chardata, (out.src_end - out.src_beg - 2)@u64))
+	charlen ::= (out.src_end - out.src_beg - 2)@u64;
+
+	chardup ::= sstrdup(chardata, charlen, global_arena);
+	if(!parseutil_escape_char_literal(chardup, charlen))
 	{
 		// panik
 		panic_begin();
 		putzstr("figggg\n\0");
 		panic_end();
 	}
-	[ast_literal_get_char(out)] = [chardata];
+	[ast_literal_get_char(out)] = [chardup];
 };
 
 rule_number2literalexpr : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? ->)
