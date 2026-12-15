@@ -101,6 +101,24 @@ ast_stmt_tag : enum
 	.init := 13;
 };
 
+ast_stmt_tag_names ::= u8?[countof ast_stmt_tag]
+{
+	.0 := "expr\0";
+	.1 := "decl\0";
+	.2 := "structure\0";
+	.3 := "function\0";
+	.4 := "enumeration\0";
+	.5 := "assembly\0";
+	.6 := "region\0";
+	.7 := "if_blk\0";
+	.8 := "else_blk\0";
+	.9 := "while_blk\0";
+	.10 := "for_blk\0";
+	.11 := "ret\0";
+	.12 := "unreach\0";
+	.13 := "init\0";
+};
+
 ast_expr_tag : enum
 {
 	// symbol expression (d2 = chars, d3 = chars_len)
@@ -1500,7 +1518,9 @@ ast_dump_expr_literal_floating_point : func(n : ast mut?, src : u8?, src_len : u
 ast_dump_expr_literal_char : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("char \0");
+	putzstr("'\0");
 	putchar([ast_literal_get_char(n)]);
+	putzstr("'\0");
 };
 
 ast_dump_expr_literal_string : func(n : ast mut?, src : u8?, src_len : u64 ->)
@@ -1558,13 +1578,101 @@ ast_dump_expr_tbl ::= func(n : ast mut?, src : u8?, src_len : u64 ->)[countof as
 
 ast_dump_stmt : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
-	putsint([ast_stmt_get_tag(n)]@s64);
-	putzstr(" stmt\n\0");
+	tag ::= [ast_stmt_get_tag(n)];
+	putzstr([ast_stmt_tag_names # tag@s64]);
+	putzstr("-stmt \0");
+	[ast_dump_stmt_tbl # tag@s64](n, src, src_len);
+	putchar('\n');
+};
+
+ast_dump_stmt_tbl ::= func(n : ast mut?, src : u8?, src_len : u64 ->)[countof ast_stmt_tag]
+{
+	.0 := ast_dump_stmt_expr;
+	.1 := ast_dump_stmt_decl;
+	.2 := ast_dump_stmt_structure;
+	.3 := ast_dump_stmt_function;
+	.4 := ast_dump_stmt_enumeration;
+	.5 := ast_dump_stmt_assembly;
+	.6 := ast_dump_stmt_region;
+	.7 := ast_dump_stmt_if_blk;
+	.8 := ast_dump_stmt_else_blk;
+	.9 := ast_dump_stmt_while_blk;
+	.10 := ast_dump_stmt_for_blk;
+	.11 := ast_dump_stmt_ret;
+	.12 := ast_dump_stmt_unreach;
+	.13 := ast_dump_stmt_init;
+};
+
+ast_dump_stmt_expr : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	ast_dump_expr(n, src, src_len);
+};
+
+ast_dump_stmt_decl : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	ast_dump_decl(n, src, src_len);
+};
+
+ast_dump_stmt_structure : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putchars([ast_structure_get_name(n)], [ast_structure_get_name_len(n)]);
+};
+
+ast_dump_stmt_function : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putchars([ast_function_get_name(n)], [ast_function_get_name_len(n)]);
+};
+
+ast_dump_stmt_enumeration : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putchars([ast_enumeration_get_name(n)], [ast_enumeration_get_name_len(n)]);
+};
+
+ast_dump_stmt_assembly : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putchars([ast_assembly_get_name(n)], [ast_assembly_get_name_len(n)]);
+};
+
+ast_dump_stmt_region : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	putchars([ast_region_get_name(n)], [ast_region_get_name_len(n)]);
+};
+
+ast_dump_stmt_if_blk : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+	if([ast_if_get_is_static(n)])
+	{
+		putzstr("static\0");
+	}
+};
+
+ast_dump_stmt_else_blk : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+};
+
+ast_dump_stmt_while_blk : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+};
+
+ast_dump_stmt_for_blk : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+};
+
+ast_dump_stmt_ret : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+};
+
+ast_dump_stmt_unreach : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
+};
+
+ast_dump_stmt_init : func(n : ast mut?, src : u8?, src_len : u64 ->)
+{
 };
 
 ast_dump_decl : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
-	putzstr("decl\n\0");
+	putchars([ast_decl_get_name(n)], [ast_decl_get_name_len(n)]);
 };
 
 ast_dump_typename : func(n : ast mut?, src : u8?, src_len : u64 ->)
