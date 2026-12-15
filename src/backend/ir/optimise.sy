@@ -299,7 +299,7 @@ irfunc_do_inline_call : func(fn : irfunc mut?, blkidx : u64, instidx : u64 ->)
 					return_permutations_cap = return_permutations_cap * 2;
 					return_permutations = arena_alloc(scratch_arena, return_permutations_cap * sizeof irinst);
 				}
-				[return_permutations # return_permutations_count] = callee_inst;
+				[return_permutations # return_permutations_count] = [callee_inst_ptr];
 				return_permutations_count = return_permutations_count + 1;
 			}
 		}

@@ -276,10 +276,6 @@ reduce : func(r : grammar_result mut? ->)
 	pointer_a ::= parse_state.nodes # (r.delete_offset);
 	off : u64 mut := r.shift_or_delete_count;
 	pointer_b ::= pointer_a # off;
-
-	// before we delete anything, say that the replacement (even if we dont use it we are setting this anyway) begin/end cursors match the whole deletion span
-	beg : u32 mut := pointer_a.src_beg;
-	end : u32 mut := pointer_b.src_end;
 	
 	// nodes_cursor = 7
 	// offset = 1
@@ -290,6 +286,13 @@ reduce : func(r : grammar_result mut? ->)
 	// memcopy(a + 1, a + 1 + 2, c + 1)
 	memcopy(pointer_a, pointer_b, (parse_state.nodes_cursor - (r.shift_or_delete_count + r.delete_offset)) * sizeof ast);
 	parse_state.nodes_cursor = parse_state.nodes_cursor - (r.shift_or_delete_count);
+
+	// the node before any deletions should have their src_end to be updated to the src_end of the last deleted node
+	if((r.delete_offset > 0) && (r.shift_or_delete_count > 0))
+	{
+		last_deleted_end ::= (parse_state.nodes # (r.delete_offset + r.shift_or_delete_count - 1)).src_end;
+		(parse_state.nodes # 0).src_end = last_deleted_end;
+	}
 };
 
 commit : func(->)

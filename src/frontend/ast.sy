@@ -1578,6 +1578,10 @@ ast_dump_expr_tbl ::= func(n : ast mut?, src : u8?, src_len : u64 ->)[countof as
 
 ast_dump_stmt : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
+	colour_blue_underline();
+	putchars(src # n.src_beg, (n.src_end - n.src_beg)@_);
+	putchar('\n');
+	colour_reset();
 	tag ::= [ast_stmt_get_tag(n)];
 	putzstr([ast_stmt_tag_names # tag@s64]);
 	putzstr("-stmt \0");
