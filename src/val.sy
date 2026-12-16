@@ -704,6 +704,13 @@ val_from_node_expr_biop_compare_equal : func(lhs_node : ast mut?, rhs_node : ast
 		return;
 	}
 
+	if(ty_floating_point_size(lhs_val.type) > 0)
+	{
+		panic_begin();
+		putzstr("todo: floating-point cmp_eq at \0");
+		putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
+		panic_end();
+	}
 	ir_cmp_eq(val_scalar_get_irval(out), val_scalar_get_irval(lhs_val), val_scalar_get_irval(rhs_val));
 	[val_scalar_get_displacement(out)] = 0;
 };
@@ -737,6 +744,13 @@ val_from_node_expr_biop_compare_not_equal : func(lhs_node : ast mut?, rhs_node :
 		return;
 	}
 
+	if(ty_floating_point_size(lhs_val.type) > 0)
+	{
+		panic_begin();
+		putzstr("todo: floating-point cmp_ne at \0");
+		putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
+		panic_end();
+	}
 	ir_cmp_ne(val_scalar_get_irval(out), val_scalar_get_irval(lhs_val), val_scalar_get_irval(rhs_val));
 	[val_scalar_get_displacement(out)] = 0;
 };
