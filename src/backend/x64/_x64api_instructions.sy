@@ -621,6 +621,24 @@ x64_divsd : func(dst : x64val mut?, src : x64val mut? ->)
 	x64_add_instruction(ref inst);
 };
 
+x64_ucomiss : func(dst : x64val mut?, src : x64val mut? ->)
+{
+	inst : x64inst mut := zero;
+	inst.tag = x64inst_tag.ucomiss;
+	x64inst_add_operand(ref inst, dst);
+	x64inst_add_operand(ref inst, src);
+	x64_add_instruction(ref inst);
+};
+
+x64_ucomisd : func(dst : x64val mut?, src : x64val mut? ->)
+{
+	inst : x64inst mut := zero;
+	inst.tag = x64inst_tag.ucomisd;
+	x64inst_add_operand(ref inst, dst);
+	x64inst_add_operand(ref inst, src);
+	x64_add_instruction(ref inst);
+};
+
 x64_movaps : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
