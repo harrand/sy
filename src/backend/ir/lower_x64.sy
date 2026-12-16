@@ -1995,6 +1995,142 @@ irinst_lower_x64_cmp_uge : func(fn : irfunc mut?, blk : irblk mut?, inst : irins
 	x64_setae(ref outx64);
 };
 
+irinst_lower_x64_cmp_flt : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
+{
+	lhs ::= ir_cmp_flt_get_lhs(inst);
+	lhs_sz ::= irval_get_sz(lhs);
+	outx64 : x64val mut;
+	irval_lower_x64(ir_cmp_flt_get_out(inst), ref outx64);
+	lhsx64 : x64val mut;
+	irval_lower_x64(lhs, ref lhsx64);
+	rhsx64 : x64val mut;
+	irval_lower_x64(ir_cmp_flt_get_rhs(inst), ref rhsx64);
+
+	x64_lea_globref_as_reg(ref lhsx64, x64_reg.rax, ref lhsx64);
+	x64_lea_globref_as_reg(ref rhsx64, x64_reg.rdx, ref rhsx64);
+	x64val_imm_as_globref(ref lhsx64, ref lhsx64);
+	x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+
+	if(lhs_sz == irsz.f)
+	{
+		x64_ucomiss(ref lhsx64, ref rhsx64);
+	}
+	else
+	{
+		if(lhs_sz == irsz.g)
+		{
+			x64_ucomisd(ref lhsx64, ref rhsx64);
+		}
+		else
+		{
+			x64_cmp(ref lhsx64, ref rhsx64);
+		}
+	}
+	x64_setb(ref outx64);
+};
+
+irinst_lower_x64_cmp_fle : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
+{
+	lhs ::= ir_cmp_fle_get_lhs(inst);
+	lhs_sz ::= irval_get_sz(lhs);
+	outx64 : x64val mut;
+	irval_lower_x64(ir_cmp_fle_get_out(inst), ref outx64);
+	lhsx64 : x64val mut;
+	irval_lower_x64(lhs, ref lhsx64);
+	rhsx64 : x64val mut;
+	irval_lower_x64(ir_cmp_fle_get_rhs(inst), ref rhsx64);
+
+	x64_lea_globref_as_reg(ref lhsx64, x64_reg.rax, ref lhsx64);
+	x64_lea_globref_as_reg(ref rhsx64, x64_reg.rdx, ref rhsx64);
+	x64val_imm_as_globref(ref lhsx64, ref lhsx64);
+	x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+
+	if(lhs_sz == irsz.f)
+	{
+		x64_ucomiss(ref lhsx64, ref rhsx64);
+	}
+	else
+	{
+		if(lhs_sz == irsz.g)
+		{
+			x64_ucomisd(ref lhsx64, ref rhsx64);
+		}
+		else
+		{
+			x64_cmp(ref lhsx64, ref rhsx64);
+		}
+	}
+	x64_setbe(ref outx64);
+};
+
+irinst_lower_x64_cmp_fgt : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
+{
+	lhs ::= ir_cmp_fgt_get_lhs(inst);
+	lhs_sz ::= irval_get_sz(lhs);
+	outx64 : x64val mut;
+	irval_lower_x64(ir_cmp_fgt_get_out(inst), ref outx64);
+	lhsx64 : x64val mut;
+	irval_lower_x64(lhs, ref lhsx64);
+	rhsx64 : x64val mut;
+	irval_lower_x64(ir_cmp_fgt_get_rhs(inst), ref rhsx64);
+
+	x64_lea_globref_as_reg(ref lhsx64, x64_reg.rax, ref lhsx64);
+	x64_lea_globref_as_reg(ref rhsx64, x64_reg.rdx, ref rhsx64);
+	x64val_imm_as_globref(ref lhsx64, ref lhsx64);
+	x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+
+	if(lhs_sz == irsz.f)
+	{
+		x64_ucomiss(ref lhsx64, ref rhsx64);
+	}
+	else
+	{
+		if(lhs_sz == irsz.g)
+		{
+			x64_ucomisd(ref lhsx64, ref rhsx64);
+		}
+		else
+		{
+			x64_cmp(ref lhsx64, ref rhsx64);
+		}
+	}
+	x64_seta(ref outx64);
+};
+
+irinst_lower_x64_cmp_fge : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
+{
+	lhs ::= ir_cmp_fge_get_lhs(inst);
+	lhs_sz ::= irval_get_sz(lhs);
+	outx64 : x64val mut;
+	irval_lower_x64(ir_cmp_fge_get_out(inst), ref outx64);
+	lhsx64 : x64val mut;
+	irval_lower_x64(lhs, ref lhsx64);
+	rhsx64 : x64val mut;
+	irval_lower_x64(ir_cmp_fge_get_rhs(inst), ref rhsx64);
+
+	x64_lea_globref_as_reg(ref lhsx64, x64_reg.rax, ref lhsx64);
+	x64_lea_globref_as_reg(ref rhsx64, x64_reg.rdx, ref rhsx64);
+	x64val_imm_as_globref(ref lhsx64, ref lhsx64);
+	x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+
+	if(lhs_sz == irsz.f)
+	{
+		x64_ucomiss(ref lhsx64, ref rhsx64);
+	}
+	else
+	{
+		if(lhs_sz == irsz.g)
+		{
+			x64_ucomisd(ref lhsx64, ref rhsx64);
+		}
+		else
+		{
+			x64_cmp(ref lhsx64, ref rhsx64);
+		}
+	}
+	x64_setae(ref outx64);
+};
+
 irinst_lower_x64_call : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
 {
 	ir_callee ::= ir_call_get_callee(inst);
@@ -2202,10 +2338,10 @@ irinst_lower_x64_tbl ::= func(fn : irfunc mut?, blk : irblk mut?, inst : irinst 
 	.41 := irinst_lower_x64_cmp_ule;
 	.42 := irinst_lower_x64_cmp_ugt;
 	.43 := irinst_lower_x64_cmp_uge;
-	.44 := irinst_lower_x64_nyi;
-	.45 := irinst_lower_x64_nyi;
-	.46 := irinst_lower_x64_nyi;
-	.47 := irinst_lower_x64_nyi;
+	.44 := irinst_lower_x64_cmp_flt;
+	.45 := irinst_lower_x64_cmp_fle;
+	.46 := irinst_lower_x64_cmp_fgt;
+	.47 := irinst_lower_x64_cmp_fge;
 	.48 := irinst_lower_x64_call;
 	.49 := irinst_lower_x64_brk;
 	.50 := irinst_lower_x64_unreach;
