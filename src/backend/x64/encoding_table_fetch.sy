@@ -694,6 +694,28 @@ x64enc_fetch_divsd : func(inst : x64inst mut? -> x64enc_table_entry mut?)
 	return encoding_tbl_divsd # 1;
 };
 
+x64enc_fetch_ucomiss : func(inst : x64inst mut? -> x64enc_table_entry mut?)
+{
+	// both registers => #0
+	// otherwise #1
+	if(x64val_is_any_register(inst.operands # 0) && x64val_is_any_register(inst.operands # 1))
+	{
+		return encoding_tbl_ucomiss # 0;
+	}
+	return encoding_tbl_ucomiss # 1;
+};
+
+x64enc_fetch_ucomisd : func(inst : x64inst mut? -> x64enc_table_entry mut?)
+{
+	// both registers => #0
+	// otherwise #1
+	if(x64val_is_any_register(inst.operands # 0) && x64val_is_any_register(inst.operands # 1))
+	{
+		return encoding_tbl_ucomisd # 0;
+	}
+	return encoding_tbl_ucomisd # 1;
+};
+
 x64enc_fetch_movaps : func(inst : x64inst mut? -> x64enc_table_entry mut?)
 {
 	// if op0 is memory, use #1 otherwise always #0
@@ -848,13 +870,15 @@ x64enc_fetch_tbl ::= func(inst : x64inst mut? -> x64enc_table_entry mut?)[counto
 	.71 := x64enc_fetch_mulsd;
 	.72 := x64enc_fetch_divss;
 	.73 := x64enc_fetch_divsd;
-	.74 := x64enc_fetch_movaps;
-	.75 := x64enc_fetch_movapd;
-	.76 := x64enc_fetch_movdqa;
-	.77 := x64enc_fetch_movups;
-	.78 := x64enc_fetch_movupd;
-	.79 := x64enc_fetch_movdqu;
-	.80 := x64enc_fetch_syscall;
-	.81 := x64enc_fetch_int3;
-	.82 := x64enc_fetch_custom;
+	.74 := x64enc_fetch_ucomiss;
+	.75 := x64enc_fetch_ucomisd;
+	.76 := x64enc_fetch_movaps;
+	.77 := x64enc_fetch_movapd;
+	.78 := x64enc_fetch_movdqa;
+	.79 := x64enc_fetch_movups;
+	.80 := x64enc_fetch_movupd;
+	.81 := x64enc_fetch_movdqu;
+	.82 := x64enc_fetch_syscall;
+	.83 := x64enc_fetch_int3;
+	.84 := x64enc_fetch_custom;
 };

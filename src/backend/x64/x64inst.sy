@@ -79,16 +79,18 @@ x64inst_tag : enum
 	.mulsd := 71;
 	.divss := 72;
 	.divsd := 73;
-	.movaps := 74;
-	.movapd := 75;
-	.movdqa := 76;
-	.movups := 77;
-	.movupd := 78;
-	.movdqu := 79;
-	.syscall := 80;
-	.int3 := 81;
+	.ucomiss := 74;
+	.ucomisd := 75;
+	.movaps := 76;
+	.movapd := 77;
+	.movdqa := 78;
+	.movups := 79;
+	.movupd := 80;
+	.movdqu := 81;
+	.syscall := 82;
+	.int3 := 83;
 
-	.custom := 82;
+	.custom := 84;
 };
 
 x64inst_is_valid : func(inst : x64inst mut? -> bool)
@@ -274,13 +276,15 @@ x64inst_name ::= u8?[countof x64inst_tag]
 	.71 := "mulsd\0";
 	.72 := "divss\0";
 	.73 := "divsd\0";
-	.74 := "movaps\0";
-	.75 := "movapd\0";
-	.76 := "movdqa\0";
-	.77 := "movups\0";
-	.78 := "movupd\0";
-	.79 := "movdqu\0";
-	.80 := "syscall\0";
-	.81 := "int3\0";
-	.82 := "custom\0";
+	.74 := "ucomiss\0";
+	.75 := "ucomisd\0";
+	.76 := "movaps\0";
+	.77 := "movapd\0";
+	.78 := "movdqa\0";
+	.79 := "movups\0";
+	.80 := "movupd\0";
+	.81 := "movdqu\0";
+	.82 := "syscall\0";
+	.83 := "int3\0";
+	.84 := "custom\0";
 };
