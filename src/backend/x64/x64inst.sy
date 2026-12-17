@@ -89,10 +89,12 @@ x64inst_tag : enum
 	.movups := 81;
 	.movupd := 82;
 	.movdqu := 83;
-	.syscall := 84;
-	.int3 := 85;
+	.xorps := 84;
+	.xorpd := 85;
+	.syscall := 86;
+	.int3 := 87;
 
-	.custom := 86;
+	.custom := 88;
 };
 
 x64inst_is_valid : func(inst : x64inst mut? -> bool)
@@ -288,7 +290,9 @@ x64inst_name ::= u8?[countof x64inst_tag]
 	.81 := "movups\0";
 	.82 := "movupd\0";
 	.83 := "movdqu\0";
-	.84 := "syscall\0";
-	.85 := "int3\0";
-	.86 := "custom\0";
+	.84 := "xorps\0";
+	.85 := "xorpd\0";
+	.86 := "syscall\0";
+	.87 := "int3\0";
+	.88 := "custom\0";
 };

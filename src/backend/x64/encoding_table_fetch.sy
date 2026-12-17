@@ -798,6 +798,16 @@ x64enc_fetch_movdqu : func(inst : x64inst mut? -> x64enc_table_entry mut?)
 	return encoding_tbl_movdqu # 0;
 };
 
+x64enc_fetch_xorps : func(inst : x64inst mut? -> x64enc_table_entry mut?)
+{
+	return encoding_tbl_xorps # 0;
+};
+
+x64enc_fetch_xorpd : func(inst : x64inst mut? -> x64enc_table_entry mut?)
+{
+	return encoding_tbl_xorpd # 0;
+};
+
 x64enc_fetch_syscall : func(inst : x64inst mut? -> x64enc_table_entry mut?)
 {
 	return encoding_tbl_syscall # 0;
@@ -902,7 +912,9 @@ x64enc_fetch_tbl ::= func(inst : x64inst mut? -> x64enc_table_entry mut?)[counto
 	.81 := x64enc_fetch_movups;
 	.82 := x64enc_fetch_movupd;
 	.83 := x64enc_fetch_movdqu;
-	.84 := x64enc_fetch_syscall;
-	.85 := x64enc_fetch_int3;
-	.86 := x64enc_fetch_custom;
+	.84 := x64enc_fetch_xorps;
+	.85 := x64enc_fetch_xorpd;
+	.86 := x64enc_fetch_syscall;
+	.87 := x64enc_fetch_int3;
+	.88 := x64enc_fetch_custom;
 };
