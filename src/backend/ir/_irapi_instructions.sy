@@ -410,6 +410,80 @@ ir_trunc_get_operand : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 1;
 };
 
+ir_fpext : func(out : irval mut?, sz : irsz, operand : irval mut? ->)
+{
+	inst : irinst mut := zero;
+	inst.tag = irinst_tag.fpext;
+
+	// catch incase out and operand alias (and we overwrite our own operand)
+	opcpy ::= [operand];
+	op_sz ::= irval_get_sz(operand);
+	if(op_sz == sz)
+	{
+		[out] = [operand];
+		return;
+	}
+	//if(operand.tag == irval_tag.imm)
+	//{
+	//	// if its an imm then we really dont need to emit an instruction
+	//	[out] = opcpy;
+	//	[irval_imm_get_f64(out)] = [irval_imm_get_f32(out)]@f64;
+	//	[irval_imm_get_sz(out)] = sz;
+	//	return;
+	//}
+	ir_new_reg_of(sz, out);
+	irinst_add_operand(ref inst, out);
+	irinst_add_operand(ref inst, ref opcpy);
+	ir_add_instruction(ref inst);
+};
+
+ir_fpext_get_out : func(inst : irinst mut? -> irval mut?)
+{
+	return inst.operands # 0;
+};
+
+ir_fpext_get_operand : func(inst : irinst mut? -> irval mut?)
+{
+	return inst.operands # 1;
+};
+
+ir_fptrunc : func(out : irval mut?, sz : irsz, operand : irval mut? ->)
+{
+	inst : irinst mut := zero;
+	inst.tag = irinst_tag.fptrunc;
+
+	// catch incase out and operand alias (and we overwrite our own operand)
+	opcpy ::= [operand];
+	op_sz ::= irval_get_sz(operand);
+	if(op_sz == sz)
+	{
+		[out] = [operand];
+		return;
+	}
+	//if(operand.tag == irval_tag.imm)
+	//{
+	//	// if its an imm then we really dont need to emit an instruction
+	//	[out] = opcpy;
+	//	[irval_imm_get_sz(out)] = sz;
+	//	[irval_imm_get_f32(out)] = [irval_imm_get_f64(out)]@f32;
+	//	return;
+	//}
+	ir_new_reg_of(sz, out);
+	irinst_add_operand(ref inst, out);
+	irinst_add_operand(ref inst, ref opcpy);
+	ir_add_instruction(ref inst);
+};
+
+ir_fptrunc_get_out : func(inst : irinst mut? -> irval mut?)
+{
+	return inst.operands # 0;
+};
+
+ir_fptrunc_get_operand : func(inst : irinst mut? -> irval mut?)
+{
+	return inst.operands # 1;
+};
+
 ir_cvtf : func(out : irval mut?, sz : irsz, operand : irval mut? ->)
 {
 	inst : irinst mut := zero;

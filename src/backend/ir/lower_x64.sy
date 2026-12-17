@@ -1492,6 +1492,26 @@ irinst_lower_x64_fdiv : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst m
 	}
 };
 
+irinst_lower_x64_fpext : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
+{
+	inx64 : x64val mut;
+	irval_lower_x64(ir_fpext_get_operand(inst), ref inx64);
+	outx64 : x64val mut;
+	irval_lower_x64(ir_fpext_get_out(inst), ref outx64);
+	
+	x64_cvtss2sd(ref outx64, ref inx64);
+};
+
+irinst_lower_x64_fptrunc : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
+{
+	inx64 : x64val mut;
+	irval_lower_x64(ir_fpext_get_operand(inst), ref inx64);
+	outx64 : x64val mut;
+	irval_lower_x64(ir_fpext_get_out(inst), ref outx64);
+	
+	x64_cvtsd2ss(ref outx64, ref inx64);
+};
+
 irinst_lower_x64_xor : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
 {
 	outx64 : x64val mut;
@@ -2390,31 +2410,33 @@ irinst_lower_x64_tbl ::= func(fn : irfunc mut?, blk : irblk mut?, inst : irinst 
 	.23 := irinst_lower_x64_fmul;
 	.24 := irinst_lower_x64_fdiv;
 	.25 := irinst_lower_x64_nyi;
-	.26 := irinst_lower_x64_xor;
-	.27 := irinst_lower_x64_or;
-	.28 := irinst_lower_x64_and;
-	.29 := irinst_lower_x64_shl;
-	.30 := irinst_lower_x64_ushr;
-	.31 := irinst_lower_x64_sshr;
-	.32 := irinst_lower_x64_not;
-	.33 := irinst_lower_x64_neg;
-	.34 := irinst_lower_x64_cmp_eq;
-	.35 := irinst_lower_x64_cmp_ne;
-	.36 := irinst_lower_x64_cmp_slt;
-	.37 := irinst_lower_x64_cmp_sle;
-	.38 := irinst_lower_x64_cmp_sgt;
-	.39 := irinst_lower_x64_cmp_sge;
-	.40 := irinst_lower_x64_cmp_ult;
-	.41 := irinst_lower_x64_cmp_ule;
-	.42 := irinst_lower_x64_cmp_ugt;
-	.43 := irinst_lower_x64_cmp_uge;
-	.44 := irinst_lower_x64_cmp_flt;
-	.45 := irinst_lower_x64_cmp_fle;
-	.46 := irinst_lower_x64_cmp_fgt;
-	.47 := irinst_lower_x64_cmp_fge;
-	.48 := irinst_lower_x64_call;
-	.49 := irinst_lower_x64_brk;
-	.50 := irinst_lower_x64_unreach;
+	.26 := irinst_lower_x64_fpext;
+	.27 := irinst_lower_x64_fptrunc;
+	.28 := irinst_lower_x64_xor;
+	.29 := irinst_lower_x64_or;
+	.30 := irinst_lower_x64_and;
+	.31 := irinst_lower_x64_shl;
+	.32 := irinst_lower_x64_ushr;
+	.33 := irinst_lower_x64_sshr;
+	.34 := irinst_lower_x64_not;
+	.35 := irinst_lower_x64_neg;
+	.36 := irinst_lower_x64_cmp_eq;
+	.37 := irinst_lower_x64_cmp_ne;
+	.38 := irinst_lower_x64_cmp_slt;
+	.39 := irinst_lower_x64_cmp_sle;
+	.40 := irinst_lower_x64_cmp_sgt;
+	.41 := irinst_lower_x64_cmp_sge;
+	.42 := irinst_lower_x64_cmp_ult;
+	.43 := irinst_lower_x64_cmp_ule;
+	.44 := irinst_lower_x64_cmp_ugt;
+	.45 := irinst_lower_x64_cmp_uge;
+	.46 := irinst_lower_x64_cmp_flt;
+	.47 := irinst_lower_x64_cmp_fle;
+	.48 := irinst_lower_x64_cmp_fgt;
+	.49 := irinst_lower_x64_cmp_fge;
+	.50 := irinst_lower_x64_call;
+	.51 := irinst_lower_x64_brk;
+	.52 := irinst_lower_x64_unreach;
 };
 
 // ========================

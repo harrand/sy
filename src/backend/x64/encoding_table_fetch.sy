@@ -606,6 +606,28 @@ x64enc_fetch_cvttsd2si : func(inst : x64inst mut? -> x64enc_table_entry mut?)
 	return encoding_tbl_cvttsd2si # (idx + off);
 };
 
+x64enc_fetch_cvtss2sd : func(inst : x64inst mut? -> x64enc_table_entry mut?)
+{
+	// both registers => #0
+	// otherwise #1
+	if(x64val_is_any_register(inst.operands # 0) && x64val_is_any_register(inst.operands # 1))
+	{
+		return encoding_tbl_cvtss2sd # 0;
+	}
+	return encoding_tbl_cvtss2sd # 1;
+};
+
+x64enc_fetch_cvtsd2ss : func(inst : x64inst mut? -> x64enc_table_entry mut?)
+{
+	// both registers => #0
+	// otherwise #1
+	if(x64val_is_any_register(inst.operands # 0) && x64val_is_any_register(inst.operands # 1))
+	{
+		return encoding_tbl_cvtsd2ss # 0;
+	}
+	return encoding_tbl_cvtsd2ss # 1;
+};
+
 x64enc_fetch_addss : func(inst : x64inst mut? -> x64enc_table_entry mut?)
 {
 	// both registers => #0
@@ -862,23 +884,25 @@ x64enc_fetch_tbl ::= func(inst : x64inst mut? -> x64enc_table_entry mut?)[counto
 	.63 := x64enc_fetch_cvtsi2sd;
 	.64 := x64enc_fetch_cvttss2si;
 	.65 := x64enc_fetch_cvttsd2si;
-	.66 := x64enc_fetch_addss;
-	.67 := x64enc_fetch_addsd;
-	.68 := x64enc_fetch_subss;
-	.69 := x64enc_fetch_subsd;
-	.70 := x64enc_fetch_mulss;
-	.71 := x64enc_fetch_mulsd;
-	.72 := x64enc_fetch_divss;
-	.73 := x64enc_fetch_divsd;
-	.74 := x64enc_fetch_ucomiss;
-	.75 := x64enc_fetch_ucomisd;
-	.76 := x64enc_fetch_movaps;
-	.77 := x64enc_fetch_movapd;
-	.78 := x64enc_fetch_movdqa;
-	.79 := x64enc_fetch_movups;
-	.80 := x64enc_fetch_movupd;
-	.81 := x64enc_fetch_movdqu;
-	.82 := x64enc_fetch_syscall;
-	.83 := x64enc_fetch_int3;
-	.84 := x64enc_fetch_custom;
+	.66 := x64enc_fetch_cvtss2sd;
+	.67 := x64enc_fetch_cvtsd2ss;
+	.68 := x64enc_fetch_addss;
+	.69 := x64enc_fetch_addsd;
+	.70 := x64enc_fetch_subss;
+	.71 := x64enc_fetch_subsd;
+	.72 := x64enc_fetch_mulss;
+	.73 := x64enc_fetch_mulsd;
+	.74 := x64enc_fetch_divss;
+	.75 := x64enc_fetch_divsd;
+	.76 := x64enc_fetch_ucomiss;
+	.77 := x64enc_fetch_ucomisd;
+	.78 := x64enc_fetch_movaps;
+	.79 := x64enc_fetch_movapd;
+	.80 := x64enc_fetch_movdqa;
+	.81 := x64enc_fetch_movups;
+	.82 := x64enc_fetch_movupd;
+	.83 := x64enc_fetch_movdqu;
+	.84 := x64enc_fetch_syscall;
+	.85 := x64enc_fetch_int3;
+	.86 := x64enc_fetch_custom;
 };

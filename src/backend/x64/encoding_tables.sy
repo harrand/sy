@@ -5374,6 +5374,110 @@ encoding_tbl_cvttsd2si ::= x64enc_table_entry[4]
 	};
 };
 
+encoding_tbl_cvtss2sd ::= x64enc_table_entry[2]
+{
+	// CVTSS2SD r128, r128
+	.0 := x64enc_table_entry
+	{
+		.opcode := 0x5a0f;
+		.legacy_prefixes := x64enc_legacy_prefix[4]
+		{
+			.0 := x64enc_legacy_prefix.repz; .1 := zero; .2 := zero; .3 := zero;
+		};
+		.rex_prefix := zero;
+		.ext := x64enc_opmode.reg;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.r128;
+			.1 := x64enc_operand_type.r128;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.op1; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.op0; .1 := zero; 
+		};
+	};
+	// CVTSS2SD r128, m32
+	.1 := x64enc_table_entry
+	{
+		.opcode := 0x5a0f;
+		.legacy_prefixes := x64enc_legacy_prefix[4]
+		{
+			.0 := x64enc_legacy_prefix.repz; .1 := zero; .2 := zero; .3 := zero;
+		};
+		.rex_prefix := zero;
+		.ext := x64enc_opmode.reg;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.r128;
+			.1 := x64enc_operand_type.m32;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.op1; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.op0; .1 := zero; 
+		};
+	};
+};
+
+encoding_tbl_cvtsd2ss ::= x64enc_table_entry[2]
+{
+	// CVTSD2SS r128, r128
+	.0 := x64enc_table_entry
+	{
+		.opcode := 0x5a0f;
+		.legacy_prefixes := x64enc_legacy_prefix[4]
+		{
+			.0 := x64enc_legacy_prefix.repnz; .1 := zero; .2 := zero; .3 := zero;
+		};
+		.rex_prefix := zero;
+		.ext := x64enc_opmode.reg;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.r128;
+			.1 := x64enc_operand_type.r128;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.op1; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.op0; .1 := zero; 
+		};
+	};
+	// CVTSD2SS r128, m64
+	.1 := x64enc_table_entry
+	{
+		.opcode := 0x5a0f;
+		.legacy_prefixes := x64enc_legacy_prefix[4]
+		{
+			.0 := x64enc_legacy_prefix.repnz; .1 := zero; .2 := zero; .3 := zero;
+		};
+		.rex_prefix := zero;
+		.ext := x64enc_opmode.reg;
+		.operand_types := x64enc_operand_type[2]
+		{
+			.0 := x64enc_operand_type.r128;
+			.1 := x64enc_operand_type.m64;
+		};
+		.reads := x64enc_clobber[3]
+		{
+			.0 := x64enc_clobber.op1; .1 := zero; .2 := zero; 
+		};
+		.writes := x64enc_clobber[2]
+		{
+			.0 := x64enc_clobber.op0; .1 := zero; 
+		};
+	};
+};
+
 encoding_tbl_addss ::= x64enc_table_entry[2]
 {
 	// ADDSS r128, r128

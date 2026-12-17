@@ -549,6 +549,24 @@ x64_cvttsd2si : func(dst : x64val mut?, src : x64val mut? ->)
 	x64_add_instruction(ref inst);
 };
 
+x64_cvtss2sd : func(dst : x64val mut?, src : x64val mut? ->)
+{
+	inst : x64inst mut := zero;
+	inst.tag = x64inst_tag.cvtss2sd;
+	x64inst_add_operand(ref inst, dst);
+	x64inst_add_operand(ref inst, src);
+	x64_add_instruction(ref inst);
+};
+
+x64_cvtsd2ss : func(dst : x64val mut?, src : x64val mut? ->)
+{
+	inst : x64inst mut := zero;
+	inst.tag = x64inst_tag.cvtsd2ss;
+	x64inst_add_operand(ref inst, dst);
+	x64inst_add_operand(ref inst, src);
+	x64_add_instruction(ref inst);
+};
+
 x64_addss : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;

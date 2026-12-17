@@ -967,6 +967,20 @@ ty_converts_to : func(from : ty, to : ty -> tyconv)
 		}
 	}
 
+	if((from_fsz > 0) && (to_fsz > 0))
+	{
+		// floating point conversions
+		if(from_fsz < to_fsz)
+		{
+			return tyconv.fpext;
+		}
+		if(from_fsz > to_fsz)
+		{
+			return tyconv.fptrunc;
+		}
+		// equal should return tyconv.noop as per above logic (strip(lhs) == strip(rhs))
+	}
+
 	// enum -> underlying
 	if(ty_is_enumeration(from) && (ty_strip(to) == ty_strip(from_underlying)) && either_is_weak)
 	{
