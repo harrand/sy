@@ -1512,6 +1512,14 @@ irinst_lower_x64_fptrunc : func(fn : irfunc mut?, blk : irblk mut?, inst : irins
 	x64_cvtsd2ss(ref outx64, ref inx64);
 };
 
+irinst_lower_x64_fpneg : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
+{
+	panic_begin();
+	putzstr("lowering of fpneg is NYI at \0");
+	irinst_dump(inst);
+	panic_end();
+};
+
 irinst_lower_x64_xor : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
 {
 	outx64 : x64val mut;
@@ -2412,31 +2420,32 @@ irinst_lower_x64_tbl ::= func(fn : irfunc mut?, blk : irblk mut?, inst : irinst 
 	.25 := irinst_lower_x64_nyi;
 	.26 := irinst_lower_x64_fpext;
 	.27 := irinst_lower_x64_fptrunc;
-	.28 := irinst_lower_x64_xor;
-	.29 := irinst_lower_x64_or;
-	.30 := irinst_lower_x64_and;
-	.31 := irinst_lower_x64_shl;
-	.32 := irinst_lower_x64_ushr;
-	.33 := irinst_lower_x64_sshr;
-	.34 := irinst_lower_x64_not;
-	.35 := irinst_lower_x64_neg;
-	.36 := irinst_lower_x64_cmp_eq;
-	.37 := irinst_lower_x64_cmp_ne;
-	.38 := irinst_lower_x64_cmp_slt;
-	.39 := irinst_lower_x64_cmp_sle;
-	.40 := irinst_lower_x64_cmp_sgt;
-	.41 := irinst_lower_x64_cmp_sge;
-	.42 := irinst_lower_x64_cmp_ult;
-	.43 := irinst_lower_x64_cmp_ule;
-	.44 := irinst_lower_x64_cmp_ugt;
-	.45 := irinst_lower_x64_cmp_uge;
-	.46 := irinst_lower_x64_cmp_flt;
-	.47 := irinst_lower_x64_cmp_fle;
-	.48 := irinst_lower_x64_cmp_fgt;
-	.49 := irinst_lower_x64_cmp_fge;
-	.50 := irinst_lower_x64_call;
-	.51 := irinst_lower_x64_brk;
-	.52 := irinst_lower_x64_unreach;
+	.28 := irinst_lower_x64_fpneg;
+	.29 := irinst_lower_x64_xor;
+	.30 := irinst_lower_x64_or;
+	.31 := irinst_lower_x64_and;
+	.32 := irinst_lower_x64_shl;
+	.33 := irinst_lower_x64_ushr;
+	.34 := irinst_lower_x64_sshr;
+	.35 := irinst_lower_x64_not;
+	.36 := irinst_lower_x64_neg;
+	.37 := irinst_lower_x64_cmp_eq;
+	.38 := irinst_lower_x64_cmp_ne;
+	.39 := irinst_lower_x64_cmp_slt;
+	.40 := irinst_lower_x64_cmp_sle;
+	.41 := irinst_lower_x64_cmp_sgt;
+	.42 := irinst_lower_x64_cmp_sge;
+	.43 := irinst_lower_x64_cmp_ult;
+	.44 := irinst_lower_x64_cmp_ule;
+	.45 := irinst_lower_x64_cmp_ugt;
+	.46 := irinst_lower_x64_cmp_uge;
+	.47 := irinst_lower_x64_cmp_flt;
+	.48 := irinst_lower_x64_cmp_fle;
+	.49 := irinst_lower_x64_cmp_fgt;
+	.50 := irinst_lower_x64_cmp_fge;
+	.51 := irinst_lower_x64_call;
+	.52 := irinst_lower_x64_brk;
+	.53 := irinst_lower_x64_unreach;
 };
 
 // ========================
