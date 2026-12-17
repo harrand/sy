@@ -2601,15 +2601,13 @@ irval_lower_x64_imm : func(v : irval mut?, out : x64val mut? ->)
 	[x64val_imm_get_size(out)] = [irsz_sizes # (irval_get_sz(v)@s64)] * 8;
 	if(sz == irsz.f)
 	{
-		//[x64val_imm_get_f32(out)] = [irval_imm_get_floating_point(v)];
-		// wrong:
-		[x64val_imm_get_f64(out)] = [irval_imm_get_floating_point(v)];
+		[x64val_imm_get_f32(out)] = [irval_imm_get_f32(v)];
 	}
 	else
 	{
 		if(sz == irsz.g)
 		{
-			[x64val_imm_get_f64(out)] = [irval_imm_get_floating_point(v)];
+			[x64val_imm_get_f64(out)] = [irval_imm_get_f64(v)];
 		}
 		else
 		{

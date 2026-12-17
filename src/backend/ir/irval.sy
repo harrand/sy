@@ -49,9 +49,19 @@ irval_imm_get_integer : func(v : irval mut? -> s64 mut?)
 	return ref(v.v1)@s64 mut?;
 };
 
-irval_imm_get_floating_point : func(v : irval mut? -> f64 mut?)
+//irval_imm_get_floating_point : func(v : irval mut? -> f64 mut?)
+//{
+//	return ref(v.v1)@f64 mut?;
+//};
+
+irval_imm_get_f64 : func(v : irval mut? -> f64 mut?)
 {
 	return ref(v.v1)@f64 mut?;
+};
+
+irval_imm_get_f32 : func(v : irval mut? -> f32 mut?)
+{
+	return ref(v.v1)@f32 mut?;
 };
 
 irval_imm : func(imm : s64 weak, sz : irsz, out : irval mut? ->)
@@ -81,18 +91,18 @@ irval_qimm : func(qimm : s64 weak, out : irval mut? ->)
 	irval_imm(qimm, irsz.q, out);
 };
 
-irval_fimm : func(fimm : f64 weak, out : irval mut? ->)
+irval_fimm : func(fimm : f32 weak, out : irval mut? ->)
 {
 	out.tag = irval_tag.imm;
 	[irval_imm_get_sz(out)] = irsz.f;
-	[irval_imm_get_floating_point(out)] = fimm;
+	[irval_imm_get_f32(out)] = fimm;
 };
 
 irval_gimm : func(gimm : f64 weak, out : irval mut? ->)
 {
 	out.tag = irval_tag.imm;
 	[irval_imm_get_sz(out)] = irsz.g;
-	[irval_imm_get_floating_point(out)] = gimm;
+	[irval_imm_get_f64(out)] = gimm;
 };
 
 irval_globref_get_idx : func(v : irval mut? -> u64 mut?)

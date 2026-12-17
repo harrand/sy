@@ -364,15 +364,12 @@ abi_serialise_val_to_sy64_scalar : func(w : bwriter mut?, v : val mut?, ctx : so
 	}
 	if(irval_get_sz(scalar_irval) == irsz.f)
 	{
-		debugbreak();
-		// todo: f32 write instead...
-		bwritef64(w, [irval_imm_get_floating_point(scalar_irval)]);
+		bwritef32(w, [irval_imm_get_f32(scalar_irval)]);
 		return;
 	}
 	if(irval_get_sz(scalar_irval) == irsz.g)
 	{
-		debugbreak();
-		bwritef64(w, [irval_imm_get_floating_point(scalar_irval)]);
+		bwritef64(w, [irval_imm_get_f64(scalar_irval)]);
 		return;
 	}
 

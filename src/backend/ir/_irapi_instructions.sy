@@ -1684,7 +1684,16 @@ ir_cmp_flt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 		// if both operands are imms then we really dont need to emit an instruction
 		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
-		[irval_imm_get_integer(out)] = ([irval_imm_get_floating_point(ref lhscpy)] >= [irval_imm_get_floating_point(ref rhscpy)])@bool@s64;
+
+		lhs_sz ::= irval_get_sz(lhs);
+		if(lhs_sz == irsz.f)
+		{
+			[irval_imm_get_integer(out)] = ([irval_imm_get_f32(ref lhscpy)] < [irval_imm_get_f32(ref rhscpy)])@bool@s64;
+		}
+		if(lhs_sz == irsz.g)
+		{
+			[irval_imm_get_integer(out)] = ([irval_imm_get_f64(ref lhscpy)] < [irval_imm_get_f64(ref rhscpy)])@bool@s64;
+		}
 		return;
 	}
 	ir_new_reg_of(irsz.b, out);
@@ -1723,7 +1732,15 @@ ir_cmp_fle : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 		// if both operands are imms then we really dont need to emit an instruction
 		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
-		[irval_imm_get_integer(out)] = ([irval_imm_get_floating_point(ref lhscpy)] >= [irval_imm_get_floating_point(ref rhscpy)])@bool@s64;
+		lhs_sz ::= irval_get_sz(lhs);
+		if(lhs_sz == irsz.f)
+		{
+			[irval_imm_get_integer(out)] = ([irval_imm_get_f32(ref lhscpy)] <= [irval_imm_get_f32(ref rhscpy)])@bool@s64;
+		}
+		if(lhs_sz == irsz.g)
+		{
+			[irval_imm_get_integer(out)] = ([irval_imm_get_f64(ref lhscpy)] <= [irval_imm_get_f64(ref rhscpy)])@bool@s64;
+		}
 		return;
 	}
 	ir_new_reg_of(irsz.b, out);
@@ -1762,7 +1779,15 @@ ir_cmp_fgt : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 		// if both operands are imms then we really dont need to emit an instruction
 		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
-		[irval_imm_get_integer(out)] = ([irval_imm_get_floating_point(ref lhscpy)] >= [irval_imm_get_floating_point(ref rhscpy)])@bool@s64;
+		lhs_sz ::= irval_get_sz(lhs);
+		if(lhs_sz == irsz.f)
+		{
+			[irval_imm_get_integer(out)] = ([irval_imm_get_f32(ref lhscpy)] > [irval_imm_get_f32(ref rhscpy)])@bool@s64;
+		}
+		if(lhs_sz == irsz.g)
+		{
+			[irval_imm_get_integer(out)] = ([irval_imm_get_f64(ref lhscpy)] > [irval_imm_get_f64(ref rhscpy)])@bool@s64;
+		}
 		return;
 	}
 	ir_new_reg_of(irsz.b, out);
@@ -1801,7 +1826,15 @@ ir_cmp_fge : func(out : irval mut?, lhs : irval mut?, rhs : irval mut? ->)
 		// if both operands are imms then we really dont need to emit an instruction
 		out.tag = irval_tag.imm;
 		[irval_imm_get_sz(out)] = irsz.b;
-		[irval_imm_get_integer(out)] = ([irval_imm_get_floating_point(ref lhscpy)] >= [irval_imm_get_floating_point(ref rhscpy)])@bool@s64;
+		lhs_sz ::= irval_get_sz(lhs);
+		if(lhs_sz == irsz.f)
+		{
+			[irval_imm_get_integer(out)] = ([irval_imm_get_f32(ref lhscpy)] >= [irval_imm_get_f32(ref rhscpy)])@bool@s64;
+		}
+		if(lhs_sz == irsz.g)
+		{
+			[irval_imm_get_integer(out)] = ([irval_imm_get_f64(ref lhscpy)] >= [irval_imm_get_f64(ref rhscpy)])@bool@s64;
+		}
 		return;
 	}
 	ir_new_reg_of(irsz.b, out);
