@@ -484,6 +484,43 @@ ir_fptrunc_get_operand : func(inst : irinst mut? -> irval mut?)
 	return inst.operands # 1;
 };
 
+ir_fpneg : func(out : irval mut?, op : irval mut? ->)
+{
+	inst : irinst mut := zero;
+	inst.tag = irinst_tag.fpneg;
+
+	opcpy : irval mut := [op];
+	if(op.tag == irval_tag.imm)
+	{
+		// if both operands are imms then we really dont need to emit an instruction
+		opsz ::= irval_get_sz(op);
+		[out] = opcpy;
+		if(opsz == irsz.f)
+		{
+			[irval_imm_get_f32(out)] = -[irval_imm_get_f32(ref opcpy)];
+		}
+		if(opsz == irsz.g)
+		{
+			[irval_imm_get_f64(out)] = -[irval_imm_get_f64(ref opcpy)];
+		}
+		return;
+	}
+	ir_new_reg_of(irval_get_sz(op), out);
+	irinst_add_operand(ref inst, out);
+	irinst_add_operand(ref inst, ref opcpy);
+	ir_add_instruction(ref inst);
+};
+
+ir_fpneg_get_out : func(inst : irinst mut? -> irval mut?)
+{
+	return inst.operands # 0;
+};
+
+ir_fpneg_get_operand : func(inst : irinst mut? -> irval mut?)
+{
+	return inst.operands # 1;
+};
+
 ir_cvtf : func(out : irval mut?, sz : irsz, operand : irval mut? ->)
 {
 	inst : irinst mut := zero;

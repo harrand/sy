@@ -203,7 +203,8 @@ bwrite_float : func(w : bwriter mut?, f : f64 weak ->)
 			return;
 		}
 		bwrite8(w, '-');
-		bwrite_float(w, f * -1@f64);
+		bwrite_float(w, -f);
+		return;
 	}
 	
 	scale ::= 10000000000.0; // 10^10

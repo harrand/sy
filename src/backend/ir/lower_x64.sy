@@ -1514,10 +1514,55 @@ irinst_lower_x64_fptrunc : func(fn : irfunc mut?, blk : irblk mut?, inst : irins
 
 irinst_lower_x64_fpneg : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
 {
-	panic_begin();
-	putzstr("lowering of fpneg is NYI at \0");
-	irinst_dump(inst);
-	panic_end();
+	in ::= ir_fpneg_get_operand(inst);
+	inx64 : x64val mut;
+	irval_lower_x64(in, ref inx64);
+	outx64 : x64val mut;
+	irval_lower_x64(ir_fpneg_get_out(inst), ref outx64);
+
+	sign_mask : u64 mut;
+	sign_mask_size : u64 mut;
+	
+	in_size ::= irval_get_sz(in);
+	if(in_size == irsz.f)
+	{
+		sign_mask = 0x80000000;
+		sign_mask_size = 32;
+	}
+	if(in_size == irsz.g)
+	{
+		sign_mask = 0x8000000000000000;
+		sign_mask_size = 64;
+	}
+	sign_mask_imm : x64val mut;
+	sign_mask_imm.tag = x64val_tag.imm;
+	[x64val_imm_get_u64(ref sign_mask_imm)] = sign_mask;
+	[x64val_imm_get_size(ref sign_mask_imm)] = sign_mask_size;
+
+	rax : x64val mut;
+	rax.tag = x64val_tag.reg;
+	[x64val_reg_get_reg(ref rax)] = x64_reg.rax;
+	[x64val_reg_get_size(ref rax)] = sign_mask_size;
+
+	x64_mov(ref rax, ref sign_mask_imm);
+	// need a scratch register for the sign mask...
+	xmm0 : x64val mut;
+	xmm0.tag = x64val_tag.reg;
+	[x64val_reg_get_reg(ref xmm0)] = x64_reg.rax;
+	[x64val_reg_get_size(ref xmm0)] = 128;
+
+	if(sign_mask_size == 32)
+	{
+		x64_movd(ref xmm0, ref rax);
+		ir_lower_x64_generic_move_no_load(ref outx64, ref inx64);
+		x64_xorps(ref outx64, ref xmm0);
+	}
+	else
+	{
+		x64_movq(ref xmm0, ref rax);
+		ir_lower_x64_generic_move_no_load(ref outx64, ref inx64);
+		x64_xorpd(ref outx64, ref xmm0);
+	}
 };
 
 irinst_lower_x64_xor : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)

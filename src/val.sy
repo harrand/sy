@@ -505,7 +505,14 @@ val_from_node_expr_unop_minus : func(operand : val mut?, ctx : source_context mu
 	}
 	val_load_if_pointer(operand, operand);
 	val_scalar_realise_displacement(operand, operand, ctx);
-	ir_neg(val_scalar_get_irval(out), val_scalar_get_irval(operand));
+	if(ty_floating_point_size(operand.type) > 0)
+	{
+		ir_fpneg(val_scalar_get_irval(out), val_scalar_get_irval(operand));
+	}
+	else
+	{
+		ir_neg(val_scalar_get_irval(out), val_scalar_get_irval(operand));
+	}
 	[val_scalar_get_displacement(out)] = [val_scalar_get_displacement(operand)];
 };
 

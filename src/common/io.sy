@@ -47,7 +47,8 @@ putfloat : func(f : f64 ->)
 			return;
 		}
 		putchar('-');
-		putfloat(f * -1.0);
+		putfloat(-f);
+		return;
 	}
 	
 	scale ::= 10000000000.0; // 10^10

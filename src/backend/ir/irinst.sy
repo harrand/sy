@@ -28,7 +28,7 @@ irinst_tag : enum
 	.fmod := 25;
 	.fpext := 26;
 	.fptrunc := 27;
-	.fneg := 28;
+	.fpneg := 28;
 	.xor := 29;
 	.or := 30;
 	.and := 31;
