@@ -211,8 +211,8 @@ bwrite_float : func(w : bwriter mut?, f : f64 weak ->)
 	// Multiply first, then add 0.5 to round, then cast to integer
 	scaled ::= (f * scale + 0.5)@s64;
 
-	int_part ::= scaled / 10000000000;
-	decimal_part ::= scaled % 10000000000;
+	int_part ::= f@s64;
+	decimal_part ::= ((f - int_part@f64) * scale + 0.5)@s64;
 
 	bwrite_uint(w, int_part);
 	bwrite8(w, '.');
