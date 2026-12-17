@@ -397,12 +397,12 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 						opptr.tag = x64val_tag.imm;
 						// todo: support immX <num> instead of just taking a num directly and just assuming its 32-bit...
 						[x64val_imm_get_size(opptr)] = imm_sz;
-						[x64val_imm_get_value(opptr)] = number.i@u64;
+						[x64val_imm_get_s64(opptr)] = number.i;
 						imm_sz = default_imm_sz;
 						// set cursor and end loop
 						if(curop_is_mem && curop_disp_is_negative)
 						{
-							[x64val_imm_get_value(opptr)] = -[x64val_imm_get_value(opptr)];
+							[x64val_imm_get_s64(opptr)] = -[x64val_imm_get_s64(opptr)];
 							curop_disp_is_negative = false;
 						}
 						cursor = i;
@@ -468,7 +468,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 
 				if(x64val_is_valid(ref curop_disp))
 				{
-					[x64val_memreg_get_displacement(ref curop)] = [x64val_imm_get_value(ref curop_disp)];
+					[x64val_memreg_get_displacement(ref curop)] = [x64val_imm_get_u64(ref curop_disp)];
 					[x64val_memreg_get_displacement_size(ref curop)] = 32;
 					curop_disp = zero;
 				}

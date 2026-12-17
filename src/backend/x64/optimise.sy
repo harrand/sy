@@ -56,7 +56,7 @@ x64_replace_movzero_with_xor : func(inst : x64inst mut? ->)
 	{
 		op0 ::= inst.operands # 0;
 		op1 ::= inst.operands # 1;
-		if((op0.tag == x64val_tag.reg) && (op1.tag == x64val_tag.imm) && ([x64val_imm_get_value(op1)] == 0))
+		if((op0.tag == x64val_tag.reg) && (op1.tag == x64val_tag.imm) && ([x64val_imm_get_s64(op1)] == 0))
 		{
 			// mov X, immN 0
 			// => xor X, X

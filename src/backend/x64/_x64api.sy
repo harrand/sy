@@ -184,9 +184,9 @@ x64val_imm_as_globref : func(imm : x64val mut?, out : x64val mut? ->)
 		return;
 	}
 	// create some global data containing an immediate value, and turn 'out' into a globref referencing that data
-	the_imm_value ::= [x64val_imm_get_value(imm)];
-	bytes ::= ref the_imm_value@u8 mut?;
 	bits_count ::= [x64val_imm_get_size(imm)];
+	the_imm_value ::= [x64val_imm_get_u64(imm)];
+	bytes ::= ref the_imm_value@u8 mut?;
 	bytes_count ::= bits_count / 8;
 	//if(x64_find_const_glob_matching_bytes(bytes, bytes_count, out))
 	//{

@@ -18,7 +18,7 @@ irval_dump_to_imm : func(w : bwriter mut?, v : irval mut? ->)
 	sz ::= [irval_imm_get_sz(v)];
 	if((sz == irsz.f) || (sz == irsz.g))
 	{
-		bwritef64(w, [irval_imm_get_floating_point(v)]);
+		bwrite_float(w, [irval_imm_get_floating_point(v)]);
 	}
 	else
 	{

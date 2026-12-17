@@ -8,7 +8,7 @@ x64val_imm_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 	bwrite_zstr(w, "imm\0");
 	bwrite_uint(w, [x64val_imm_get_size(v)]);
 	bwrite8(w, ' ');
-	bwrite_sint(w, [x64val_imm_get_value(v)]);
+	bwrite_sint(w, [x64val_imm_get_s64(v)]);
 };
 
 x64val_reg_dump_to : func(w : bwriter mut?, v : x64val mut? ->)

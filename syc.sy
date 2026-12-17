@@ -187,4 +187,5 @@ dump_timings : func(->)
 scratch_reset : func(->)
 {
 	arena_clear(scratch_arena);
+	f : f64 mut := 5.0@f64;
 };

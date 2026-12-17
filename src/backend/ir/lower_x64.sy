@@ -86,7 +86,7 @@ x64_push_generic : func(v : x64val mut? ->)
 		sz_imm : x64val mut;
 		sz_imm.tag = x64val_tag.imm;
 		[x64val_imm_get_size(ref sz_imm)] = 32;
-		[x64val_imm_get_value(ref sz_imm)] = sz_bytes;
+		[x64val_imm_get_u64(ref sz_imm)] = sz_bytes;
 		x64_sub(ref rsp, ref sz_imm);
 
 		rsp_memreg : x64val mut;
@@ -135,7 +135,7 @@ x64_pop_generic : func(v : x64val mut? ->)
 		sz_imm : x64val mut;
 		sz_imm.tag = x64val_tag.imm;
 		[x64val_imm_get_size(ref sz_imm)] = 32;
-		[x64val_imm_get_value(ref sz_imm)] = sz_bytes;
+		[x64val_imm_get_u64(ref sz_imm)] = sz_bytes;
 		x64_add(ref rsp, ref sz_imm);
 
 	}
@@ -174,7 +174,7 @@ ir_lower_prolog : func(epilog_state : ir_lower_epilog_state mut? ->)
 	if(stackamt != 0)
 	{
 		[x64val_imm_get_size(ref stackamt_imm)] = 32;
-		[x64val_imm_get_value(ref stackamt_imm)] = stackamt;
+		[x64val_imm_get_u64(ref stackamt_imm)] = stackamt;
 		x64_sub(ref rsp, ref stackamt_imm);
 	}
 };
@@ -199,7 +199,7 @@ ir_lower_epilog : func(state : ir_lower_epilog_state mut? ->)
 	if(stackamt != 0)
 	{
 		[x64val_imm_get_size(ref stackamt_imm)] = 32;
-		[x64val_imm_get_value(ref stackamt_imm)] = stackamt;
+		[x64val_imm_get_u64(ref stackamt_imm)] = stackamt;
 		x64_add(ref rsp, ref stackamt_imm);
 	}
 
@@ -451,6 +451,30 @@ ir_lower_handle_double_memory_operand : func(inst : x64inst mut?, inst_id : u64 
 		// do a mov
 		x64_position_before_inst(inst_id);
 		ir_lower_x64_generic_move(ref intermediate, ref tmp);
+	}
+};
+
+ir_lower_movabs_into_memory : func(inst : x64inst mut?, inst_id : u64 ->)
+{
+	lhs ::= inst.operands # 0;
+	rhs ::= inst.operands # 1;
+	if((x64val_get_size(rhs) == 64) && (rhs.tag == x64val_tag.imm))
+	{
+		// movabs
+		if(x64val_is_any_memory(lhs))
+		{
+			rax : x64val mut;
+			rax.tag = x64val_tag.reg;
+			[x64val_reg_get_reg(ref rax)] = x64_reg.rax;
+			[x64val_reg_get_size(ref rax)] = 64;
+			// movabs into memory.
+			// put a movabs into rax first
+			// then rax into the memory
+			the_imm ::= [rhs];
+			[rhs] = rax;
+			x64_position_before_inst(inst_id);
+			ir_lower_x64_generic_move(ref rax, ref the_imm);
+		}
 	}
 };
 
@@ -756,11 +780,11 @@ irinst_lower_x64_stack : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst 
 	irval_lower_x64(ir_stack_get_size(inst), ref sizex64);
 	alignx64 : x64val mut;
 	irval_lower_x64(ir_stack_get_align(inst), ref alignx64);
-	stack_sz_amt ::= [x64val_imm_get_value(ref sizex64)];
+	stack_sz_amt ::= [x64val_imm_get_u64(ref sizex64)];
 
 	fnx64 ::= x64_current_func();
 	// make sure we are aligned properly...
-	align_amt ::= [x64val_imm_get_value(ref alignx64)];
+	align_amt ::= [x64val_imm_get_u64(ref alignx64)];
 	padding ::= ((-(fnx64.stack@s64)) & (align_amt@s64 - 1))@u64;
 	fnx64.stack = fnx64.stack + padding;
 
@@ -1757,49 +1781,95 @@ irinst_lower_x64_neg : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mu
 
 irinst_lower_x64_cmp_eq : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
 {
+	lhs ::= ir_cmp_eq_get_lhs(inst);
+	lhs_sz ::= irval_get_sz(lhs);
+
 	outx64 : x64val mut;
 	irval_lower_x64(ir_cmp_eq_get_out(inst), ref outx64);
 	lhsx64 : x64val mut;
-	irval_lower_x64(ir_cmp_eq_get_lhs(inst), ref lhsx64);
+	irval_lower_x64(lhs, ref lhsx64);
 	rhsx64 : x64val mut;
 	irval_lower_x64(ir_cmp_eq_get_rhs(inst), ref rhsx64);
 
 	x64_lea_globref_as_reg(ref lhsx64, x64_reg.rax, ref lhsx64);
 	x64_lea_globref_as_reg(ref rhsx64, x64_reg.rdx, ref rhsx64);
-	if(!x64val_imm_try_match_integer(ref rhsx64, x64val_get_size(ref lhsx64)))
+	if(lhs_sz == irsz.f)
 	{
+		x64val_imm_as_globref(ref lhsx64, ref lhsx64);
 		x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+		x64_ucomiss(ref lhsx64, ref rhsx64);
 	}
-	if(!x64val_imm_try_truncate_integer(ref rhsx64, 32))
+	else
 	{
-		x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+		if(lhs_sz == irsz.g)
+		{
+			x64val_imm_as_globref(ref lhsx64, ref lhsx64);
+			x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+			x64_ucomisd(ref lhsx64, ref rhsx64);
+		}
+		else
+		{
+			// integral
+			if(!x64val_imm_try_match_integer(ref rhsx64, x64val_get_size(ref lhsx64)))
+			{
+				x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+			}
+			if(!x64val_imm_try_truncate_integer(ref rhsx64, 32))
+			{
+				x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+			}
+
+			x64_cmp(ref lhsx64, ref rhsx64);
+		}
 	}
 
-	x64_cmp(ref lhsx64, ref rhsx64);
 	x64_setz(ref outx64);
 };
 
 irinst_lower_x64_cmp_ne : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
 {
+	lhs ::= ir_cmp_ne_get_lhs(inst);
+	lhs_sz ::= irval_get_sz(lhs);
+
 	outx64 : x64val mut;
 	irval_lower_x64(ir_cmp_ne_get_out(inst), ref outx64);
 	lhsx64 : x64val mut;
-	irval_lower_x64(ir_cmp_ne_get_lhs(inst), ref lhsx64);
+	irval_lower_x64(lhs, ref lhsx64);
 	rhsx64 : x64val mut;
 	irval_lower_x64(ir_cmp_ne_get_rhs(inst), ref rhsx64);
 
 	x64_lea_globref_as_reg(ref lhsx64, x64_reg.rax, ref lhsx64);
 	x64_lea_globref_as_reg(ref rhsx64, x64_reg.rdx, ref rhsx64);
-	if(!x64val_imm_try_match_integer(ref rhsx64, x64val_get_size(ref lhsx64)))
+	if(lhs_sz == irsz.f)
 	{
+		x64val_imm_as_globref(ref lhsx64, ref lhsx64);
 		x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+		x64_ucomiss(ref lhsx64, ref rhsx64);
 	}
-	if(!x64val_imm_try_truncate_integer(ref rhsx64, 32))
+	else
 	{
-		x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+		if(lhs_sz == irsz.g)
+		{
+			x64val_imm_as_globref(ref lhsx64, ref lhsx64);
+			x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+			x64_ucomisd(ref lhsx64, ref rhsx64);
+		}
+		else
+		{
+			// integral
+			if(!x64val_imm_try_match_integer(ref rhsx64, x64val_get_size(ref lhsx64)))
+			{
+				x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+			}
+			if(!x64val_imm_try_truncate_integer(ref rhsx64, 32))
+			{
+				x64val_imm_as_globref(ref rhsx64, ref rhsx64);
+			}
+
+			x64_cmp(ref lhsx64, ref rhsx64);
+		}
 	}
 
-	x64_cmp(ref lhsx64, ref rhsx64);
 	x64_setnz(ref outx64);
 };
 
@@ -2529,13 +2599,22 @@ irval_lower_x64_imm : func(v : irval mut?, out : x64val mut? ->)
 
 	out.tag = x64val_tag.imm;
 	[x64val_imm_get_size(out)] = [irsz_sizes # (irval_get_sz(v)@s64)] * 8;
-	if((sz == irsz.f) || (sz == irsz.g))
+	if(sz == irsz.f)
 	{
-		[x64val_imm_get_value(out)@f64 mut?] = [irval_imm_get_floating_point(v)];
+		//[x64val_imm_get_f32(out)] = [irval_imm_get_floating_point(v)];
+		// wrong:
+		[x64val_imm_get_f64(out)] = [irval_imm_get_floating_point(v)];
 	}
 	else
 	{
-		[x64val_imm_get_value(out)] = [irval_imm_get_integer(v)]@u64;
+		if(sz == irsz.g)
+		{
+			[x64val_imm_get_f64(out)] = [irval_imm_get_floating_point(v)];
+		}
+		else
+		{
+			[x64val_imm_get_s64(out)] = [irval_imm_get_integer(v)];
+		}
 	}
 };
 

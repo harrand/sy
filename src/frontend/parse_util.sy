@@ -49,30 +49,34 @@ parseutil_parse_number : func(str : u8?, len : u64, out : parseutil_number mut? 
 		if(ch == '.')
 		{
 			out.tag = parseutil_number_tag.floating_point;
-		}
-		if((ch >= '0') && (ch <= '9'))
-		{
-			digit_val = (ch - '0')@s64;
-		}
-		if((ch >= 'a') && (ch <= 'f'))
-		{
-			digit_val = ((ch - 'a') + 10@u8)@s8@s64;
-		}
-		if((ch >= 'A') && (ch <= 'F'))
-		{
-			digit_val = ((ch - 'A') + 10@u8)@s8@s64;
-		}
-
-		if(out.tag == parseutil_number_tag.integer)
-		{
-			out.i = (out.i * base) + digit_val;
+			out.f = out.i@f64;
 		}
 		else
 		{
-			if(ch >= '0' && (ch <= '9'))
+			if((ch >= '0') && (ch <= '9'))
 			{
-				frac_div = (frac_div / (base@f64));
-				out.f = (out.f + (digit_val@f64) * frac_div);
+				digit_val = (ch - '0')@s64;
+			}
+			if((ch >= 'a') && (ch <= 'f'))
+			{
+				digit_val = ((ch - 'a') + 10@u8)@s8@s64;
+			}
+			if((ch >= 'A') && (ch <= 'F'))
+			{
+				digit_val = ((ch - 'A') + 10@u8)@s8@s64;
+			}
+
+			if(out.tag == parseutil_number_tag.integer)
+			{
+				out.i = (out.i * base) + digit_val;
+			}
+			else
+			{
+				if((ch >= '0') && (ch <= '9'))
+				{
+					frac_div = (frac_div / (base@f64));
+					out.f = (out.f + (digit_val@f64) * frac_div);
+				}
 			}
 		}
 		cursor = cursor + 1;

@@ -39,41 +39,39 @@ putsint : func(i : s64 weak ->)
 
 putfloat : func(f : f64 ->)
 {
-//	if(f < 0.0)
-//	{
-//		if(f != f)
-//		{
-//			putzstr("NaN\0");
-//			return;
-//		}
-//		putchar('-');
-//		putfloat(f * -1.0);
-//	}
-//	
-//	scale ::= 10000000000.0; // 10^10
-//
-//	// Multiply first, then add 0.5 to round, then cast to integer
-//	scaled ::= (f * scale + 0.5)@s64;
-//
-//	int_part ::= scaled / 10000000000;
-//	decimal_part ::= scaled % 10000000000;
-//
-//	putuint(int_part);
-//	putchar('.');
-//
-//	// Pad leading zeros for decimal part (up to 10 digits)
-//	divisor : s64 mut := 1000000000; // 10^9
-//	while(divisor > 0)
-//	{
-//		if(decimal_part < divisor)
-//		{
-//			bwrite8(w, '0');
-//		}
-//		divisor = divisor / 10;
-//	}
-//
-//	putuint(decimal_part);
-	putzstr("<cant print floats yet>\0");
+	if(f < 0.0)
+	{
+		if(f != f)
+		{
+			putzstr("NaN\0");
+			return;
+		}
+		putchar('-');
+		putfloat(f * -1.0);
+	}
+	
+	scale ::= 10000000000.0; // 10^10
+
+	// Multiply first, then add 0.5 to round, then cast to integer
+
+	int_part ::= f@s64;
+	decimal_part ::= ((f - int_part@f64) * scale + 0.5)@s64;
+
+	putuint(int_part);
+	putchar('.');
+
+	// Pad leading zeros for decimal part (up to 10 digits)
+	divisor : s64 mut := 1000000000; // 10^9
+	while(divisor > 0)
+	{
+		if(decimal_part < divisor)
+		{
+			putchar('0');
+		}
+		divisor = divisor / 10;
+	}
+
+	putuint(decimal_part);
 };
 
 putcol : enum

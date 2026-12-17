@@ -441,7 +441,7 @@ x64inst_encode_to : func(w : bwriter mut?, inst : x64inst mut?, fn : x64func mut
 		}
 		if(op.tag == x64val_tag.imm)
 		{
-			immval ::= [x64val_imm_get_value(op)];
+			immval ::= [x64val_imm_get_u64(op)];
 			immsz ::= [x64val_imm_get_size(op)];
 			if(immsz == 8)
 			{
@@ -925,7 +925,7 @@ x64prog_patch_everything : func(p : x64prog mut?, m : x64enc_meta mut? ->)
 					else
 					{
 						op.tag = x64val_tag.imm;
-						[x64val_imm_get_value(op)] = x64enc_meta_calculate_fnref_riprel(fn_begin_bytes, code_segment_offset_bytes_next);
+						[x64val_imm_get_u64(op)] = x64enc_meta_calculate_fnref_riprel(fn_begin_bytes, code_segment_offset_bytes_next);
 						[x64val_imm_get_size(op)] = 32;
 					}
 
@@ -942,7 +942,7 @@ x64prog_patch_everything : func(p : x64prog mut?, m : x64enc_meta mut? ->)
 					target_inst_begin ::= [instruction_byte_distances # (instruction_counter@u32@s32 + delta)];
 					opcpy = [op];
 					op.tag = x64val_tag.imm;
-					[x64val_imm_get_value(op)] = x64enc_meta_calculate_ripreli_riprel(target_inst_begin, code_segment_offset_bytes_next);
+					[x64val_imm_get_u64(op)] = x64enc_meta_calculate_ripreli_riprel(target_inst_begin, code_segment_offset_bytes_next);
 					[x64val_imm_get_size(op)] = 32;
 
 					//putzstr("riprelimm \0");
