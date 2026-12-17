@@ -711,6 +711,24 @@ x64_movdqu : func(dst : x64val mut?, src : x64val mut? ->)
 	x64_add_instruction(ref inst);
 };
 
+x64_xorps : func(dst : x64val mut?, src : x64val mut? ->)
+{
+	inst : x64inst mut := zero;
+	inst.tag = x64inst_tag.xorps;
+	x64inst_add_operand(ref inst, dst);
+	x64inst_add_operand(ref inst, src);
+	x64_add_instruction(ref inst);
+};
+
+x64_xorpd : func(dst : x64val mut?, src : x64val mut? ->)
+{
+	inst : x64inst mut := zero;
+	inst.tag = x64inst_tag.xorpd;
+	x64inst_add_operand(ref inst, dst);
+	x64inst_add_operand(ref inst, src);
+	x64_add_instruction(ref inst);
+};
+
 x64_syscall : func(->)
 {
 	inst : x64inst mut := zero;
