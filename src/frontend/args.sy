@@ -5,6 +5,7 @@ args_t : struct
 	skip_flag : u8;
 	target : sstr;
 
+	ast_dump_specific : sstr;
 	ir_dump_specific : sstr;
 	asm_dump_specific : sstr;
 	metrics_dump_specific : sstr;
@@ -16,6 +17,7 @@ args ::= args_t mut
 	.dump_flag := 0;
 	.skip_flag := 0;
 	.target := sstr{.data := "default"; .len := 7;};
+	.ast_dump_specific := sstr{.data := zero; .len := 0;};
 	.ir_dump_specific := sstr{.data := zero; .len := 0;};
 	.asm_dump_specific := sstr{.data := zero; .len := 0;};
 	.metrics_dump_specific := sstr{.data := zero; .len := 0;};
@@ -61,6 +63,11 @@ args_should_skip_object_write : func(-> bool)
 	return ((args.skip_flag & 0b00000100) != 0) || args_should_skip_asm();
 };
 
+args_has_astdump_specific : func(-> bool)
+{
+	return args.ast_dump_specific.len > 0;
+};
+
 args_has_irdump_specific : func(-> bool)
 {
 	return args.ir_dump_specific.len > 0;
@@ -102,6 +109,11 @@ handle_arg : func(arg : u8??, dst : u64 -> u64)
 		}
 		if(zstrstartswith([arg], "--dump-ast\0"))
 		{
+			if(zstrstartswith([arg], "--dump-ast=\0"))
+			{
+				args.ast_dump_specific.data = [arg] # 11;
+				args.ast_dump_specific.len = zstrlen([arg]) - 11;
+			}
 			args.dump_flag = (args.dump_flag | 0b01000000);
 			return 0;
 		}
