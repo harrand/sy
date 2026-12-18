@@ -103,3 +103,27 @@ irfunc_add_blk : func(fn : irfunc mut? -> irblk mut?)
 	ptr.successors_count = 0;
 	return ptr;
 };
+
+irfunc_refactor_rename_blkidx : func(fn : irfunc mut?, from_blkidx : u64, to_blkidx : u64 ->)
+{
+	// iterate over all blocks and instructions
+	// any instruction with an irblkref of 'from_blkidx' will be rewritten to reference 'to_blkidx' instead.
+	// this is for refactoring purposes.
+	i : u64 mut;
+	for(i = 0; i < fn.blks_count; i = i + 1)
+	{
+		irblk_refactor_rename_blkidx(fn.blks # i, from_blkidx, to_blkidx);
+	}
+};
+
+irfunc_refactor_rename_reg : func(fn : irfunc mut?, from_regidx : u64, to : irval mut? ->)
+{
+	// iterate over all blocks and instructions
+	// any instruction with an irval_reg operand of index 'from_regidx' will be rewritten to be 'to' instead.
+	// this is for refactoring purposes.
+	i : u64 mut;
+	for(i = 0; i < fn.blks_count; i = i + 1)
+	{
+		irblk_refactor_rename_reg(fn.blks # i, from_regidx, to);
+	}
+};

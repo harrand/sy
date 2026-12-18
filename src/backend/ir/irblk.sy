@@ -63,3 +63,52 @@ irblk_has_terminator : func(blk : irblk mut? -> bool)
 	}
 	return irinst_is_terminator(blk.insts # (blk.insts_count - 1));
 };
+
+irblk_refactor_rename_blkidx : func(blk : irblk mut?, from_blkidx : u64, to_blkidx : u64 ->)
+{
+	// iterate over all instructions
+	// any instruction with an irblkref of 'from_blkidx' will be rewritten to reference 'to_blkidx' instead.
+	// this is for refactoring purposes.
+	i : u64 mut;
+	j : u64 mut;
+	for(i = 0; i < blk.insts_count; i = j + 1)
+	{
+		inst ::= blk.insts # i;
+		for(j = 0; j < inst.operands_count; j = j + 1)
+		{
+			op ::= inst.operands # j;
+			if(op.tag == irval_tag.blkref)
+			{
+				irblkref ::= irval_blkref_get_idx(op);
+				if([irblkref] == from_blkidx)
+				{
+					[irblkref] = to_blkidx;
+				}
+			}
+		}
+	}
+};
+
+irblk_refactor_rename_reg : func(blk : irblk mut?, from_regidx : u64, to : irval mut? ->)
+{
+	// iterate over all instructions
+	// any instruction with an irval_reg operand of index 'from_regidx' will be rewritten to be 'to' instead.
+	// this is for refactoring purposes.
+	i : u64 mut;
+	j : u64 mut;
+	for(i = 0; i < blk.insts_count; i = j + 1)
+	{
+		inst ::= blk.insts # i;
+		for(j = 0; j < inst.operands_count; j = j + 1)
+		{
+			op ::= inst.operands # j;
+			if(op.tag == irval_tag.reg)
+			{
+				if([irval_reg_get_idx(op)] == from_regidx)
+				{
+					[op] = [to];
+				}
+			}
+		}
+	}
+};
