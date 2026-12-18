@@ -71,7 +71,14 @@ irblk_refactor_rename_blkidx : func(blk : irblk mut?, from_blkidx : u64, to_blki
 	// this is for refactoring purposes.
 	i : u64 mut;
 	j : u64 mut;
-	for(i = 0; i < blk.insts_count; i = j + 1)
+	for(i = 0; i < blk.successors_count; i = i + 1)
+	{
+		if([blk.successors # i] == from_blkidx)
+		{
+			[blk.successors # i] = to_blkidx;
+		}
+	}
+	for(i = 0; i < blk.insts_count; i = i + 1)
 	{
 		inst ::= blk.insts # i;
 		for(j = 0; j < inst.operands_count; j = j + 1)

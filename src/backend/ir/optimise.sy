@@ -191,19 +191,97 @@ irfunc_should_inline_call : func(fn : irfunc mut?, blk : irblk mut?, inst : irin
 	// todo: calculate heuristic
 	callee_idx ::= irval_fnref_get_idx(callee);
 
-	return true;
+	return false;
 };
 
 irfunc_inline_call_instruction : func(fn : irfunc mut?, blkidx : u64, instidx : u64 -> bool)
 {
-	callee_fn : irfunc mut? := irapi.prog.funcs # [irval_fnref_get_idx(ir_call_get_callee((fn.blks # blkidx).insts # instidx))];
+	i : u64 mut;
+	j : u64 mut;
+	the_inst ::= (fn.blks # blkidx).insts # instidx;
+
+	inlined_call_params ::= ir_call_get_params(the_inst);
+	inlined_call_params_count ::= ir_call_get_params_count(the_inst);
+
+	callee_fn : irfunc mut? := irapi.prog.funcs # [irval_fnref_get_idx(ir_call_get_callee(the_inst))];
 	// todo: delete fn.blks[blkidx].insts[instidx].
 	// todo: add all instructions within callee_fn at instidx
-	//	- probably want to refactor all successor blocks to blkidx to increase their index by N, where N is the number of irblks within callee_fn (that way new blks from the inlined call dont go after successor blocks)
-	//  - iterate over all blocks and instructions in callee_fn:
-	//		- callee.blk[n] => blkidx + n + 1
-	//		- irvals referencing parameter N => rename to callee_inst.params[N]
-	//		- return instructions => jumps to successor_block (somehow deal with output ssa regs...)
+
+	// 1.) fn.blks[blkidx].insts[instidx] is currently the un-inlined call
+	// we should replace it with an unconditional jump to the first block of the inlined call (which will be blkidx+1);
+	[the_inst] = zero;
+	the_inst.tag = irinst_tag.jmp;
+	inlined_jmp_blkref : irval mut;
+	irval_blkref(blkidx + 1, ref inlined_jmp_blkref);
+	irinst_add_operand(the_inst, ref inlined_jmp_blkref);
+
+	// 2.) all instructions after the inlined call should be moved to the successor block (because the newly-patched jmp is a terminator)
+	num_instructions_to_move ::= (fn.blks # blkidx).insts_count - instidx - 1;
+	old_successor_blk : irblk mut? mut := fn.blks # (blkidx + 1);
+	// edge-case: what if blkidx is the last block and we are now putting a terminator before the return? well we need to add another new blk in that case
+	if(blkidx == (fn.blks_count - 1))
+	{
+		old_successor_blk = irfunc_add_blk(fn);
+	}
+	// we need to move any instructions after the patched jmp in the current blk to the front of the (soon-to-be old) successor block
+	for(i = 0; i < num_instructions_to_move; i = i + 1)
+	{
+		the_current_blk ::= fn.blks # blkidx;
+		irblk_add_inst_at(fn, old_successor_blk, the_current_blk.insts # (instidx + 1 + i), i);
+	}
+	the_current_blk.insts_count = instidx + 1;
+
+	// 3.) create N new blocks in 'fn', where N is callee_fn.blks_count + 1 (1 extra for our successor block)
+	old_blks_count ::= fn.blks_count;
+	num_new_blks ::= callee_fn.blks_count;
+	for(i = 0; i < num_new_blks + 1; i = i + 1)
+	{
+		irfunc_add_blk(fn);
+	}
+
+	// 4.) move the old successor blks from 'blkidx+1...blkidx+1+N' to the new blks, and rewrite references to the old blkrefs to the new blkrefs
+	successor_blk_first ::= blkidx + 1 + num_new_blks;
+	for(i = blkidx + 1; i < old_blks_count; i = i + 1)
+	{
+		[fn.blks # (i + num_new_blks)] = [fn.blks # i];
+		(fn.blks # (i + num_new_blks)).idx = (i + num_new_blks);
+		// set the old blk to have 0 instructions (because we will copy instructions from tthe inlined call into here)
+		(fn.blks # i).insts_count = 0;
+		// refactor: rename all successor blkrefs to their new location
+		irfunc_refactor_rename_blkidx(fn, i, i + num_new_blks);
+	}
+
+	// the blks (blkidx + 1) -> (blkidx + 1 + num_new_blks)
+	// no longer contain any instructions - we should copy the instructions from the blocks of the callee into these newly empty blocks
+
+	// first thing we want to do is update the ssa reg counters.
+	old_counter ::= fn.counter;
+	fn.counter = fn.counter + callee_fn.counter;
+	// when we copy the instructions over:
+	// rule 1:
+	// 		- ssa reg 'i' -> ssa reg 'i + old_counter'
+	// 		- unless 'i' < callee_fn.params_count in which case we replace it with the param 'i' we passed in the now-patched-out call
+	for(i = 0; i < callee_fn.blks_count; i = i + 1)
+	{
+		// target the newly-empty block we made for ourselves.
+		ir_position_beginning_of(fn.idx, blkidx + 1 + i);
+
+		// copy the instructions...
+		callee_curblk ::= callee_fn.blks # i;
+		for(j = 0; j < callee_curblk.insts_count; j = j + 1)
+		{
+			callee_curinst ::= callee_curblk.insts # j;
+			if(callee_curinst.tag == irinst_tag.ret)
+			{
+				// a ret in the inlined call should actually be a jump to the successor block.
+				//ir_jmp(successor_blk_first);
+				// any params of the return should somehow be propagated too. ugh...
+				// i.e initial_call_return[i] is somehow set to be equal to callee_curinst_return[i]
+			}
+			//ir_add_instruction(callee_curinst);
+		}
+	}
+
 	return false;
 };
 
@@ -228,5 +306,6 @@ irfunc_optimise_inlining_pass : func(fn : irfunc mut? -> u64)
 			}
 		}
 	}
+
 	return inlined_count;
 };
