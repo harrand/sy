@@ -4,6 +4,17 @@ abi_tag : enum
 	.sysv := 1;
 };
 
+abi_call_alignment : func(a : abi_tag -> u64)
+{
+	return [abi_call_alignment_tbl # (a@s64)]();
+};
+
+abi_call_alignment_tbl ::= func(-> u64)[countof abi_tag]
+{
+	.0 := abi_call_alignment_syabi;
+	.1 := abi_call_alignment_sysv;
+};
+
 abi_chunk_tys : func(a : abi_tag, tys : ty?, tys_count : u64, out_chunks : abi_chunk mut? mut?, out_chunks_count : u64 mut?, ar : arena mut? ->)
 {
 	[abi_chunk_tys_tbl # (a@s64)](tys, tys_count, out_chunks, out_chunks_count, ar);

@@ -9,7 +9,7 @@ optimise_ir : func(->)
 	for(i = 0; i < irapi.prog.funcs_count; i = i + 1)
 	{
 		while(irfunc_optimise_dead_reg_elimination(irapi.prog.funcs # i) != 0){}
-		//while(irfunc_optimise_do_inlining(irapi.prog.funcs # i) != 0){}
+		while(irfunc_optimise_inlining_pass(irapi.prog.funcs # i) != 0){}
 	}
 
 	// program-level optimisations (so-called link-time-optimisation and whole-program-optimisation in other languages)
@@ -176,214 +176,57 @@ irfunc_optimise_dead_reg_elimination : func(fn : irfunc mut? -> u64)
 	return elim_count;
 };
 
-irinst_should_call_be_inlined : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut?, callee : irfunc mut? -> bool)
+irfunc_should_inline_call : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? -> bool)
 {
-	// this returns true for each call that should be inlined.
-	
-	// note: currently this always returns false, meaning we never inline anything. this should remain the case until irfunc_do_inline_call is fully implemented and working properly
-	return true;
-};
-
-irinst_inline_call : func(fn : irfunc mut?, blkidx : u64, instidx : u64 -> bool)
-{
-	blk ::= fn.blks # blkidx;
-	inst ::= blk.insts # instidx;
-
 	if(inst.tag != irinst_tag.call)
 	{
-		// cant inline a non-call
 		return false;
 	}
-	callable ::= ir_call_get_callee(inst);
-	if(callable.tag != irval_tag.fnref)
-	{
-		// cant inline a call to a non-fnref (i.e an asmref or an indirect call)
-		return false;
-	}
-	callee_idx ::= [irval_fnref_get_idx(callable)];
-	callee_fn ::= irapi.prog.funcs # callee_idx;
-	if(!irinst_should_call_be_inlined(fn, blk, inst, callee_fn))
+	callee ::= ir_call_get_callee(inst);
+	if(callee.tag != irval_tag.fnref)
 	{
 		return false;
 	}
 
-	// actually do the inline call.
-	irfunc_do_inline_call(fn, blkidx, instidx);
-	return true;
+	// todo: calculate heuristic
+	callee_idx ::= irval_fnref_get_idx(callee);
+
+	return false;
 };
 
-irfunc_do_inline_call : func(fn : irfunc mut?, blkidx : u64, instidx : u64 ->)
+irfunc_inline_call_instruction : func(fn : irfunc mut?, blkidx : u64, instidx : u64 -> bool)
 {
-	// note: this is vaguely somewhat feasibly close to working, but breaks under pretty much any circumstance
-	// i suggest rewriting it from scratch. but the old code is here
-	putzstr("inlining: \0");
-	blk ::= fn.blks # blkidx;
-	inst ::= blk.insts # instidx;
-	irinst_dump(inst);
-	i : u64 mut;
-	j : u64 mut;
-	k : u64 mut;
-
-	// 1. make an array (deep copy) of all the params passed to the call instruction
-	params_count ::= ir_call_get_params_count(inst)@u64;
-	params_src ::= ir_call_get_params(inst);
-	params : irval mut? := arena_alloc(scratch_arena, params_count * sizeof irval);
-	for(i = 0; i < params_count; i = i + 1)
-	{
-		[params # i] = [params_src # i];
-	}
-	
-	// 2. make an array (deep copy) of all the returns from the call instruction
-	returns_count ::= ir_call_get_returns_count(inst)@u64;
-	returns_src ::= ir_call_get_returns(inst);
-	returns : irval mut? := arena_alloc(scratch_arena, returns_count * sizeof irval);
-	for(i = 0; i < returns_count; i = i + 1)
-	{
-		[returns # i] = [returns_src # i];
-	}
-
-	callee_fnidx ::= [irval_fnref_get_idx(ir_call_get_callee(inst))];
-	callee_fn ::= irapi.prog.funcs # callee_fnidx;
-	// 3. set position to the current call instruction
-	ir_position_before(fn.idx, blkidx, instidx);
-	// 4. delete the current instruction
-	//ir_delete_instruction();
-	// jump to entry blk
-	newblkref : irval mut;
-	newblk ::= ir_add_blk(ref newblkref);
-	blkdiff ::= fn.blks_count;
-	inst.tag = irinst_tag.jmp;
-	inst.operands_count = 1;
-	irval_blkref(blkdiff, inst.operands # 0);
-	// 5. cut the current block off, the rest of the instructions after us should be moved to the new block, meaning the instructions we're about to add from the inlined call should comprise the end of this block.
-	//	- remember: we arent necessarily the last block in the function, so we need to be careful.
-	remaining_instructions_this_blk_count ::= blk.insts_count - instidx;
-	remaining_instructions_this_blk ::= inst;
-	// todo: sanity-check for off-by-1.
-	blk.insts_count = instidx + 1;
-	// potentially start from 1? not sure.
-	for(i = 1; i < remaining_instructions_this_blk_count; i = i + 1)
-	{
-		ir_add_instruction(inst # i);
-	}
-	// now go back to the truncated block. the copypasta instructions should go in here.
-	// all returns should be replaced with a jump to newblk
-	ir_position_end_of_blk(blkidx);
-	// 6. copypasta all the blks/instructions from the callee function to our current position. for each instruction during copying:
-	putzstr("callee: \n\0");
-	irfunc_dump(callee_fn);
-	rename_idx ::= fn.counter;
-	fn.counter = fn.counter + callee_fn.counter;
-
-	return_permutations_cap : u64 mut := 8;
-	return_permutations_count : u64 mut := 0;
-	return_permutations : irinst mut? mut := arena_alloc(scratch_arena, return_permutations_cap * sizeof irinst);
-
-	callee_curblk : irblk mut? mut;
-	inlined_callee_curblkref : irval mut;
-	inlined_callee_curblk : irblk mut? mut;
-	for(i = 0; i < callee_fn.blks_count; i = i + 1)
-	{
-		callee_curblk = callee_fn.blks # i;
-		inlined_callee_curblk = ir_add_blk(ref inlined_callee_curblkref);
-		for(j = 0; j < callee_curblk.insts_count; j = j + 1)
-		{
-			callee_inst_ptr ::= callee_curblk.insts # j;
-			if(callee_inst_ptr.tag == irinst_tag.ret)
-			{
-				// (but first we need to save the operands for later on so we can rename output/return registers accordingly)
-				while(return_permutations_count >= return_permutations_cap)
-				{
-					olddata ::= return_permutations;
-					oldcap ::= return_permutations_cap;
-					return_permutations_cap = return_permutations_cap * 2;
-					return_permutations = arena_alloc(scratch_arena, return_permutations_cap * sizeof irinst);
-				}
-				[return_permutations # return_permutations_count] = [callee_inst_ptr];
-				return_permutations_count = return_permutations_count + 1;
-			}
-		}
-	}
-
-
-	for(i = 0; i < callee_fn.blks_count; i = i + 1)
-	{
-		callee_curblk = callee_fn.blks # i;
-		inlined_callee_curblk = ir_add_blk(ref inlined_callee_curblkref);
-		for(j = 0; j < callee_curblk.insts_count; j = j + 1)
-		{
-			callee_inst ::= [callee_curblk.insts # j];
-			// deep-copy the operands (because we might change them but we dont actually want to affect the operands in the real callee function)
-			old_operands ::= callee_inst.operands;
-			callee_inst.operands = arena_alloc(global_arena, callee_inst.operands_count * sizeof irval);
-			for(k = 0; k < callee_inst.operands_count; k = k + 1)
-			{
-				op_src ::= old_operands # k;
-				op_dst ::= callee_inst.operands # k;
-				[op_dst] = [op_src];
-				if(op_src.tag == irval_tag.reg)
-				{
-					regidx ::= [irval_reg_get_idx(op_src)];
-					//	a. replace each use of param register i with array_of_params[i]
-					if(regidx < callee_fn.params_count)
-					{
-						[op_dst] = [params # regidx];
-					}
-					else
-					{
-						//	c. scratch registers should be renamed from %Nx to %Nx+y, where 'x' was the reg idx of the scratch register, and 'y' is the total number of registers in this function (to guarantee no collision with any other scratch register in the calling function)
-
-						// its a generic ssa reg (or an output reg but we dont know yet)
-						// rename its index to += fn.counter (and then increment the latter so it doesnt get re-used again)
-						[irval_reg_get_idx(op_dst)] = [irval_reg_get_idx(op_dst)] + rename_idx;
-					}
-				}
-			}
-
-			//	b. different codepaths could return different ssa regs. will need to patch them all to the output register(s) correctly.
-			if(callee_inst.tag == irinst_tag.jmp)
-			{
-				// the blkref idx needs to have blkdiff added to it.
-				op0 ::= callee_inst.operands # 0;
-				[irval_blkref_get_idx(op0)] = [irval_blkref_get_idx(op0)] + blkdiff;
-			}
-			if(callee_inst.tag == irinst_tag.ret)
-			{
-				//  d. if output registers have been patched correctly, any return instructions should be replaced with an unconditional jump to a new irblk representing after-the-call.
-				// okay back to doing d.)
-				callee_inst = zero;
-				callee_inst.tag = irinst_tag.jmp;
-				irinst_add_operand(ref callee_inst, ref newblkref);
-			}
-			// once we're happy, add the instruction in our callee location
-			putuint(j);
-			putchar(' ');
-			putsint(callee_inst.tag@s64);
-			irinst_dump(ref callee_inst);
-			ir_add_instruction(ref callee_inst);
-		}
-	}
+	callee_fn : irfunc mut? := irapi.prog.funcs # [irval_fnref_get_idx(ir_call_get_callee((fn.blks # blkidx).insts # instidx))];
+	// todo: delete fn.blks[blkidx].insts[instidx].
+	// todo: add all instructions within callee_fn at instidx
+	//	- probably want to refactor all successor blocks to blkidx to increase their index by N, where N is the number of irblks within callee_fn (that way new blks from the inlined call dont go after successor blocks)
+	//  - iterate over all blocks and instructions in callee_fn:
+	//		- callee.blk[n] => blkidx + n + 1
+	//		- irvals referencing parameter N => rename to callee_inst.params[N]
+	//		- return instructions => jumps to successor_block (somehow deal with output ssa regs...)
+	return false;
 };
 
-irfunc_optimise_do_inlining : func(fn : irfunc mut? -> u64)
+irfunc_optimise_inlining_pass : func(fn : irfunc mut? -> u64)
 {
-	inline_count : u64 mut := 0;
+	inlined_count : u64 mut := 0;
 	i : u64 mut;
 	j : u64 mut;
 	for(i = 0; i < fn.blks_count; i = i + 1)
 	{
 		blk ::= fn.blks # i;
-
 		for(j = 0; j < blk.insts_count; j = j + 1)
 		{
-			if(irinst_inline_call(fn, i, j))
+			inst ::= blk.insts # j;
+			// check if its a call
+			if(irfunc_should_inline_call(fn, blk, inst))
 			{
-				inline_count = inline_count + 1;
+				if(irfunc_inline_call_instruction(fn, i, j))
+				{
+					inlined_count = inlined_count + 1;
+				}
 			}
 		}
 	}
-
-	putzstr("after inlining: \0");
-	irfunc_dump(fn);
-	return inline_count;
+	return inlined_count;
 };

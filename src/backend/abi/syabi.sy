@@ -17,6 +17,11 @@ _chunkhelper_append : func(chunks : abi_chunk mut? mut?, count : u64 mut?, cap :
 	[count] = [count] + 1;
 };
 
+abi_call_alignment_syabi : func(-> u64)
+{
+	return 1;
+};
+
 abi_chunk_tys_syabi : func(tys : ty?, tys_count : u64, out_chunks : abi_chunk mut? mut?, out_chunks_count : u64 mut?, ar : arena mut? ->)
 {
 	[out_chunks] = zero;

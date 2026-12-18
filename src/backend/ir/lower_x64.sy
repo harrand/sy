@@ -406,7 +406,6 @@ irfunc_abi_caller_saved_x64 : func(fn : irfunc mut?, fnx64 : x64func mut?, state
 				already_added = true;
 			}
 		}
-		// if their value is the nonvolatile, or they are assigned a hwreg of id matching the one we saved, then we need to add it.
 	}
 };
 
@@ -427,6 +426,60 @@ ir_lower_handle_unallowed_first_memory_operand : func(inst : x64inst mut?, inst_
 	ir_lower_x64_generic_move(ref intermediate, ref tmp);
 	x64_position_after_inst(inst_id + 1);
 	ir_lower_x64_generic_move(ref tmp, ref intermediate);
+};
+
+ir_lower_push_rsp_alignment : func(nonvol : x64val mut?, align_amt : u64 ->)
+{
+	// rsp needs to be aligned to 'align_amt' and we have absolutely no idea what it currently is.
+	// we need a scratch register to use (passed in via 'nonvol') that is guaranteed to be stable between the push/pop alignment
+	// alignment of 0 or 1 is a noop so we just early-out.
+	if(align_amt <= 1)
+	{
+		return;
+	}
+	rsp : x64val mut;
+	rsp.tag = x64val_tag.reg;
+	[x64val_reg_get_reg(ref rsp)] = x64_reg.rsp;
+	[x64val_reg_get_size(ref rsp)] = 64;
+
+	align_imm_neg : x64val mut;
+	align_imm_neg.tag = x64val_tag.imm;
+	[x64val_imm_get_size(ref align_imm_neg)] = 32;
+	[x64val_imm_get_s64(ref align_imm_neg)] = -align_amt@s64;
+
+	align_imm_dec : x64val mut;
+	align_imm_dec.tag = x64val_tag.imm;
+	[x64val_imm_get_size(ref align_imm_dec)] = 32;
+	[x64val_imm_get_u64(ref align_imm_dec)] = align_amt - 1;
+
+	// push nonvol
+	// mov nonvol, rsp
+	// add rsp, align-1
+	// and rsp, -align
+	x64_push(nonvol);
+	x64_mov(nonvol, ref rsp);
+	x64_add(ref rsp, ref align_imm_dec);
+	x64_and(ref rsp, ref align_imm_neg);
+
+	// rsp is now aligned :)
+};
+
+ir_lower_pop_rsp_alignment : func(nonvol : x64val mut?, align_amt : u64 ->)
+{
+	// again, if our alignment is trivial, then we noop.
+	if(align_amt <= 1)
+	{
+		return;
+	}
+	rsp : x64val mut;
+	rsp.tag = x64val_tag.reg;
+	[x64val_reg_get_reg(ref rsp)] = x64_reg.rsp;
+	[x64val_reg_get_size(ref rsp)] = 64;
+
+	// mov rsp, nonvol
+	// pop nonvol
+	x64_mov(ref rsp, nonvol);
+	x64_pop(nonvol);
 };
 
 ir_lower_handle_double_memory_operand : func(inst : x64inst mut?, inst_id : u64 ->)
@@ -2288,6 +2341,8 @@ irinst_lower_x64_call : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst m
 		the_abi = abi_tag.sysv;
 	}
 
+	call_align ::= abi_call_alignment(the_abi);
+
 	abi_begin ::= abi_param_registers_begin_x64(the_abi);
 	abi_count ::= abi_param_registers_count_x64(the_abi);
 	abi_fp_begin ::= abi_param_fp_registers_begin_x64(the_abi);
@@ -2347,8 +2402,9 @@ irinst_lower_x64_call : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst m
 		x64_custom_clobber(abi_volatile_fp_begin # i);
 	}
 
+	ir_lower_push_rsp_alignment(abi_nonvolatile_registers_begin_x64(the_abi), call_align);
 	x64_call(ref callee);
-
+	ir_lower_pop_rsp_alignment(abi_nonvolatile_registers_begin_x64(the_abi), call_align);
 
 	retbegin ::= ir_call_get_returns(inst);
 	retcount ::= ir_call_get_returns_count(inst)@u64;
