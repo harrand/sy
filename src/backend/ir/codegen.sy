@@ -21,7 +21,10 @@ codegen_ir : func(->)
 	{
 		codegen_ir_funcdef(prog.global_scope.funcs # i);
 	}
+};
 
+ir_dump_if_necessary : func(->)
+{
 	if(args_should_dump_ir())
 	{
 		if(args_has_irdump_specific())

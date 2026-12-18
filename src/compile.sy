@@ -27,6 +27,8 @@ compile : func(->)
 	compile_timings.optimise_ir = t - old;
 	old = t;
 
+	ir_dump_if_necessary();
+
 	ir_lower_x64();
 	t = nanotime();
 	compile_timings.assembly = t - old;

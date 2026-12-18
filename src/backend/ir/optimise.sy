@@ -191,6 +191,7 @@ irfunc_should_inline_call : func(fn : irfunc mut?, blk : irblk mut?, inst : irin
 	// todo: calculate heuristic
 	callee_idx ::= irval_fnref_get_idx(callee);
 
+	// note: if this returns true, then this call instruction will be inlined.
 	return false;
 };
 
