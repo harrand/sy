@@ -191,29 +191,29 @@ linux_openat : func(dirfd : s32 weak, filename : u8?, flags : s32 weak, mode : s
 	return syscall4(257, dirfd, filename, flags, mode)@s32@linux_errno;
 };
 
-linux_mkdirat : func(dirfd : s32 weak, pathname : u8?, mode : s32 weak -> s32)
+linux_mkdirat : func(dirfd : s32 weak, pathname : u8?, mode : s32 weak -> linux_errno)
 {
-	return syscall3(258, dirfd, pathname, mode);
+	return syscall3(258, dirfd, pathname, mode)@s32@linux_errno;
 };
 
-linux_close : func(fd : s32 -> s32)
+linux_close : func(fd : s32 -> linux_errno)
 {
-	return syscall1(3, fd);
+	return syscall1(3, fd)@s32@linux_errno;
 };
 
-linux_stat : func(path : u8?, statbuf : linux_stat_t mut? -> s32)
+linux_stat : func(path : u8?, statbuf : linux_stat_t mut? -> linux_errno)
 {
-	return syscall2(4, path, statbuf);
+	return syscall2(4, path, statbuf)@s32@linux_errno;
 };
 
-linux_dup2 : func(oldfd : s32, newfd : s32 -> s32)
+linux_dup2 : func(oldfd : s32, newfd : s32 -> linux_errno)
 {
-	return syscall2(33, oldfd, newfd);
+	return syscall2(33, oldfd, newfd)@s32@linux_errno;
 };
 
-linux_fstatat : func(dirfd : s32, filename : u8?, statbuf : linux_stat_t mut?, flag : s32 -> s32)
+linux_fstatat : func(dirfd : s32, filename : u8?, statbuf : linux_stat_t mut?, flag : s32 -> linux_errno)
 {
-	return syscall4(262, dirfd, filename, statbuf, flag);
+	return syscall4(262, dirfd, filename, statbuf, flag)@s32@linux_errno;
 };
 
 linux_fork : func(-> s32)
@@ -221,14 +221,14 @@ linux_fork : func(-> s32)
 	return syscall0(57);
 };
 
-linux_execve : func(filename : u8?, argv : u8??, envp : u8?? -> s32)
+linux_execve : func(filename : u8?, argv : u8??, envp : u8?? -> linux_errno)
 {
-	return syscall3(59, filename, argv, envp);
+	return syscall3(59, filename, argv, envp)@s32@linux_errno;
 };
 
-linux_execveat : func(dirfd : s32, filename : u8?, argv : u8??, envp : u8??, flags : s32 -> s32)
+linux_execveat : func(dirfd : s32, filename : u8?, argv : u8??, envp : u8??, flags : s32 -> linux_errno)
 {
-	return syscall5(322, dirfd, filename, argv, envp, flags);
+	return syscall5(322, dirfd, filename, argv, envp, flags)@s32@linux_errno;
 };
 
 linux_exit : func(code : s32 weak ->)
@@ -237,9 +237,9 @@ linux_exit : func(code : s32 weak ->)
 	return;
 };
 
-linux_wait4 : func(pid : s32, stat_addr : s32 mut?, options : s32, rusage : v0 mut? -> s32)
+linux_wait4 : func(pid : s32, stat_addr : s32 mut?, options : s32, rusage : v0 mut? -> linux_errno)
 {
-	return syscall4(61, pid, stat_addr, options, rusage);
+	return syscall4(61, pid, stat_addr, options, rusage)@s32@linux_errno;
 };
 
 PROT : enum(s32)
@@ -263,14 +263,14 @@ linux_mmap : func(addr : v0? weak, length : u64, prot : PROT, flags : MAP, fd : 
 	return syscall6(9, addr@u64, length, prot@s32, flags@s32, fd, offset)@u64;
 };
 
-linux_munmap : func(addr : v0? weak, length : u64 -> s32)
+linux_munmap : func(addr : v0? weak, length : u64 -> linux_errno)
 {
-	return syscall2(11, addr@u64, length);
+	return syscall2(11, addr@u64, length)@s32@linux_errno;
 };
 
-linux_mprotect : func(addr : v0? weak, size : u64, prot : PROT -> s32)
+linux_mprotect : func(addr : v0? weak, size : u64, prot : PROT -> linux_errno)
 {
-	return syscall3(10, addr@u64, size, prot@s32);
+	return syscall3(10, addr@u64, size, prot@s32)@s32@linux_errno;
 };
 
 linux_getdents : func(fd : s32, dirents : linux_dirent mut?, count : u32 -> s64)
@@ -278,14 +278,14 @@ linux_getdents : func(fd : s32, dirents : linux_dirent mut?, count : u32 -> s64)
 	return syscall3(78, fd, dirents, count);
 };
 
-linux_clock_gettime : func(clk_id : s32, tp : linux_timespec mut? -> s32)
+linux_clock_gettime : func(clk_id : s32, tp : linux_timespec mut? -> linux_errno)
 {
-	return syscall2(228, clk_id, tp);
+	return syscall2(228, clk_id, tp)@s32@linux_errno;
 };
 
-linux_arch_prctl : func(op : s32, addr : v0? -> s32)
+linux_arch_prctl : func(op : s32, addr : v0? -> linux_errno)
 {
-	return syscall2(158, op, addr);
+	return syscall2(158, op, addr)@s32@linux_errno;
 };
 
 linux_timespec : struct
