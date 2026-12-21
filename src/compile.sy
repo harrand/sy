@@ -2,6 +2,17 @@ compile : func(->)
 {
 	// if our build file path has a parent path, e.g 'foo/a.sy' then we want to be relative to 'foo' not just cwd
 	the_path : path mut := args.build_file;
+	if(the_path == zero)
+	{
+		if(!args.printed_usage)
+		{
+			err_begin();
+			putzstr("no build file provided\n\0");
+			print_usage();
+			err_end();
+		}
+		return;
+	}
 	rel ::= path_get_parent(the_path, file.cwd, ref the_path, scratch_arena);
 	add_build_file(the_path, args.target.data, args.target.len, rel);
 
