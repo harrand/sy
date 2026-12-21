@@ -75,6 +75,15 @@ putfloat : func(f : f64 ->)
 	putuint(decimal_part);
 };
 
+puterr : func(e : err ->)
+{
+	putzstr([err_names # e@s64]);
+	putzstr(": \0");
+	putzstr([err_descriptions # e@s64]);
+	putchar('\n');
+};
+
+
 putcol : enum
 {
 	.reset := 0;

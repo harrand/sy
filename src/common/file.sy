@@ -197,7 +197,12 @@ path_open : func(p : path, relative_to : file, access : file_access, flags : pat
 			flagbits = flagbits & (~path_open_flag.create_if_notfound@s64);
 		}
 	}
-	return linux_openat(linux_dirfd, path2zstr(p), access_flags | flagbits, mode)@s64@file;
+	errno ::= linux_openat(linux_dirfd, path2zstr(p), access_flags | flagbits, mode);
+	if(errno@s32 >= 0)
+	{
+		return errno@s32@s64@file;
+	}
+	return file_from_error(linux_errno2err(errno));
 };
 
 // given a directory file descriptor, iterate over all files in the directory (non-recursively) and invoke the callback for each filename (and I will pass back the userdata you provide me)
@@ -254,6 +259,11 @@ file_close : func(f : file -> err)
 file_get_error : func(f : file -> err)
 {
 	return -(f@s64)@err;
+};
+
+file_from_error : func(e : err -> file)
+{
+	return -(e@s64)@file;
 };
 
 // returns true if the file is valid (i.e successfully opened). if false, you can get an error code via file_get_error.

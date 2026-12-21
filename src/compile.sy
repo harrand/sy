@@ -246,12 +246,12 @@ write_output_x64 : func(->)
 	if(!file_is_valid(output_dir))
 	{
 		err_begin();
-		putzstr("failed to open output directory \0");
+		putzstr("open of output directory \0");
 		putchar('"');
-		putzstr(out_dirname);
+		putzstr(out_name);
 		putchar('"');
-		putzstr(": error code \0");
-		putsint(file_get_error(output_dir)@s64);
+		putzstr(" for writing failed due to \0");
+		puterr(file_get_error(output_dir));
 		err_end();
 	}
 
@@ -260,12 +260,12 @@ write_output_x64 : func(->)
 	if(!file_is_valid(f))
 	{
 		err_begin();
-		putzstr("failed to open output file \0");
+		putzstr("open of output file \0");
 		putchar('"');
 		putzstr(out_name);
 		putchar('"');
-		putzstr(" for writing: error code \0");
-		putsint(file_get_error(f)@s64);
+		putzstr(" for writing failed due to \0");
+		puterr(file_get_error(f));
 		err_end();
 	}
 

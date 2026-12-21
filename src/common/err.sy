@@ -1,8 +1,181 @@
 err : enum
 {
+	.none := 0;
 	.unknown := 1;
 	.badparam := 2;
 	.noperm := 3;
 	.notfound := 4;
 	.notenough := 5;
+	.toomany := 6;
+	.badio := 7;
+};
+
+err_names ::= u8?[countof err]
+{
+	.0 := "<no error>\0";
+	.1 := "err.unknown\0";
+	.2 := "err.badparam\0";
+	.3 := "err.noperm\0";
+	.4 := "err.notfound\0";
+	.5 := "err.notenough\0";
+	.6 := "err.toomany\0";
+	.7 := "err.badio\0";
+};
+
+err_descriptions ::= u8?[countof err]
+{
+	.0 := "No error occurred.\0";
+	.1 := "An unknown error occurred.\0";
+	.2 := "A parameter was malformed in some way.\0";
+	.3 := "Operation not allowed due to lacking permissions/privileges.\0";
+	.4 := "The thing in question could not be found.\0";
+	.5 := "Did not have enough resources/time to fully complete the operation.\0";
+	.6 := "You provided too many arguments, or you have created too many resources.\0";
+	.7 := "An IO-related interruption/race occurred which has prevented the operation from succeeding.\0";
+};
+
+linux_errno2err_tbl ::= err[countof linux_errno]
+{
+	.0 := err.noperm;
+	.1 := err.notfound;
+	.2 := err.notfound;
+	.3 := err.notenough;
+	.4 := err.badio;
+	.5 := err.notfound;
+	.6 := err.toomany;
+	.7 := err.badparam;
+	.8 := err.badparam;
+	.9 := err.unknown;
+	.10 := err.notenough;
+	.11 := err.notenough;
+	.12 := err.noperm;
+	.13 := err.badparam;
+	.14 := err.unknown;
+	.15 := err.badio;
+	.16 := err.unknown;
+	.17 := err.unknown;
+	.18 := err.notfound;
+	.19 := err.badparam;
+	.20 := err.badparam;
+	.21 := err.badparam;
+	.22 := err.toomany;
+	.23 := err.toomany;
+	.24 := err.unknown;
+	.25 := err.badio;
+	.26 := err.toomany;
+	.27 := err.notenough;
+	.28 := err.badparam;
+	.29 := err.noperm;
+	.30 := err.toomany;
+	.31 := err.badio;
+	.32 := err.unknown;
+	.33 := err.unknown;
+	.34 := err.unknown;
+	.35 := err.unknown;
+	.36 := err.unknown;
+	.37 := err.unknown;
+	.38 := err.unknown;
+	.39 := err.unknown;
+	.40 := err.unknown;
+	.41 := err.unknown;
+	.42 := err.unknown;
+	.43 := err.unknown;
+	.44 := err.unknown;
+	.45 := err.unknown;
+	.46 := err.unknown;
+	.47 := err.unknown;
+	.48 := err.unknown;
+	.49 := err.unknown;
+	.50 := err.unknown;
+	.51 := err.unknown;
+	.52 := err.unknown;
+	.53 := err.unknown;
+	.54 := err.unknown;
+	.55 := err.unknown;
+	.56 := err.unknown;
+	.57 := err.unknown;
+	.58 := err.unknown;
+	.59 := err.unknown;
+	.60 := err.unknown;
+	.61 := err.unknown;
+	.62 := err.unknown;
+	.63 := err.unknown;
+	.64 := err.unknown;
+	.65 := err.unknown;
+	.66 := err.unknown;
+	.67 := err.unknown;
+	.68 := err.unknown;
+	.69 := err.unknown;
+	.70 := err.unknown;
+	.71 := err.unknown;
+	.72 := err.unknown;
+	.73 := err.unknown;
+	.74 := err.unknown;
+	.75 := err.unknown;
+	.76 := err.unknown;
+	.77 := err.unknown;
+	.78 := err.unknown;
+	.79 := err.unknown;
+	.80 := err.unknown;
+	.81 := err.unknown;
+	.82 := err.unknown;
+	.83 := err.unknown;
+	.84 := err.unknown;
+	.85 := err.unknown;
+	.86 := err.unknown;
+	.87 := err.unknown;
+	.88 := err.unknown;
+	.89 := err.unknown;
+	.90 := err.unknown;
+	.91 := err.unknown;
+	.92 := err.unknown;
+	.93 := err.unknown;
+	.94 := err.unknown;
+	.95 := err.unknown;
+	.96 := err.unknown;
+	.97 := err.unknown;
+	.98 := err.unknown;
+	.99 := err.unknown;
+	.100 := err.unknown;
+	.101 := err.unknown;
+	.102 := err.unknown;
+	.103 := err.unknown;
+	.104 := err.unknown;
+	.105 := err.unknown;
+	.106 := err.unknown;
+	.107 := err.unknown;
+	.108 := err.unknown;
+	.109 := err.unknown;
+	.110 := err.unknown;
+	.111 := err.unknown;
+	.112 := err.unknown;
+	.113 := err.unknown;
+	.114 := err.unknown;
+	.115 := err.unknown;
+	.116 := err.unknown;
+	.117 := err.unknown;
+	.118 := err.unknown;
+	.119 := err.unknown;
+	.120 := err.unknown;
+	.121 := err.unknown;
+	.122 := err.unknown;
+	.123 := err.unknown;
+	.124 := err.unknown;
+	.125 := err.unknown;
+	.126 := err.unknown;
+	.127 := err.unknown;
+	.128 := err.unknown;
+	.129 := err.unknown;
+	.130 := err.unknown;
+	.131 := err.unknown;
+	.132 := err.unknown;
+};
+
+linux_errno2err : func(errno : linux_errno -> err)
+{
+	if(errno@s32 >= 0)
+	{
+		return zero;
+	}
+	return [linux_errno2err_tbl # -(errno@s32 + 1)];
 };
