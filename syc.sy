@@ -1,8 +1,6 @@
-== build ==
+== default ==
 {
-	$add_source_directory_recursive("src");
-	$output_name("syc_out");
-	$define(is_debug);
+	debug();
 };
 
 == debug ==
@@ -21,9 +19,11 @@
 	build();
 };
 
-== default ==
+== build ==
 {
-	debug();
+	$add_source_directory_recursive("src");
+	$output_name("syc_out");
+	$define(is_debug);
 };
 
 $bare $entrypoint

@@ -1518,17 +1518,13 @@ ast_dump_expr_literal_floating_point : func(n : ast mut?, src : u8?, src_len : u
 ast_dump_expr_literal_char : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("char \0");
-	putzstr("'\0");
-	putchar([ast_literal_get_char(n)]);
-	putzstr("'\0");
+	putchars(src # n.src_beg, (n.src_end - n.src_beg)@u64);
 };
 
 ast_dump_expr_literal_string : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	putzstr("string \0");
-	putchar('"');
-	putchars([ast_literal_get_string(n)], [ast_literal_get_string_len(n)]);
-	putchar('"');
+	putchars(src # n.src_beg, (n.src_end - n.src_beg)@u64);
 };
 
 ast_dump_expr_literal_boolean : func(n : ast mut?, src : u8?, src_len : u64 ->)
