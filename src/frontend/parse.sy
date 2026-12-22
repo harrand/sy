@@ -87,7 +87,7 @@ parse : func(s : source, toks : token_buffer mut? ->)
 	{
 		if(args_has_astdump_specific())
 		{
-			path_zstr ::= path2zstr(parse_state.src.path);
+			path_zstr ::= parse_state.src.path@u8?;
 			if(streql(args.ast_dump_specific.data, args.ast_dump_specific.len, path_zstr, zstrlen(path_zstr)))
 			{
 				putchar('\n');

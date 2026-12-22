@@ -171,7 +171,7 @@ handle_arg : func(arg : u8??, dst : u64 -> u64)
 		putchar('"');
 		err_end();
 	}
-	args.build_file = zstr2path([arg]);
+	args.build_file = [arg]@path;
 	return 0;
 };
 

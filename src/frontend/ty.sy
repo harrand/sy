@@ -982,14 +982,30 @@ ty_converts_to : func(from : ty, to : ty -> tyconv)
 	}
 
 	// enum -> underlying
-	if(ty_is_enumeration(from) && (ty_strip(to) == ty_strip(from_underlying)) && either_is_weak)
+	if(ty_is_enumeration(from) && either_is_weak)
 	{
-		return tyconv.enum2underlying;
+		if(ty_strip(to) == ty_strip(from_underlying))
+		{
+			return tyconv.enum2underlying;
+		}
+		// if the underlying has the 'weak' qualifier, then a 'transitively-convertible' underlying conversion will be accepted
+		if(ty_is_weak(from_underlying) && tyconv_is_valid(ty_converts_to(from_underlying, to)))
+		{
+			return tyconv.enum2underlying;
+		}
 	}
 	// underlying -> enum
-	if((ty_strip(from) == ty_strip(to_underlying)) && ty_is_enumeration(to) && either_is_weak)
+	if(ty_is_enumeration(to) && either_is_weak)
 	{
-		return tyconv.underlying2enum;
+		if(ty_strip(from) == ty_strip(to_underlying))
+		{
+			return tyconv.underlying2enum;
+		}
+		// if the underlying has the 'weak' qualifier, then a 'transitively-convertible' underlying conversion will be accepted
+		if(ty_is_weak(to_underlying) && tyconv_is_valid(ty_converts_to(from, to_underlying)))
+		{
+			return tyconv.underlying2enum;
+		}
 	}
 
 	// pointer -> u64

@@ -241,7 +241,7 @@ write_output_x64 : func(->)
 
 	out_dirname ::= sstr2zstr(prog.output_dir.data, prog.output_dir.len, global_arena);
 	out_name ::= sstr2zstr(prog.output_name.data, prog.output_name.len, global_arena);
-	output_dir ::= path_open(zstr2path(out_dirname), file.cwd, file_access.directory, path_open_flag.create_if_notfound);
+	output_dir ::= path_open(out_dirname@path, file.cwd, file_access.directory, path_open_flag.create_if_notfound);
 
 	if(!file_is_valid(output_dir))
 	{
@@ -255,7 +255,7 @@ write_output_x64 : func(->)
 		err_end();
 	}
 
-	f ::= path_open(zstr2path(out_name), output_dir, file_access.write, path_open_flag.truncate | path_open_flag.create_if_notfound | path_open_flag.create_executable);
+	f ::= path_open(out_name@path, output_dir, file_access.write, path_open_flag.truncate | path_open_flag.create_if_notfound | path_open_flag.create_executable);
 
 	if(!file_is_valid(f))
 	{
@@ -340,7 +340,7 @@ write_output_x64 : func(->)
 add_build_file : func(p : path, target : u8?, target_len : u64, rel : file ->)
 {
 	putchar('\r');
-	putzstr(path2zstr(p));
+	putzstr(p@u8?);
 	putzstr("...\0");
 
 	src ::= add_source_file(p, rel, false);
@@ -351,7 +351,7 @@ add_build_file : func(p : path, target : u8?, target_len : u64, rel : file ->)
 	{
 		err_begin();
 		putzstr("build file '\0");
-		putzstr(path2zstr(p));
+		putzstr(p@u8?);
 		putzstr("' has no build-region named '\0");
 		putchars(target, target_len);
 		putzstr("'\n\0");
@@ -376,7 +376,7 @@ add_source_file : func(p : path, rel : file, do_treewalk_implicitly : bool -> so
 		err_begin();
 		putzstr("file \0");
 		putchar('"');
-		putzstr(path2zstr(p));
+		putzstr(p@u8?);
 		putchar('"');
 		putzstr(" open failed with error code \0");
 		putsint(staterr@s64);
@@ -387,7 +387,7 @@ add_source_file : func(p : path, rel : file, do_treewalk_implicitly : bool -> so
 		err_begin();
 		putzstr("file \0");
 		putchar('"');
-		putzstr(path2zstr(p));
+		putzstr(p@u8?);
 		putchar('"');
 		putzstr(" could not be found\0");
 		err_end();

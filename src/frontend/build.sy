@@ -353,7 +353,7 @@ execute_build_builtin_add_source_file : func(param : val mut?, rel : file ->)
 	path_len : u64 mut;
 	build_must_get_string_literal(param, ref path_data, ref path_len);
 	path_zstr ::= sstr2zstr(path_data, path_len, global_arena);
-	add_source_file(zstr2path(path_zstr), rel, true);
+	add_source_file(path_zstr@path, rel, true);
 };
 
 execute_build_builtin_add_build_file : func(params : val mut?, params_count : u64, rel : file ->)
@@ -362,7 +362,7 @@ execute_build_builtin_add_build_file : func(params : val mut?, params_count : u6
 	path_len : u64 mut;
 	build_must_get_string_literal(params # 0, ref path_data, ref path_len);
 	path_zstr ::= sstr2zstr(path_data, path_len, global_arena);
-	the_path : path mut := zstr2path(path_zstr);
+	the_path : path mut := path_zstr@path;
 
 	// if the path contains a parent path, then we actually want that to be the relative path of the add_build_file, not our rel
 	actual_rel ::= path_get_parent(the_path, rel, ref the_path, scratch_arena);
@@ -380,7 +380,7 @@ execute_build_builtin_add_source_directory : func(param : val mut?, rel : file -
 	build_must_get_string_literal(param, ref path_data, ref path_len);
 	path_zstr ::= sstr2zstr(path_data, path_len, global_arena);
 
-	dir ::= path_open(zstr2path(path_zstr), file.cwd, file_access.read, zero);
+	dir ::= path_open(path_zstr@path, file.cwd, file_access.read, zero);
 	directory_iterate(dir, build_builtin_add_source_directory_callback, rel@s64@u64);
 	file_close(dir);
 };
@@ -398,7 +398,7 @@ execute_build_builtin_add_source_directory_recursive : func(param : val mut?, re
 	path_len : u64 mut;
 	build_must_get_string_literal(param, ref path_data, ref path_len);
 	path_zstr ::= sstr2zstr(path_data, path_len, global_arena);
-	dir ::= path_open(zstr2path(path_zstr), rel, file_access.read, zero);
+	dir ::= path_open(path_zstr@path, rel, file_access.read, zero);
 	directory_iterate(dir, build_builtin_add_source_directory_recursive_callback, dir@s64@u64);
 	file_close(dir);
 };
@@ -428,7 +428,7 @@ build_builtin_add_source_directory_recursive_callback : func(child_path : path, 
 		err_begin();
 		putzstr("within add_source_directory_recursive, failed to stat \0");
 		putchar('"');
-		putzstr(path2zstr(child_path));
+		putzstr(child_path@u8?);
 		putchar('"');
 		putzstr(": error code \0");
 		putsint(err@s64);

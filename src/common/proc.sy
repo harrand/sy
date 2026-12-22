@@ -14,7 +14,7 @@ proc_create : func(executable_name : path, relative_to : file, arg_zstrs : u8??,
 {
 	my_argv : u8? mut? := arena_alloc(ar, (args_count + 2) * sizeof u8?);
 	// make null-terminated argv and argv[0] is the executable name
-	[my_argv # 0] = path2zstr(executable_name);
+	[my_argv # 0] = executable_name@u8?;
 	// note: doing this loop manually might reproduce a miscompile.
 	memcopy(my_argv # 1, arg_zstrs # 0, args_count * sizeof u8?);
 	[my_argv # (args_count + 1)] = zero;
@@ -29,7 +29,7 @@ proc_create : func(executable_name : path, relative_to : file, arg_zstrs : u8??,
 	if(ret == 0)
 	{
 		// child
-		null_file ::= path_open(zstr2path("/dev/null\0"), file.none, file_access.write, zero);
+		null_file ::= path_open("/dev/null\0"@path, file.none, file_access.write, zero);
 		// handle stdout redirections
 		if(stdout == file.none)
 		{
@@ -78,7 +78,7 @@ proc_create : func(executable_name : path, relative_to : file, arg_zstrs : u8??,
 
 		// todo: respect flag.inherit_environment
 		file_close(null_file);
-		linux_execveat(linux_dirfd, path2zstr(executable_name), my_argv # 0, envp, 0);
+		linux_execveat(linux_dirfd, executable_name@u8?, my_argv # 0, envp, 0);
 		// if execve fails then control will reach this point on the child
 		// exit with an error
 		linux_exit(-1);

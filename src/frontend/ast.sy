@@ -1456,7 +1456,7 @@ ast_dump_root : func(n : ast mut?, src : u8?, src_len : u64 ->)
 	else
 	{
 		putzstr("root(\0");
-		putzstr(path2zstr(srcptr.path));
+		putzstr(srcptr.path@u8?);
 		putzstr(")\n\0");
 	}
 };

@@ -38,7 +38,7 @@ file_access : enum
 };
 
 // opaque handle representing a path to a file (in reality its a char-pointer underneath)
-path : enum(u8?)
+path : enum(u8? weak)
 {
 };
 
@@ -47,26 +47,26 @@ path : enum(u8?)
 // the arena is used for memory allocation
 path_combine : func(lhs : path, rhs : path, ar : arena mut? -> path)
 {
-	lhsz ::= path2zstr(lhs);
-	rhsz ::= path2zstr(rhs);
+	lhsz ::= lhs@u8?;
+	rhsz ::= rhs@u8?;
 	lhslen ::= zstrlen(lhsz);
 	if([lhsz # (lhslen - 1)] == '/')
 	{
 		// no need for a combinator
-		return zstr2path(zstrcombz(lhsz, rhsz, zero, ar));
+		return zstrcombz(lhsz, rhsz, zero, ar)@path;
 	}
-	return zstr2path(zstrcombz(lhsz, rhsz, '/', ar));
+	return zstrcombz(lhsz, rhsz, '/', ar)@path;
 };
 
 // deep-copy a path using the given arena. the result has the exact same contents.
 path_dupe : func(p : path, ar : arena mut? -> path)
 {
-	p_zstr ::= path2zstr(p);
+	p_zstr ::= p@u8?;
 	len ::= zstrlen(p_zstr);
 	ptr : u8 mut? := arena_alloc(ar, len + 1);
 	memcopy(ptr, p_zstr, len);
 	[p_zstr # len] = '\0';
-	return zstr2path(ptr);
+	return ptr@path;
 };
 
 // given a path, try to get the parent part of the path. return a file descriptor representing the parent directory (relative to the argument which can be file.cwd)
@@ -77,7 +77,7 @@ path_get_parent : func(p : path, relative_to : file, out_path : path mut?, ar : 
 {
 	// if the path contains a parent path, then make a new file descriptor for it relative to the param
 	// otherwise if theres no parent path, just return relative_to
-	path_zstr ::= path2zstr(p);
+	path_zstr ::= p@u8?;
 	len ::= zstrlen(path_zstr);
 
 	if(len == 0)
@@ -103,8 +103,8 @@ path_get_parent : func(p : path, relative_to : file, out_path : path mut?, ar : 
 		return relative_to;
 	}
 	parent_path_zstr ::= sstr2zstr(path_zstr, last_found_slash, ar);
-	[out_path] = zstr2path(path_zstr # (last_found_slash + 1));
-	parent_dir ::= path_open(zstr2path(parent_path_zstr), relative_to, file_access.directory, zero);
+	[out_path] = (path_zstr # (last_found_slash + 1))@path;
+	parent_dir ::= path_open(parent_path_zstr@path, relative_to, file_access.directory, zero);
 	return parent_dir;
 };
 
@@ -120,7 +120,7 @@ path_get_stats : func(p : path, out : file_stats mut?, relative_to : file -> err
 		linux_dirfd = -100; // AT_FDCWD
 	}
 
-	linux_err ::= linux_fstatat(linux_dirfd, path2zstr(p), ref linux_out, 0);
+	linux_err ::= linux_fstatat(linux_dirfd, p@u8?, ref linux_out, 0);
 	if(linux_err == linux_errno.ENOENT) // ENOENT
 	{
 		out.size = 0;
@@ -176,12 +176,12 @@ path_open : func(p : path, relative_to : file, access : file_access, flags : pat
 		if((flags & path_open_flag.create_if_notfound) != zero)
 		{
 			// make sure the directory exists.
-			linux_mkdirat(linux_dirfd, path2zstr(p), 0x1ff); // O777
+			linux_mkdirat(linux_dirfd, p@u8?, 0x1ff); // O777
 			// remove the O_CREAT in this case because it implies writing which is not allowed for directories
 			flagbits = flagbits & (~path_open_flag.create_if_notfound@s64);
 		}
 	}
-	errno ::= linux_openat(linux_dirfd, path2zstr(p), access_flags | flagbits, mode);
+	errno ::= linux_openat(linux_dirfd, p@u8?, access_flags | flagbits, mode);
 	if(errno@s32 >= 0)
 	{
 		return errno@s32@s64@file;
@@ -214,7 +214,7 @@ directory_iterate : func(dir : file, callback : func(p : path, usrdata : v0? wea
 			child_zstr ::= d.d_name # 0;
 			if([child_zstr # 0] != '.')
 			{
-				callback(zstr2path(child_zstr), usrdata);
+				callback(child_zstr@path, usrdata);
 				counter = counter + 1;
 			}
 			i = i + d.d_reclen@u64;
@@ -303,16 +303,4 @@ __linux_stat2file_stats : func(s : linux_stat_t?, out : file_stats mut? ->)
 	{
 		out.type = file_type.file;
 	}
-};
-
-// convert a zstr to a path
-zstr2path : func(zstr : u8? -> path)
-{
-	return zstr@path;
-};
-
-// convert a path to a zstr
-path2zstr : func(p : path -> u8?)
-{
-	return p@u8?;
 };

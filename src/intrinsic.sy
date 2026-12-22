@@ -190,7 +190,7 @@ val_from_node_expr_intrinsic_call_embed : func(ctx : source_context mut?, param_
 	filename_zstr ::= sstr2zstr([ast_literal_get_string(param_nodes # 0)], [ast_literal_get_string_len(param_nodes # 0)], scratch_arena);
 	
 	stats : file_stats mut;
-	staterr ::= path_get_stats(zstr2path(filename_zstr), ref stats, file.cwd);
+	staterr ::= path_get_stats(filename_zstr@path, ref stats, file.cwd);
 	if(staterr != zero)
 	{
 		err_begin();
@@ -214,7 +214,7 @@ val_from_node_expr_intrinsic_call_embed : func(ctx : source_context mut?, param_
 	}
 
 	ptr : u8 mut? := arena_alloc(global_arena, stats.size);
-	f : file := path_open(zstr2path(filename_zstr), file.cwd, file_access.read, zero);
+	f : file := path_open(filename_zstr@path, file.cwd, file_access.read, zero);
 	file_read(f, ptr, stats.size);
 	file_close(f);
 
