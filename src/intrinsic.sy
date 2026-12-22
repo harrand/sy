@@ -5,35 +5,54 @@ val_from_node_expr_intrinsic_call : func(ctx : source_context mut?, name : u8?, 
 	if(streql(name, name_len, "print", 5))
 	{
 		val_from_node_expr_intrinsic_call_print(ctx, param_nodes, param_count, out);
+		return;
 	}
 	if(streql(name, name_len, "message_begin", 13))
 	{
 		val_from_node_expr_intrinsic_call_message_begin(ctx, param_nodes, param_count, out);
+		return;
 	}
 	if(streql(name, name_len, "message_end", 11))
 	{
 		val_from_node_expr_intrinsic_call_message_end(ctx, param_nodes, param_count, out);
+		return;
 	}
 	if(streql(name, name_len, "warning_begin", 13))
 	{
 		val_from_node_expr_intrinsic_call_warning_begin(ctx, param_nodes, param_count, out);
+		return;
 	}
 	if(streql(name, name_len, "warning_end", 11))
 	{
 		val_from_node_expr_intrinsic_call_warning_end(ctx, param_nodes, param_count, out);
+		return;
 	}
 	if(streql(name, name_len, "error_begin", 11))
 	{
 		val_from_node_expr_intrinsic_call_error_begin(ctx, param_nodes, param_count, out);
+		return;
 	}
 	if(streql(name, name_len, "error_end", 9))
 	{
 		val_from_node_expr_intrinsic_call_error_end(ctx, param_nodes, param_count, out);
+		return;
 	}
 	if(streql(name, name_len, "embed", 5))
 	{
 		val_from_node_expr_intrinsic_call_embed(ctx, param_nodes, param_count, out);
+		return;
 	}
+	if(streql(name, name_len, "curfunc", 7))
+	{
+		val_from_node_expr_intrinsic_call_curfunc(ctx, param_nodes, param_count, out);
+		return;
+	}
+	err_begin();
+	putzstr("no known intrinsic named $\0");
+	putchars(name, name_len);
+	putzstr(" at \0");
+	putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
+	err_end();
 };
 
 val_from_node_expr_intrinsic_call_print : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
@@ -47,7 +66,34 @@ val_from_node_expr_intrinsic_call_print : func(ctx : source_context mut?, param_
 		putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
 		err_end();
 	}
-	putchars([ast_literal_get_string(param_nodes # 0)], [ast_literal_get_string_len(param_nodes # 0)]);
+	literal ::= param_nodes # 0;
+	if([ast_literal_get_tag(literal)] == ast_literal_tag.integer)
+	{
+		putsint([ast_literal_get_integer(literal)]);
+	}
+	if([ast_literal_get_tag(literal)] == ast_literal_tag.floating_point)
+	{
+		putfloat([ast_literal_get_floating_point(literal)]);
+	}
+	if([ast_literal_get_tag(literal)] == ast_literal_tag.char)
+	{
+		putchar([ast_literal_get_char(literal)]);
+	}
+	if([ast_literal_get_tag(literal)] == ast_literal_tag.string)
+	{
+		putchars([ast_literal_get_string(literal)], [ast_literal_get_string_len(literal)]);
+	}
+	if([ast_literal_get_tag(literal)] == ast_literal_tag.boolean)
+	{
+		if([ast_literal_get_bool(literal)])
+		{
+			putzstr("true\0");
+		}
+		else
+		{
+			putzstr("false\0");
+		}
+	}
 };
 
 val_from_node_expr_intrinsic_call_message_begin : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
@@ -195,6 +241,39 @@ val_from_node_expr_intrinsic_call_embed : func(ctx : source_context mut?, param_
 		cur_val.tag = val_tag.scalar;
 		cur_val.type = ty.u8;
 		irval_bimm([ptr # i], val_scalar_get_irval(cur_val));
+		[val_scalar_get_displacement(cur_val)] = 0;
+	}
+};
+
+val_from_node_expr_intrinsic_call_curfunc : func(ctx : source_context mut?, param_nodes : ast mut?, params_count : u64, out : val mut? ->)
+{
+	fn_node ::= ctx.parent_fn.node;
+	fn_name ::= [ast_function_get_name(fn_node)];
+	fn_name_len ::= [ast_function_get_name_len(fn_node)];
+
+	out.tag = val_tag.aggregate;
+	out.type = ty_make_array(ty.u8, fn_name_len, ty.qual_static);
+	member_vals : val mut? := arena_alloc(global_arena, fn_name_len * sizeof val);
+	the_chunks : abi_chunk mut? := arena_alloc(global_arena, fn_name_len * sizeof abi_chunk);
+	i : u64 mut;
+	for(i = 0; i < fn_name_len; i = i + 1)
+	{
+		chunkptr ::= the_chunks # i;
+		chunkptr.tag = abi_chunk_tag.nonfp;
+		chunkptr.src_idx_begin = 0;
+		chunkptr.src_idx_end = 0;
+		chunkptr.src_byte_offset = i;
+		chunkptr.sz = 1;
+	}
+	[val_aggregate_get_members(out)] = member_vals;
+	[val_aggregate_get_chunks(out)] = the_chunks;
+	[val_aggregate_get_members_count(out)] = fn_name_len;
+	for(i = 0; i < fn_name_len; i = i + 1)
+	{
+		cur_val ::= member_vals # i;
+		cur_val.tag = val_tag.scalar;
+		cur_val.type = ty.u8;
+		irval_bimm([fn_name # i], val_scalar_get_irval(cur_val));
 		[val_scalar_get_displacement(cur_val)] = 0;
 	}
 };
