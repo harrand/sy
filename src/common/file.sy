@@ -38,7 +38,7 @@ file_access : enum
 };
 
 // opaque handle representing a path to a file (in reality its a char-pointer underneath)
-path : enum
+path : enum(u8?)
 {
 };
 
@@ -308,11 +308,11 @@ __linux_stat2file_stats : func(s : linux_stat_t?, out : file_stats mut? ->)
 // convert a zstr to a path
 zstr2path : func(zstr : u8? -> path)
 {
-	return zstr@u64@s64@path;
+	return zstr@path;
 };
 
 // convert a path to a zstr
 path2zstr : func(p : path -> u8?)
 {
-	return p@s64@u64@u8?;
+	return p@u8?;
 };
