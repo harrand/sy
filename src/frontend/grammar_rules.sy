@@ -1137,9 +1137,19 @@ rule_exprx_tokenx_exprx2biop : func(nodes : ast mut?, nodes_count : u64, out_res
 	toknode ::= nodes # 1;
 	rhsnode ::= nodes # 2;
 
-	our_biop_tag ::= token_tag2biop_tag([ast_token_get_tag(toknode)]);
+	toktag ::= [ast_token_get_tag(toknode)];
+	our_biop_tag ::= token_tag2biop_tag(toktag);
 	our_precedence ::= [ast_biop_default_precedence # our_biop_tag@s64];
 	lhs_biop_tag ::= [ast_biop_get_tag(lhsnode)];
+	if(our_biop_tag == ~0@ast_biop_tag)
+	{
+		err_begin();
+		putzstr("token \0");
+		putzstr([token_tag_names # toktag@s64]);
+		putzstr(" is not a valid binary operator at \0");
+		putsrc(parse_state.s, toknode.src_beg@u64, toknode.src_end@u64, putcol.red_underline);
+		err_end();
+	}
 	lhs_precedence : u64 mut := 0;
 
 	if(ast_is_expr(lhsnode, ast_expr_tag.biop))
