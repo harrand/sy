@@ -42,6 +42,109 @@ path : enum(u8? weak)
 {
 };
 
+env_find : func(env : u8??, find_key_zstr : u8? -> u8?)
+{
+	if(env == zero)
+	{
+		// fuck.
+		return zero;
+	}
+	find_key_zstrlen ::= zstrlen(find_key_zstr);
+	ptr : u8?? mut := env;
+	i : u64 mut;
+	while([ptr] != zero)
+	{
+		str ::= [ptr];
+		// find '='
+		len ::= zstrlen(str);
+		findloc : u64 mut := ~0;
+		for(i = 0; i < len; i = i + 1)
+		{
+			if([str # i] == '=')
+			{
+				// key = str[0..i-1]
+				key ::= str;
+				key_len ::= i;
+				// value = str[i+1..len]
+				value ::= str # (i + 1);
+				value_len ::= len - (i + 1);
+				if(streql(key, key_len, find_key_zstr, find_key_zstrlen))
+				{
+					return value;
+				}
+			}
+		}
+		ptr = ptr # 1;
+	}
+	return zero;
+};
+
+char_breaks_envvar_name : func(ch : u8 -> bool)
+{
+	return (ch == ' ') || ((ch >= '0') && (ch <= '9')) || (ch == '/');
+};
+
+path_expand : func(in : path, ar : arena mut?, env : u8?? -> path)
+{
+	home ::= env_find(env, "HOME\0");
+	home_len : u64 mut := 0;
+	if(home != zero)
+	{
+		home_len = zstrlen(home);
+	}
+
+	data ::= in@u8?;
+	len ::= zstrlen(data);
+	i : u64 mut;
+	j : u64 mut;
+
+	result : u8? mut := "\0";
+	offset : u64 mut := 0;
+	for(i = 0; i < len; i = i + 1)
+	{
+		ch ::= [data # i];
+		if(ch == '~')
+		{
+			result = sstrcombz(result, zstrlen(result), home, home_len, zero, ar);
+		}
+		else
+		{
+			if(ch == '$')
+			{
+				// the chars after this until the next whitespace (or end of the string) are to be considered an env key
+				env_key ::= data # (i + 1);
+				for(j = i + 1; (j < len) && !char_breaks_envvar_name([data # j]); j = j + 1)
+				{
+				}
+				env_key_len ::= j - (i + 1);
+				putzstr("env_key: \0");
+				putchars(env_key, env_key_len);
+				env_val ::= env_find(env, sstr2zstr(env_key, env_key_len, ar));
+				result = sstrcombz(result, zstrlen(result), env_val, zstrlen(env_val), zero, ar);
+				i = i + env_key_len;
+			}
+			else
+			{
+				// append the char to result. simples.
+				result = sstrcombz(result, zstrlen(result), zero, zero, ch, ar);
+			}
+		}
+	}
+	putchar('\n');
+	putchar('\n');
+	putzstr("expansion of \0");
+	putchar('"');
+	putzstr(data);
+	putchar('"');
+	putzstr(" yielded \0");
+	putchar('"');
+	putzstr(result);
+	putchar('"');
+	putchar('\n');
+	putchar('\n');
+	return result@path;
+};
+
 // given a parent path and a child path, combine them to make one singular path
 // e.g: path_combine("/usr/lib"path, "foo.txt"path) => "/usr/lib/foo.txt"path
 // the arena is used for memory allocation

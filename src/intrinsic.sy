@@ -187,7 +187,7 @@ val_from_node_expr_intrinsic_call_embed : func(ctx : source_context mut?, param_
 {
 	// yields a value of type u8[N], where N is the number of bytes in the file, and the data contains the file data itself
 	// the value set to out is a properly-typed aggregate, which means it is suitable as an initialiser for a global variable, or local variable, or even as an rvalue (and the parts you dont use will be optimised away in the latter case!)
-	filename_zstr ::= sstr2zstr([ast_literal_get_string(param_nodes # 0)], [ast_literal_get_string_len(param_nodes # 0)], scratch_arena);
+	filename_zstr ::= zstrdup(path_expand(sstr2zstr([ast_literal_get_string(param_nodes # 0)], [ast_literal_get_string_len(param_nodes # 0)], scratch_arena)@path, scratch_arena, envp)@u8?, global_arena);
 	
 	stats : file_stats mut;
 	staterr ::= path_get_stats(filename_zstr@path, ref stats, file.cwd);

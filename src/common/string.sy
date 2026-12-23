@@ -101,6 +101,39 @@ streql : func(lhs : u8?, lhs_len : u64, rhs : u8?, rhs_len : u64 -> bool)
 	return true;
 };
 
+sstrcomb : func(lhs : u8?, lhs_len : u64, rhs : u8?, rhs_len : u64, combinator : u8, ar : arena mut? -> sstr)
+{
+	comblen : u64 mut := (combinator != 0)@u64;
+	ret_len ::= lhs_len + comblen + rhs_len;
+	ret : u8 mut? := arena_alloc(ar, ret_len);
+	memcopy(ret # 0, lhs # 0, lhs_len);
+	if(comblen != 0)
+	{
+		[ret # lhs_len] = combinator;
+	}
+	memcopy(ret # (lhs_len + comblen), rhs, rhs_len);
+	return sstr
+	{
+		.data := ret;
+		.len := ret_len;
+	};
+};
+
+sstrcombz : func(lhs : u8?, lhs_len : u64, rhs : u8?, rhs_len : u64, combinator : u8, ar : arena mut? -> u8?)
+{
+	comblen : u64 mut := (combinator != 0)@u64;
+	ret_len ::= lhs_len + comblen + rhs_len;
+	ret : u8 mut? := arena_alloc(ar, ret_len + 1);
+	memcopy(ret # 0, lhs # 0, lhs_len);
+	if(comblen != 0)
+	{
+		[ret # lhs_len] = combinator;
+	}
+	memcopy(ret # (lhs_len + comblen), rhs, rhs_len);
+	[ret # ret_len] = zero;
+	return ret;
+};
+
 // combinator == zero: return zstr "lhsrhs"
 // else: return zstr "lhscombinatorrhs"
 zstrcombz : func(lhs : u8?, rhs : u8?, combinator : u8, ar : arena mut? -> u8 mut?)
