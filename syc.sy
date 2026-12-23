@@ -21,7 +21,7 @@
 
 == build ==
 {
-	$add_source_directory_recursive("src");
+	$add_source_directory_recursive("./src");
 	$output_name("syc_out");
 	$define(is_debug);
 };

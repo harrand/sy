@@ -88,6 +88,7 @@ path_expand : func(in : path, ar : arena mut?, env : u8?? -> path)
 {
 	home ::= env_find(env, "HOME\0");
 	home_len : u64 mut := 0;
+
 	if(home != zero)
 	{
 		home_len = zstrlen(home);
@@ -117,8 +118,6 @@ path_expand : func(in : path, ar : arena mut?, env : u8?? -> path)
 				{
 				}
 				env_key_len ::= j - (i + 1);
-				putzstr("env_key: \0");
-				putchars(env_key, env_key_len);
 				env_val ::= env_find(env, sstr2zstr(env_key, env_key_len, ar));
 				result = sstrcombz(result, zstrlen(result), env_val, zstrlen(env_val), zero, ar);
 				i = i + env_key_len;
@@ -130,18 +129,6 @@ path_expand : func(in : path, ar : arena mut?, env : u8?? -> path)
 			}
 		}
 	}
-	putchar('\n');
-	putchar('\n');
-	putzstr("expansion of \0");
-	putchar('"');
-	putzstr(data);
-	putchar('"');
-	putzstr(" yielded \0");
-	putchar('"');
-	putzstr(result);
-	putchar('"');
-	putchar('\n');
-	putchar('\n');
 	return result@path;
 };
 
