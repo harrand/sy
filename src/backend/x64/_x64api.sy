@@ -61,7 +61,7 @@ x64_find_const_glob_matching_bytes : func(data : u8?, data_count : u64, out : x6
 		{
 			if((cur_glob.init_data_size == data_count) && cur_glob.data_finalised)
 			{
-				all_match : bool mut := false;
+				all_match : bool mut := true;
 				for(j = 0; j < data_count; j = j + 1)
 				{
 					if([cur_glob.init_data # j] != [data # j])
@@ -188,11 +188,11 @@ x64val_imm_as_globref : func(imm : x64val mut?, out : x64val mut? ->)
 	the_imm_value ::= [x64val_imm_get_u64(imm)];
 	bytes ::= ref the_imm_value@u8 mut?;
 	bytes_count ::= bits_count / 8;
-	//if(x64_find_const_glob_matching_bytes(bytes, bytes_count, out))
-	//{
-	//	[x64val_globref_get_size(out)] = bits_count;
-	//	return;
-	//}
+	if(x64_find_const_glob_matching_bytes(bytes, bytes_count, out))
+	{
+		[x64val_globref_get_size(out)] = bits_count;
+		return;
+	}
 	// didnt find such a thing. create the glob.
 	newglob : x64glob mut;
 	newglob.tag = x64glob_tag.readonly;
