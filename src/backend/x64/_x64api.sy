@@ -176,6 +176,16 @@ x64_current_instruction : func(-> x64inst mut?)
 	return x64_current_func().insts # x64api.instpos;
 };
 
+x64_next_instruction : func(idx : u64 -> x64inst mut?)
+{
+	curfn ::= x64_current_func();
+	if(curfn.insts_count > (x64api.instpos + idx))
+	{
+		return curfn.insts # (x64api.instpos + idx);
+	}
+	return zero;
+};
+
 x64val_imm_as_globref : func(imm : x64val mut?, out : x64val mut? ->)
 {
 	if(imm.tag != x64val_tag.imm)

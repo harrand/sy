@@ -17,9 +17,37 @@ optimise_x64func : func(fn : irfunc mut?, fnx64 : x64func mut? ->)
 		}
 		x64_insert_plusminus1_with_incdec(x64_current_instruction());
 		x64_replace_movzero_with_xor(x64_current_instruction());
+		x64_optimise_replace_setntest_with_jcc(i);
 	}
 
 	compile_timings.optimise_asm = compile_timings.optimise_asm + (nanotime() - t);
+};
+
+x64_optimise_replace_setntest_with_jcc : func(instid : u64 ->)
+{
+	// setcc A
+	// test A, A
+	// jnz dst
+	
+	// is a pessimisation, transform to:
+	// jcc dst
+	x64_position_before_inst(instid);
+	cur ::= x64_current_instruction();
+	next ::= x64_next_instruction(1);
+	supernext ::= x64_next_instruction(2);
+
+	setidx ::= cur.tag@s64 - x64inst_tag.setz@s64;
+	if((next != zero) && (supernext != zero))
+	{
+		if(x64inst_is_setcc(cur) && (next.tag == x64inst_tag.test))
+		{
+			// setcc => test can just be replaced with jmpcc
+			x64_delete_instruction();
+			x64_position_after_inst(instid);
+			x64_delete_instruction();
+			x64_next_instruction(1).tag = (x64inst_tag.jz@s64 + setidx)@x64inst_tag;
+		}
+	}
 };
 
 x64_optimise_current_inst_is_noop : func(-> bool)

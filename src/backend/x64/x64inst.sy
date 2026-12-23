@@ -204,6 +204,12 @@ x64inst_is_legal : func(inst : x64inst mut? -> bool)
 	return true;
 };
 
+x64inst_is_setcc : func(inst : x64inst mut? -> bool)
+{
+	// return if the inst tag is any setcc
+	return (inst.tag@s64 >= x64inst_tag.setz@s64) && (inst.tag@s64 <= x64inst_tag.seto@s64);
+};
+
 x64inst_name ::= u8?[countof x64inst_tag]
 {
 	.0 := "nop\0";
