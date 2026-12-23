@@ -35,7 +35,7 @@ parse : func(s : source, toks : token_buffer mut? ->)
 	root.children_cap = 0;
 
 	parse_state_update_lookahead(0);
-	shift(1);
+	shift_n(1);
 
 	// compiler bug: !parse_complete() evalutes to true if the function returns false (ANDS it with 1 and then setz's the result which is 1)
 	while(!parse_complete())
@@ -158,45 +158,20 @@ parse_get_next_rule : func(-> func(nodes : ast mut?, nodes_count : u64, out_resu
 	return grammar_find_rule();
 };
 
-rule_handler_shift : func(nodes : ast mut?, nodes_count : u64, result : grammar_result mut? ->)
+rule_handler_tbl ::= func(result : grammar_result mut? ->)[countof grammar_result_type]
 {
-	shift(result.shift_or_delete_count);
-};
-
-rule_handler_reduce : func(nodes : ast mut?, nodes_count : u64, result : grammar_result mut? ->)
-{
-	reduce(result);
-};
-
-rule_handler_stash : func(nodes : ast mut?, nodes_count : u64, result : grammar_result mut? ->)
-{
-	stash();
-};
-
-rule_handler_unstash : func(nodes : ast mut?, nodes_count : u64, result : grammar_result mut? ->)
-{
-	unstash();
-};
-
-rule_handler_commit : func(nodes : ast mut?, nodes_count : u64, result : grammar_result mut? ->)
-{
-	commit();
-};
-
-rule_handler_tbl ::= func(nodes : ast mut?, nodes_count : u64, result : grammar_result mut? ->)[countof grammar_result_type]
-{
-	.0 := rule_handler_shift;
-	.1 := rule_handler_reduce;
-	.2 := rule_handler_stash;
-	.3 := rule_handler_unstash;
-	.4 := rule_handler_commit;
+	.0 := shift;
+	.1 := reduce;
+	.2 := stash;
+	.3 := unstash;
+	.4 := commit;
 };
 
 parse_invoke_rule : func(rule : func(nodes : ast mut?, nodes_count : u64, out_result : grammar_result mut? ->) ->)
 {
 	result : grammar_result mut;
 	rule(parse_state.nodes # 0, parse_state.nodes_cursor, ref result);
-	[rule_handler_tbl # (result.type@s64)](parse_state.nodes # 0, parse_state.nodes_cursor, ref result);
+	[rule_handler_tbl # (result.type@s64)](ref result);
 };
 
 parse_complete : func(-> bool)
@@ -217,12 +192,24 @@ shift_if_empty : func(->)
 {
 	if(parse_state.nodes_cursor == 0)
 	{
-		shift(1);
+		shift_n(1);
 	}
 };
 
-shift : func(n : u64 -> u64)
+shift_n : func(n : u64 ->)
 {
+	res ::= grammar_result
+	{
+		.type := grammar_result_type.shift;
+		.shift_or_delete_count := n;
+		.delete_offset := zero;
+	};
+	shift(ref res);
+};
+
+shift : func(result : grammar_result mut? ->)
+{
+	n ::= result.shift_or_delete_count;
 	// try to shift n new tokens onto the parse state
 	i : u64 mut;
 	for(i = 0; i < n; i = i + 1)
@@ -230,17 +217,16 @@ shift : func(n : u64 -> u64)
 		if(parse_state.toks_cursor >= parse_state.toks.tokens_count)
 		{
 			// we're out of tokens!
-			return i;
+			return;
 		}
 		[parse_state.nodes # parse_state.nodes_cursor] = parse_state.lookahead;
 		parse_state.nodes_cursor = parse_state.nodes_cursor + 1;
 		parse_state.toks_cursor = parse_state.toks_cursor + 1;
 		parse_state_update_lookahead(parse_state.toks_cursor);
 	}
-	return n;
 };
 
-stash : func(->)
+stash : func(result : grammar_result mut? ->)
 {
 	// take nodes # 0
 	// move it to the top of the stash
@@ -263,7 +249,7 @@ stash : func(->)
 	shift_if_empty();
 };
 
-unstash : func(->)
+unstash : func(result : grammar_result mut? -> )
 {
 	// take stashtop
 	// move nodes # 0 rightwards by 1 element so nodes # 0 is now a gap
@@ -308,7 +294,7 @@ reduce : func(r : grammar_result mut? ->)
 	}
 };
 
-commit : func(->)
+commit : func(result : grammar_result mut? ->)
 {
 	top : ast mut? mut := ref(parse_state.src.node);
 	if(parse_state.stash_cursor > 0)
