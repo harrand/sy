@@ -429,18 +429,32 @@ abi_serialise_val_to_syabi_aggregate : func(w : bwriter mut?, v : val mut?, ctx 
 		// write the chunk
 		abi_serialise_val_to_syabi(w, members # i, ctx, relocs);
 	}
-	if((w.cursor - data_begin) != abi_sizeof(abi_tag.syabi, v.type))
+	bytedst ::= abi_sizeof(abi_tag.syabi, v.type)@s64 - (w.cursor - data_begin)@s64;
+	if(bytedst != 0)
 	{
-		panic_begin();
-		putzstr("failed to serialise value properly for type \0");
-		putty(v.type);
-		putzstr(" expected to serialise \0");
-		putuint(abi_sizeof(abi_tag.syabi, v.type));
-		putzstr(" bytes, but only did \0");
-		putuint(w.cursor - data_begin);
-		putzstr(" at \0");
-		putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
-		panic_end();
+		// oh no, we havent quite written out everything yet.
+		if((bytedst > 0) && (bytedst < 8))
+		{
+			// we're down by less than a wordsize - probably padding at the end of a struct.
+			for(j = 0; j < bytedst@u64; j = j + 1)
+			{
+				bwrite8(w, zero);
+			}
+		}
+		else
+		{
+			// there is no good reason to hit this codepath, something has gone wrong. panic.
+			panic_begin();
+			putzstr("failed to serialise value properly for type \0");
+			putty(v.type);
+			putzstr(" expected to serialise \0");
+			putuint(abi_sizeof(abi_tag.syabi, v.type));
+			putzstr(" bytes, but only did \0");
+			putuint(w.cursor - data_begin);
+			putzstr(" at \0");
+			putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
+			panic_end();
+		}
 	}
 };
 
