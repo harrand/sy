@@ -398,14 +398,14 @@ bread64 : func(r : breader mut? -> u64 weak)
     return v;
 };
 
-//breadf32 : func(r : breader mut? -> f32 weak)
-//{
-//	u ::= bread32(r);
-//	return [ref(u)@f32?];
-//};
+breadf32 : func(r : breader mut? -> f32 weak)
+{
+	u ::= bread32(r);
+	return [ref(u)@f32?];
+};
 
-//breadf64 : func(r : breader mut? -> f64 weak)
-//{
-//	u ::= bread64(r);
-//	return [ref(u)@f64?];
-//};
+breadf64 : func(r : breader mut? -> f64 weak)
+{
+	u ::= bread64(r);
+	return [ref(u)@f64?];
+};
