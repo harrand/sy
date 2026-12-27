@@ -19,6 +19,14 @@
 	build();
 };
 
+== profile ==
+{
+	$debug_symbols(true);
+	$set_optimization(3);
+	is_debug ::= false;
+	build();
+};
+
 == build ==
 {
 	$add_source_directory_recursive("./src");

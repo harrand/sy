@@ -109,16 +109,34 @@ dump_metrics : func(->)
 	}
 	else
 	{
+		total_irglob_size : u64 mut := 0;
+		total_x64glob_size : u64 mut := 0;
 		for(i = 0; i < prog.global_scope.funcs_count; i = i + 1)
 		{
 			dump_metrics_for(prog.global_scope.funcs # i, ref total_stmt_count, ref total_irinst_count, ref total_x64inst_count);
+		}
+		for(i = 0; i < irapi.prog.globs_count; i = i + 1)
+		{
+			total_irglob_size = total_irglob_size + (irapi.prog.globs # i).data_size;
+		}
+		for(i = 0; i < x64api.prog.globs_count; i = i + 1)
+		{
+			total_x64glob_size = total_x64glob_size + (x64api.prog.globs # i).size;
 		}
 
 		colour_green_underline();
 		putzstr("total\0");
 		colour_reset();
+		putzstr("\n\tpostbuild command count: \0");
+		putuint(prog.postbuild_commands_count);
+		putzstr("\n\tsource file count: \0");
+		putuint(prog.source_files_count);
+		putzstr("\n\tglobal count: \0");
+		putuint(prog.global_scope.vars_count);
 		putzstr("\n\tfunction count: \0");
 		putuint(prog.global_scope.funcs_count);
+		putzstr("\n\tassembly count: \0");
+		putuint(prog.global_scope.asms_count);
 		putzstr("\n\tstmt count: \0");
 		putuint(total_stmt_count);
 		if(prog.global_scope.funcs_count > 1)
@@ -137,6 +155,18 @@ dump_metrics : func(->)
 			putzstr(" avg per func)\0");
 		}
 
+		putzstr("\n\tirglob size: \0");
+		putuint(total_irglob_size / 1024);
+		putzstr(" KiB\0");
+		if(irapi.prog.globs_count > 1)
+		{
+			putzstr(" (\0");
+			putuint(total_irglob_size / irapi.prog.globs_count);
+			putzstr(" B avg across \0");
+			putuint(irapi.prog.globs_count);
+			putzstr(" irglob(s))\0");
+		}
+
 		putzstr("\n\tx64inst count: \0");
 		putuint(total_x64inst_count);
 		if(prog.global_scope.funcs_count > 1)
@@ -144,6 +174,18 @@ dump_metrics : func(->)
 			putzstr(" (\0");
 			putuint(total_x64inst_count / prog.global_scope.funcs_count);
 			putzstr(" avg per func)\0");
+		}
+
+		putzstr("\n\tx64glob size: \0");
+		putuint(total_x64glob_size / 1024);
+		putzstr(" KiB\0");
+		if(x64api.prog.globs_count > 1)
+		{
+			putzstr(" (\0");
+			putuint(total_x64glob_size / x64api.prog.globs_count);
+			putzstr(" B avg across \0");
+			putuint(x64api.prog.globs_count);
+			putzstr(" x64glob(s))\0");
 		}
 		putchar('\n');
 	}
