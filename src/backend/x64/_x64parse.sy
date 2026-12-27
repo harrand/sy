@@ -266,7 +266,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 						curinst_name_zstr ::= [x64inst_name # j];
 						if(streql(instword_begin, instword_len, curinst_name_zstr, zstrlen(curinst_name_zstr)))
 						{
-							curinst.tag = j@s64@x64inst_tag;
+							curinst.tag = j@u16@x64inst_tag;
 						}
 					}
 					if(curinst.tag == zero)

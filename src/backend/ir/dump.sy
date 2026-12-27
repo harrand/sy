@@ -118,7 +118,7 @@ irval_dump : func(v : irval mut? ->)
 
 irinst_analyse : func(inst : irinst mut?, first_out_idx : u64 mut?, out_count : u64 mut?, first_param_idx : u64 mut?, param_count : u64 mut? ->)
 {
-	count : s8 mut weak := [irinst_outcounts # (inst.tag@s64)];
+	count : s8 mut weak := [irinst_outcounts # (inst.tag@u8)];
 	[first_out_idx] = 0;
 	[first_param_idx] = count;
 	if(count == -1)
@@ -145,7 +145,7 @@ irinst_dump_to : func(w : bwriter mut?, inst : irinst mut? ->)
 		for(i = 0; i < countof irinst_flag; i = i + 1)
 		{
 			flag ::= 1 << i@s64;
-			if((inst.flags@s64 & flag) != zero)
+			if((inst.flags@u8 & flag) != zero)
 			{
 				bwrite_zstr(w, [irinst_flag_names # i]);
 				bwrite8(w, ' ');
@@ -165,7 +165,7 @@ irinst_dump_to : func(w : bwriter mut?, inst : irinst mut? ->)
 	{
 		bwrite_zstr(w, " = \0");
 	}
-	bwrite_zstr(w, [irinst_names # (inst.tag@s64)]);
+	bwrite_zstr(w, [irinst_names # (inst.tag@u8)]);
 	if(params_count > 0)
 	{
 		bwrite8(w, ' ');

@@ -1,6 +1,6 @@
 optimise_ir : func(->)
 {
-	if(prog.opt@s64 <= program_optimisation.O0@s64)
+	if(prog.opt@u8 <= program_optimisation.O0@u8)
 	{
 		return;
 	}

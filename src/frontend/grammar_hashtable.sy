@@ -52,7 +52,7 @@ grammar_hashtable_elem_is_valid : func(e : grammar_hashtable_elem mut? -> bool)
 	return e.rule != zero;
 };
 
-grammar_result_type : enum
+grammar_result_type : enum(u8)
 {
 	.shift := 0;
 	.reduce := 1;

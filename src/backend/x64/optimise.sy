@@ -1,6 +1,6 @@
 optimise_x64func : func(fn : irfunc mut?, fnx64 : x64func mut? ->)
 {
-	if(prog.opt@s64 <= program_optimisation.O0@s64)
+	if(prog.opt@u8 <= program_optimisation.O0@u8)
 	{
 		return;
 	}
@@ -36,7 +36,7 @@ x64_optimise_replace_setntest_with_jcc : func(instid : u64 ->)
 	next ::= x64_next_instruction(1);
 	supernext ::= x64_next_instruction(2);
 
-	setidx ::= cur.tag@s64 - x64inst_tag.setz@s64;
+	setidx ::= cur.tag@u16 - x64inst_tag.setz@u16;
 	if((next != zero) && (supernext != zero))
 	{
 		if(x64inst_is_setcc(cur) && (next.tag == x64inst_tag.test))
@@ -45,7 +45,7 @@ x64_optimise_replace_setntest_with_jcc : func(instid : u64 ->)
 			x64_delete_instruction();
 			x64_position_after_inst(instid);
 			x64_delete_instruction();
-			x64_next_instruction(1).tag = (x64inst_tag.jz@s64 + setidx)@x64inst_tag;
+			x64_next_instruction(1).tag = (x64inst_tag.jz@u16 + setidx)@x64inst_tag;
 		}
 	}
 };

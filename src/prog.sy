@@ -6,7 +6,7 @@ source_context : struct
 	type_only : bool;
 };
 
-program_optimisation : enum
+program_optimisation : enum(u8)
 {
 	.O0 := 0;
 	.O1 := 1;

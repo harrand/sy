@@ -468,7 +468,7 @@ execute_build_builtin_postbuild_command : func(param : val mut?, rel : file, out
 execute_build_builtin_set_optimization : func(param : val mut? ->)
 {
 	opt_irval ::= val_scalar_get_irval(param);
-	prog.opt = [irval_imm_get_integer(opt_irval)]@program_optimisation;
+	prog.opt = [irval_imm_get_integer(opt_irval)]@u8@program_optimisation;
 };
 
 execute_build_builtin_debug_symbols : func(param : val mut? ->)

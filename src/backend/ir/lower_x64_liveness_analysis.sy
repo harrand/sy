@@ -36,7 +36,7 @@ irfunc_liveness_analysis_block_setup_x64 : func(state : lower_x64_register_alloc
 		{
 			op0 ::= inst.operands # 0;
 
-			if((inst.tag@s64 - x64inst_tag.custom@s64) == (ir_lower_x64inst_tag.blkbegin@s64))
+			if((inst.tag@u16 - x64inst_tag.custom@u16) == (ir_lower_x64inst_tag.blkbegin@u16))
 			{
 				curblk_idx = [x64val_irblkref_get_idx(op0)];
 			}
@@ -322,7 +322,7 @@ irfunc_liveness_analysis_x64 : func(state : lower_x64_register_allocation_state 
 		[state.inst_live_befores # s] = cur_live;
 		x64val_list_finalise(state.inst_live_befores # s);
 
-		if((inst.tag@s64 - x64inst_tag.custom@s64) == (ir_lower_x64inst_tag.blkbegin@s64))
+		if((inst.tag@u16 - x64inst_tag.custom@u16) == (ir_lower_x64inst_tag.blkbegin@u16))
 		{
 			if(curblk_idx == 0)
 			{

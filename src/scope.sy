@@ -38,19 +38,6 @@ function_t : struct
 	return_chunks_count : u64;
 };
 
-assembly_told : struct
-{
-	node : ast mut?;
-	src : source;
-	type : ty;
-
-	code : u8?;
-	code_len : u64;
-	constraints : u8?;
-	constraints_len : u64;
-	irasm_idx : u64;
-};
-
 assembly_constraint : struct
 {
 	name : u8?;

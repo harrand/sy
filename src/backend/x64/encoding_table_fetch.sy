@@ -4,7 +4,7 @@ x64enc_fetch : func(inst : x64inst mut? -> x64enc_table_entry mut?)
 	{
 		return zero;
 	}
-	return [x64enc_fetch_tbl # (inst.tag@s64)](inst);
+	return [x64enc_fetch_tbl # (inst.tag@u16)](inst);
 };
 
 // given a standard 2-operand instruction that vaguely matches mov, return the index into the encoding table based upon the instruction (this is to prevent code duplication for common instructions)
@@ -54,7 +54,7 @@ x64enc_fetch_nyi : func(inst : x64inst mut? -> x64enc_table_entry mut?)
 	err_begin();
 	putzstr("encoding for x64 instruction \0");
 	putchar('"');
-	putzstr([x64inst_name # inst.tag@s64]);
+	putzstr([x64inst_name # inst.tag@u16]);
 	putchar('"');
 	putzstr(" is not-yet-implemented\0");
 	err_end();

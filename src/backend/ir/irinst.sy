@@ -1,4 +1,4 @@
-irinst_tag : enum
+irinst_tag : enum(u8)
 {
 	.stack := 0;
 	.load := 1;
@@ -56,7 +56,7 @@ irinst_tag : enum
 	.unreach := 53;
 };
 
-irinst_flag : enum
+irinst_flag : enum(u8)
 {
 	.sysv := 1;
 };

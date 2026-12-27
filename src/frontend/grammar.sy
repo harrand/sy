@@ -1048,7 +1048,7 @@ grammar_asm : func(->)
 	i : u64 mut;
 	for(i = 0; i < countof token_tag; i = i + 1)
 	{
-		t ::= (i + 1)@s64@token_tag;
+		t ::= (i + 1)@u32@token_tag;
 		if(t != token_tag.cbrace)
 		{
 			state1(_assembly(ast_assembly_parse_state.coding),

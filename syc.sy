@@ -111,7 +111,7 @@ dump_timings : func(->)
 	putzstr("\noptimise ir:   \0");
 	putuint(compile_timings.optimise_ir / 1000000);
 	putzstr(" ms\0");
-	if(prog.opt@s64 <= program_optimisation.O0@s64)
+	if(prog.opt@u8 <= program_optimisation.O0@u8)
 	{
 		colour_red();
 		putzstr(" (skipped)\0");
@@ -147,7 +147,7 @@ dump_timings : func(->)
 	putzstr("\noptimise asm:  \0");
 	putuint(compile_timings.optimise_asm / 1000000);
 	putzstr(" ms\0");
-	if(prog.opt@s64 <= program_optimisation.O0@s64)
+	if(prog.opt@u8 <= program_optimisation.O0@u8)
 	{
 		colour_red();
 		putzstr(" (skipped)\0");

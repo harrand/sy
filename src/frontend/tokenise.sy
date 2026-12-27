@@ -5,7 +5,7 @@ token : struct
 	end : u64;
 };
 
-token_tag : enum
+token_tag : enum(u32)
 {
 	.number := 1;
 	.char_literal := 2;
@@ -200,9 +200,9 @@ token_buffer_append : func(toks : token_buffer mut?, tok : token? ->)
 dump_a_token : func(t : token?, src : u8?, src_len : u64 ->)
 {
 	putzstr("token \0");
-	putzstr([token_tag_names # t.tag@s64]);
+	putzstr([token_tag_names # t.tag@u32]);
 	putzstr(" (\0");
-	putuint(t.tag@s64);
+	putuint(t.tag@u32);
 	putzstr(") \0");
 	putchar('"');
 	putchars(src # t.begin, t.end - t.begin);

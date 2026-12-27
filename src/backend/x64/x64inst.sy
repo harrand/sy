@@ -1,4 +1,4 @@
-x64inst_tag : enum
+x64inst_tag : enum(u16)
 {
 	.nop := 0;
 	.mov := 1;
@@ -104,7 +104,7 @@ x64inst_is_valid : func(inst : x64inst mut? -> bool)
 
 x64inst_make_invalid : func(inst : x64inst mut? ->)
 {
-	inst.tag = ~0;
+	inst.tag = ~0@u16@x64inst_tag;
 };
 
 x64inst : struct
@@ -150,13 +150,12 @@ x64inst_add_operand : func(inst : x64inst mut?, op : x64val mut? -> u64)
 
 x64inst_is_any_custom : func(inst : x64inst mut? -> bool)
 {
-	return inst.tag@s64 >= x64inst_tag.custom@s64;
+	return inst.tag@u16 >= x64inst_tag.custom@u16;
 };
 
-x64inst_is_custom : func(inst : x64inst mut?, custom_idx : s64 weak -> bool)
+x64inst_is_custom : func(inst : x64inst mut?, custom_idx : u16 weak -> bool)
 {
-	tagbase : x64inst_tag := x64inst_tag.custom;
-	dst ::= inst.tag@s64 - tagbase@s64;
+	dst ::= inst.tag@u16 - x64inst_tag.custom@u16;
 	if(dst < 0)
 	{
 		return false;
@@ -207,7 +206,7 @@ x64inst_is_legal : func(inst : x64inst mut? -> bool)
 x64inst_is_setcc : func(inst : x64inst mut? -> bool)
 {
 	// return if the inst tag is any setcc
-	return (inst.tag@s64 >= x64inst_tag.setz@s64) && (inst.tag@s64 <= x64inst_tag.seto@s64);
+	return (inst.tag@u16 >= x64inst_tag.setz@u16) && (inst.tag@u16 <= x64inst_tag.seto@u16);
 };
 
 x64inst_name ::= u8?[countof x64inst_tag]

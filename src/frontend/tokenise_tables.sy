@@ -1,4 +1,4 @@
-lex_entry_tag : enum
+lex_entry_tag : enum(u32)
 {
 	// syntax error
 	.error := 0;
@@ -743,10 +743,10 @@ tokenise_install_strmatch : func(t : token_tag, zstr : u8?, break : lex_break_ty
 			{
 				err_begin();
 				putzstr(".success entry for token_tag.\0");
-				putsint(t@s64);
+				putuint(t@u32);
 				//putzstr(enumname(t));
 				putzstr(" steps on the .success entry for token_tag.\0");
-				putsint(ent.data@s64);
+				putuint(ent.data@u32);
 				//putzstr(enumname((ent.data)@s64@lex_token));
 				putzstr(" - do they have the exact same front identifier?\0");
 				err_end();

@@ -171,7 +171,7 @@ parse_invoke_rule : func(rule : func(nodes : ast mut?, nodes_count : u64, out_re
 {
 	result : grammar_result mut;
 	rule(parse_state.nodes # 0, parse_state.nodes_cursor, ref result);
-	[rule_handler_tbl # (result.type@s64)](ref result);
+	[rule_handler_tbl # (result.type@u8)](ref result);
 };
 
 parse_complete : func(-> bool)

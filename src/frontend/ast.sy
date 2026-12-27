@@ -454,7 +454,7 @@ ast_uid : func(n : ast mut? -> u64)
 	t ::= n.tag;
 	if(t == ast_tag.token)
 	{
-		return tag_offset_token() + [ast_token_get_tag(n)]@s64;
+		return tag_offset_token() + [ast_token_get_tag(n)]@u32@u64;
 	}
 	if(t == ast_tag.expr)
 	{
@@ -1465,9 +1465,9 @@ ast_dump_token : func(n : ast mut?, src : u8?, src_len : u64 ->)
 {
 	toktag ::= [ast_token_get_tag(n)];
 	putzstr("token \0");
-	putzstr([token_tag_names # toktag@s64]);
+	putzstr([token_tag_names # toktag@u32]);
 	putzstr(" (\0");
-	putuint(toktag@s64);
+	putuint(toktag@u32);
 	putzstr(") \0");
 	putchar('"');
 	putchars(src # n.src_beg, (n.src_end - n.src_beg)@u64);
