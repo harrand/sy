@@ -38,3 +38,37 @@ abi_chunk_as_irsz : func(chunk : abi_chunk mut? -> irsz)
 	}
 	return irsz.none;
 };
+
+chunk_array_append_padding : func(chunks : abi_chunk mut? mut?, count : u64 mut?, cap : u64 mut?, offset : u64, padding_amt : u64, ar : arena mut? -> abi_chunk mut?)
+{
+	new ::= abi_chunk
+	{
+		.tag := abi_chunk_tag.padding;
+		.src_idx_begin := ~0;
+		.src_idx_end := ~0;
+		.src_byte_offset := offset;
+		.sz := padding_amt;
+	};
+	return chunk_array_append(chunks, count, cap, ref new, ar);
+};
+
+chunk_array_append : func(chunks : abi_chunk mut? mut?, count : u64 mut?, cap : u64 mut?, new : abi_chunk mut?, ar : arena mut? -> abi_chunk mut?)
+{
+	if([chunks] == zero)
+	{
+		[cap] = 8;
+		[chunks] = arena_alloc(ar, [cap] * sizeof abi_chunk);
+	}
+	while([cap] <= [count])
+	{
+		old ::= [chunks];
+		oldcap ::= [cap];
+		[cap] = [cap] * 2;
+		[chunks] = arena_alloc(ar, [cap] * sizeof abi_chunk);
+		memcopy([chunks], old, oldcap * sizeof abi_chunk);
+	}
+	[[chunks] # [count]] = [new];
+	oldcount ::= [count];
+	[count] = [count] + 1;
+	return [chunks] # oldcount;
+};
