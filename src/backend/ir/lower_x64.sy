@@ -2725,6 +2725,13 @@ irval_lower_x64_invalid : func(v : irval mut?, out : x64val mut? ->)
 	panic_end();
 };
 
+irval_lower_x64_undef : func(v : irval mut?, out : x64val mut? ->)
+{
+	panic_begin();
+	putzstr("irval_lower_x64_undef invoked - irval_tag.undef should never see lowering code - it should be handled higher up...\0");
+	panic_end();
+};
+
 irval_lower_x64_imm : func(v : irval mut?, out : x64val mut? ->)
 {
 	sz ::= [irval_imm_get_sz(v)];
@@ -2781,10 +2788,11 @@ irval_lower_x64_blkref : func(v : irval mut?, out : x64val mut? ->)
 irval_lower_x64_tbl ::= func(v : irval mut?, out : x64val mut? ->)[countof irval_tag]
 {
 	.0 := irval_lower_x64_invalid;
-	.1 := irval_lower_x64_imm;
-	.2 := irval_lower_x64_reg;
-	.3 := irval_lower_x64_globref;
-	.4 := irval_lower_x64_fnref;
-	.5 := irval_lower_x64_blkref;
-	.6 := irval_lower_x64_invalid;
+	.1 := irval_lower_x64_undef;
+	.2 := irval_lower_x64_imm;
+	.3 := irval_lower_x64_reg;
+	.4 := irval_lower_x64_globref;
+	.5 := irval_lower_x64_fnref;
+	.6 := irval_lower_x64_blkref;
+	.7 := irval_lower_x64_invalid;
 };

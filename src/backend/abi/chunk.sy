@@ -2,7 +2,7 @@ abi_chunk_tag : enum
 {
 	.nonfp := 1;
 	.fp := 2;
-	.mem := 3;
+	.padding := 3;
 };
 
 abi_chunk : struct
@@ -17,10 +17,6 @@ abi_chunk : struct
 abi_chunk_as_irsz : func(chunk : abi_chunk mut? -> irsz)
 {
 	i : u64 mut;
-	if(chunk.tag == abi_chunk_tag.mem)
-	{
-		return irsz.q;
-	}
 	if(chunk.tag == abi_chunk_tag.fp)
 	{
 		if(chunk.sz == 4)

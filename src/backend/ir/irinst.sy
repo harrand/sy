@@ -69,10 +69,10 @@ irinst_flag_names ::= u8?[countof irinst_flag]
 irinst : struct
 {
 	tag : irinst_tag;
+	flags : irinst_flag;
 	operands : irval mut?;
 	operands_count : u64;
 	operands_cap : u64;
-	flags : irinst_flag;
 };
 
 // workaround for compiler bug

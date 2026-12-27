@@ -12,12 +12,13 @@ irsz : enum
 irval_tag : enum
 {
 	.invalid := 0;
-	.imm := 1;
-	.reg := 2;
-	.globref := 3;
-	.fnref := 4;
-	.blkref := 5;
-	.asmref := 6;
+	.undef := 1;
+	.imm := 2;
+	.reg := 3;
+	.globref := 4;
+	.fnref := 5;
+	.blkref := 6;
+	.asmref := 7;
 };
 
 irval : struct
@@ -27,6 +28,11 @@ irval : struct
 	v1 : u64;
 	v2 : u64;
 	v3 : u64;
+};
+
+irval_undef_get_sz : func(v : irval mut? -> irsz mut?)
+{
+	return ref(v.r1);
 };
 
 irval_reg_get_sz : func(v : irval mut? -> irsz mut?)
@@ -175,6 +181,11 @@ irval_invalid_get_sz_ : func(v : irval mut? -> irsz)
 	return irsz.none;
 };
 
+irval_undef_get_sz_ : func(v : irval mut? -> irsz)
+{
+	return [irval_undef_get_sz(v)];
+};
+
 irval_imm_get_sz_ : func(v : irval mut? -> irsz)
 {
 	return [irval_imm_get_sz(v)];
@@ -208,12 +219,13 @@ irval_asmref_get_sz_ : func(v : irval mut? -> irsz)
 irval_get_sz_tbl ::= typeof(irval_get_sz)[countof irval_tag]
 {
 	.0 := irval_invalid_get_sz_;
-	.1 := irval_imm_get_sz_;
-	.2 := irval_reg_get_sz_;
-	.3 := irval_globref_get_sz_;
-	.4 := irval_fnref_get_sz_;
-	.5 := irval_blkref_get_sz_;
-	.6 := irval_asmref_get_sz_;
+	.1 := irval_undef_get_sz_;
+	.2 := irval_imm_get_sz_;
+	.3 := irval_reg_get_sz_;
+	.4 := irval_globref_get_sz_;
+	.5 := irval_fnref_get_sz_;
+	.6 := irval_blkref_get_sz_;
+	.7 := irval_asmref_get_sz_;
 };
 
 irval_try_set_sz : func(v : irval mut?, sz : irsz -> bool)

@@ -27,7 +27,15 @@ x64val_reg_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 x64val_memreg_dump_to : func(w : bwriter mut?, v : x64val mut? ->)
 {
 	memsz ::= log2([x64val_memreg_get_size(v)]) - 3;
-	bwrite_zstr(w, [x64memreg_size_name # memsz]);
+	if(memsz >= countof typeof(x64memreg_size_name))
+	{
+		bwrite_zstr(w, "BADSIZE_\0");
+		bwrite_uint(w, memsz);
+	}
+	else
+	{
+		bwrite_zstr(w, [x64memreg_size_name # memsz]);
+	}
 	bwrite_zstr(w, " PTR \0");
 
 	segidx ::= v.s1@s64;

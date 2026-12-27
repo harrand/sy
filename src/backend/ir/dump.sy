@@ -11,6 +11,12 @@ irval_dump_to_invalid : func(w : bwriter mut?, v : irval mut? ->)
 	bwrite_zstr(w, "<invalid>\0");
 };
 
+irval_dump_to_undef : func(w : bwriter mut?, v : irval mut? ->)
+{
+	bwrite_zstr(w, [irsz_names # ([irval_undef_get_sz(v)]@s64)]);
+	bwrite_zstr(w, "undef\0");
+};
+
 irval_dump_to_imm : func(w : bwriter mut?, v : irval mut? ->)
 {
 	bwrite_zstr(w, [irsz_names # ([irval_imm_get_sz(v)]@s64)]);
@@ -94,12 +100,13 @@ irval_dump_to_asmref : func(w : bwriter mut?, v : irval mut? ->)
 irval_dump_to_tbl ::= func(w : bwriter mut?, v : irval mut? ->)[countof irval_tag]
 {
 	.0 := irval_dump_to_invalid;
-	.1 := irval_dump_to_imm;
-	.2 := irval_dump_to_reg;
-	.3 := irval_dump_to_globref;
-	.4 := irval_dump_to_fnref;
-	.5 := irval_dump_to_blkref;
-	.6 := irval_dump_to_asmref;
+	.1 := irval_dump_to_undef;
+	.2 := irval_dump_to_imm;
+	.3 := irval_dump_to_reg;
+	.4 := irval_dump_to_globref;
+	.5 := irval_dump_to_fnref;
+	.6 := irval_dump_to_blkref;
+	.7 := irval_dump_to_asmref;
 };
 
 irval_dump_to : func(w : bwriter mut?, v : irval mut? ->)
