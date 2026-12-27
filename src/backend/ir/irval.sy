@@ -30,9 +30,9 @@ irval : struct
 	v3 : u64;
 };
 
-irval_undef_get_sz : func(v : irval mut? -> irsz mut?)
+irval_undef_get_bytes_size : func(v : irval mut? -> u64?)
 {
-	return ref(v.r1);
+	return ref(v.v1);
 };
 
 irval_reg_get_sz : func(v : irval mut? -> irsz mut?)
@@ -183,7 +183,7 @@ irval_invalid_get_sz_ : func(v : irval mut? -> irsz)
 
 irval_undef_get_sz_ : func(v : irval mut? -> irsz)
 {
-	return [irval_undef_get_sz(v)];
+	return irsz.none;
 };
 
 irval_imm_get_sz_ : func(v : irval mut? -> irsz)

@@ -1,4 +1,17 @@
-_chunkhelper_append : func(chunks : abi_chunk mut? mut?, count : u64 mut?, cap : u64 mut?, new : abi_chunk mut?, ar : arena mut? ->)
+_chunkhelper_append_padding : func(chunks : abi_chunk mut? mut?, count : u64 mut?, cap : u64 mut?, offset : u64, padding_amt : u64, ar : arena mut? -> abi_chunk mut?)
+{
+	new ::= abi_chunk
+	{
+		.tag := abi_chunk_tag.padding;
+		.src_idx_begin := ~0;
+		.src_idx_end := ~0;
+		.src_byte_offset := offset;
+		.sz := padding_amt;
+	};
+	return _chunkhelper_append(chunks, count, cap, ref new, ar);
+};
+
+_chunkhelper_append : func(chunks : abi_chunk mut? mut?, count : u64 mut?, cap : u64 mut?, new : abi_chunk mut?, ar : arena mut? -> abi_chunk mut?)
 {
 	if([chunks] == zero)
 	{
@@ -14,7 +27,9 @@ _chunkhelper_append : func(chunks : abi_chunk mut? mut?, count : u64 mut?, cap :
 		memcopy([chunks], old, oldcap * sizeof abi_chunk);
 	}
 	[[chunks] # [count]] = [new];
+	oldcount ::= [count];
 	[count] = [count] + 1;
+	return [chunks] # oldcount;
 };
 
 abi_call_alignment_syabi : func(-> u64)
@@ -54,6 +69,7 @@ abi_chunk_tys_syabi : func(tys : ty?, tys_count : u64, out_chunks : abi_chunk mu
 					cumulative_chunk_byte_counter : u64 mut := 0;
 					current_subchunk_idx : u64 mut := 0;
 					memptr : abi_chunk mut? mut := zero;
+					lastptr : abi_chunk mut? mut := zero;
 					for(j = 0; j < subchunks_count; j = j + 1)
 					{
 						// number of bytes from the very start = byte_counter (to get to the beginning of this struct) + the offset of the chunk from the start of the struct + the cumulative chunk bytes for this chunk
@@ -71,27 +87,30 @@ abi_chunk_tys_syabi : func(tys : ty?, tys_count : u64, out_chunks : abi_chunk mu
 						{
 							memptr.src_byte_offset = byte_counter + abi_offsetof_struct_syabi(curty, memptr.src_idx_begin) + cumulative_chunk_byte_counter;
 						}
+						mid_padding_added : bool mut := false;
+						if(lastptr != zero)
+						{
+							if((lastptr.src_byte_offset + lastptr.sz) < memptr.src_byte_offset)
+							{
+								// padding has occurred.
+								mid_padding_added = true;
+								mid_padding_amt ::= memptr.src_byte_offset - (lastptr.src_byte_offset + lastptr.sz);
+								_chunkhelper_append_padding(out_chunks, out_chunks_count, ref chunks_cap, lastptr.src_byte_offset + lastptr.sz, mid_padding_amt, ar);
+							}
+						}
 						memptr.src_idx_begin = i;
 						memptr.src_idx_end = i;
 						// number of bytes from the very start = byte_counter (to get to the beginning of this struct) + the offset of the chunk from the start of the struct + the cumulative chunk bytes for this chunk
 						_chunkhelper_append(out_chunks, out_chunks_count, ref chunks_cap, memptr, ar);
 						cumulative_chunk_byte_counter = cumulative_chunk_byte_counter + memptr.sz;
+						lastptr = memptr;
 					}
 					total_sz ::= memptr.sz + (memptr.src_byte_offset - byte_counter);
 					// any post-padding required?
 					padding_req ::= alignment_padding_req(total_sz, curty_align);
 					if(padding_req != zero)
 					{
-						// yes, add postpadding.
-						postpadding ::= abi_chunk
-						{
-							.tag := abi_chunk_tag.padding;
-							.src_idx_begin := ~0;
-							.src_idx_end := ~0;
-							.src_byte_offset := total_sz;
-							.sz := padding_req;
-						};
-						_chunkhelper_append(out_chunks, out_chunks_count, ref chunks_cap, ref postpadding, ar);
+						_chunkhelper_append_padding(out_chunks, out_chunks_count, ref chunks_cap, total_sz, padding_req, ar);
 					}
 				}
 				else
@@ -381,6 +400,20 @@ abi_serialise_val_to_syabi_scalar : func(w : bwriter mut?, v : val mut?, ctx : s
 			bwrite64(w, 0);
 			reloc.idx = [irval_fnref_get_idx(scalar_irval)];
 			irreloc_list_append(relocs, ref reloc);
+			return;
+		}
+		if(scalar_irval.tag == irval_tag.undef)
+		{
+			i : u64 mut;
+			padding_amt ::= [irval_undef_get_bytes_size(scalar_irval)];
+			putchar('\n');
+			putzstr("padding by \0");
+			putuint(padding_amt);
+			putzstr(" bytes...\n\0");
+			for(i = 0; i < padding_amt; i = i + 1)
+			{
+				bwrite8(w, 0);
+			}
 			return;
 		}
 		err_begin();

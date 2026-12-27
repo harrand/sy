@@ -142,7 +142,7 @@ val_zero_as : func(to : ty, out : val mut? ->)
 			curval.tag = val_tag.scalar;
 			curval_irval ::= val_scalar_get_irval(curval);
 			curval_irval.tag = irval_tag.undef;
-			[irval_undef_get_sz(curval_irval)] = abi_chunk_as_irsz(agg_chunks # i);
+			[irval_undef_get_bytes_size(curval_irval)] = (agg_chunks # i).sz;
 			[val_scalar_get_displacement(curval)] = zero;
 		}
 		chunk_counter : u64 mut := 0;
@@ -237,7 +237,7 @@ val_force_load : func(in : val mut?, out : val mut? ->)
 		{
 			cur_out_scalar ::= val_scalar_get_irval(cur_out_member);
 			cur_out_scalar.tag = irval_tag.undef;
-			[irval_undef_get_sz(cur_out_scalar)] = abi_chunk_as_irsz(load_chunks # i);
+			[irval_undef_get_bytes_size(cur_out_scalar)] = (load_chunks # i).sz;
 		}
 		else
 		{
@@ -1846,7 +1846,7 @@ val_from_node_expr_blkinit : func(ctx : source_context mut?, out : val mut?  ->)
 				curchunkval.type = ty_make_array(ty.u8, cur_chunk.sz, zero);
 				curchunkval_irval ::= val_scalar_get_irval(curchunkval);
 				curchunkval_irval.tag = irval_tag.undef;
-				[irval_undef_get_sz(curchunkval_irval)] = abi_chunk_as_irsz(cur_chunk);
+				[irval_undef_get_bytes_size(curchunkval_irval)] = cur_chunk.sz;
 				[val_scalar_get_displacement(curchunkval)] = zero;
 			}
 			else
@@ -1856,12 +1856,14 @@ val_from_node_expr_blkinit : func(ctx : source_context mut?, out : val mut?  ->)
 				putuint(cur_chunk.src_idx_begin);
 				if(ty_is_structure(out.type))
 				{
-					struct_member_decl ::= ast_structure_get_data_members(ty_unwrap(out.type).reference) # i;
+					struct_member_decl ::= ast_structure_get_data_members(ty_unwrap(out.type).reference) # cur_chunk.src_idx_begin;
 					putzstr(" ('\0");
 					putchars([ast_decl_get_name(struct_member_decl)], [ast_decl_get_name_len(struct_member_decl)]);
 					putzstr("')\0");
 				}
-				putzstr(" at \0");
+				putzstr(" (chunk index \0");
+				putuint(i);
+				putzstr(") at \0");
 				putsrc(ctx.src, ctx.node.src_beg@u64, ctx.node.src_end@u64, putcol.red_underline);
 				err_end();
 			}

@@ -13,8 +13,8 @@ irval_dump_to_invalid : func(w : bwriter mut?, v : irval mut? ->)
 
 irval_dump_to_undef : func(w : bwriter mut?, v : irval mut? ->)
 {
-	bwrite_zstr(w, [irsz_names # ([irval_undef_get_sz(v)]@s64)]);
 	bwrite_zstr(w, "undef\0");
+	bwrite_uint(w, irval_undef_get_bytes_size(v));
 };
 
 irval_dump_to_imm : func(w : bwriter mut?, v : irval mut? ->)

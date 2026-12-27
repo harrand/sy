@@ -987,7 +987,7 @@ irinst_lower_x64_store : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst 
 irinst_lower_x64_ret : func(fn : irfunc mut?, blk : irblk mut?, inst : irinst mut? ->)
 {
 	i : u64 mut;
-	count ::= ir_ret_get_vals_count(inst);
+	count ::= ir_ret_get_vals_count(inst)@u64;
 	begin ::= ir_ret_get_vals(inst);
 	output_registers_begin ::= abi_output_registers_begin_x64(fn.abi);
 	output_registers_count ::= abi_output_registers_count_x64(fn.abi);
