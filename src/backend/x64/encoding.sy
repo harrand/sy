@@ -306,8 +306,7 @@ x64enc_pre_encode_plus_n : func(enc : x64enc_table_entry mut?, operands : x64val
 	}
 
 	// note: if in theory we encounter a plus_n instruction encoding with no rm operands, then the mod and rm bits are unset. but i dont really know what we would do in that scenario anyway? so currently we just assume there is always an rm operand and x64_enc_pre_encode_handle_rm sets the rm and mod bits above
-	base : x64enc_opmode := x64enc_opmode.plus_0;
-	modrm_set_reg([modrm_out], (enc.ext@s64 - base@s64)@u8);
+	modrm_set_reg([modrm_out], enc.ext@u8 - x64enc_opmode.plus_0@u8);
 };
 
 x64enc_pre_encode : func(enc : x64enc_table_entry mut?, operands : x64val mut?, operands_count : u64, modrm_out : u8 mut? mut?, sib_out : u8 mut? mut? ->)
@@ -324,7 +323,7 @@ x64enc_pre_encode : func(enc : x64enc_table_entry mut?, operands : x64val mut?, 
 	{
 		x64enc_pre_encode_reg(enc, operands, operands_count, modrm_out, sib_out);
 	}
-	if(enc.ext@s64 >= x64enc_opmode.plus_0@s64)
+	if(enc.ext@u8 >= x64enc_opmode.plus_0@u8)
 	{
 		x64enc_pre_encode_plus_n(enc, operands, operands_count, modrm_out, sib_out);
 	}
@@ -363,7 +362,7 @@ x64inst_encode_to : func(w : bwriter mut?, inst : x64inst mut?, fn : x64func mut
 		curprefix ::= [enc.legacy_prefixes # i];
 		if(curprefix != zero)
 		{
-			bwrite8(w, curprefix@s64@u8);
+			bwrite8(w, curprefix@u8);
 		}
 	}
 	count ::= x64inst_operands_count(inst);
@@ -386,7 +385,7 @@ x64inst_encode_to : func(w : bwriter mut?, inst : x64inst mut?, fn : x64func mut
 	}
 	if(enc.rex_prefix != zero)
 	{
-		bwrite8(w, enc.rex_prefix@s64);
+		bwrite8(w, enc.rex_prefix@u8);
 	}
 	// then the opcode
 	if(enc.opcode@s64 > 0xff)

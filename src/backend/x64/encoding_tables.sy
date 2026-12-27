@@ -1,4 +1,4 @@
-x64enc_legacy_prefix : enum
+x64enc_legacy_prefix : enum(u8)
 {
 	// group 1
 	.lock := 0xf0;
@@ -18,7 +18,7 @@ x64enc_legacy_prefix : enum
 	.address_size_override := 0x67;
 };
 
-x64enc_rex_prefix : enum
+x64enc_rex_prefix : enum(u8)
 {
 	.rex   := 0b01000000;
 	.rex_w := 0b01001000;// 0: operand size determined by CS.D; 1: 64-bit operand size
@@ -29,7 +29,7 @@ x64enc_rex_prefix : enum
 	.all := 0b01001111;// REX WRXB, all high
 };
 
-x64enc_opmode : enum
+x64enc_opmode : enum(u8)
 {
 	.none     := 0; // no special opcode behaviour. trivial instruction.
 	.reg      := 1; // /r
@@ -45,10 +45,10 @@ x64enc_opmode : enum
 	// 3 => /1
 	// 4 => /2
 	// etc...
-	.invalid_sentinel := 69420;
+	.invalid_sentinel := 0xff;
 };
 
-x64enc_operand_type : enum
+x64enc_operand_type : enum(u8)
 {
 	.r8 := 1;
 	.r16 := 2;
@@ -80,7 +80,7 @@ x64enc_operand_type : enum
 	.moffs64 := 28;
 };
 
-x64enc_clobber : enum
+x64enc_clobber : enum(u8)
 {
 	.op0 := 1;
 	.op1 := 2;
