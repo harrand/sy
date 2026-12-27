@@ -111,9 +111,13 @@ dump_metrics : func(->)
 	{
 		total_irglob_size : u64 mut := 0;
 		total_x64glob_size : u64 mut := 0;
+		total_optimised_away_func_count : u64 mut := 0;
 		for(i = 0; i < prog.global_scope.funcs_count; i = i + 1)
 		{
-			dump_metrics_for(prog.global_scope.funcs # i, ref total_stmt_count, ref total_irinst_count, ref total_x64inst_count);
+			if(dump_metrics_for(prog.global_scope.funcs # i, ref total_stmt_count, ref total_irinst_count, ref total_x64inst_count))
+			{
+				total_optimised_away_func_count = total_optimised_away_func_count + 1;
+			}
 		}
 		for(i = 0; i < irapi.prog.globs_count; i = i + 1)
 		{
@@ -123,6 +127,8 @@ dump_metrics : func(->)
 		{
 			total_x64glob_size = total_x64glob_size + (x64api.prog.globs # i).size;
 		}
+	
+		final_func_count ::= prog.global_scope.funcs_count - total_optimised_away_func_count;
 
 		colour_green_underline();
 		putzstr("total\0");
@@ -134,24 +140,30 @@ dump_metrics : func(->)
 		putzstr("\n\tglobal count: \0");
 		putuint(prog.global_scope.vars_count);
 		putzstr("\n\tfunction count: \0");
-		putuint(prog.global_scope.funcs_count);
+		putuint(final_func_count);
+		if(total_optimised_away_func_count > 0)
+		{
+			putzstr(" (excl. \0");
+			putuint(total_optimised_away_func_count);
+			putzstr(" optimised away)\0");
+		}
 		putzstr("\n\tassembly count: \0");
 		putuint(prog.global_scope.asms_count);
 		putzstr("\n\tstmt count: \0");
 		putuint(total_stmt_count);
-		if(prog.global_scope.funcs_count > 1)
+		if(final_func_count > 0)
 		{
 			putzstr(" (\0");
-			putuint(total_stmt_count / prog.global_scope.funcs_count);
+			putuint(total_stmt_count / final_func_count);
 			putzstr(" avg per func)\0");
 		}
 
 		putzstr("\n\tirinst count: \0");
 		putuint(total_irinst_count);
-		if(prog.global_scope.funcs_count > 1)
+		if(final_func_count > 1)
 		{
 			putzstr(" (\0");
-			putuint(total_irinst_count / prog.global_scope.funcs_count);
+			putuint(total_irinst_count / final_func_count);
 			putzstr(" avg per func)\0");
 		}
 
@@ -169,10 +181,10 @@ dump_metrics : func(->)
 
 		putzstr("\n\tx64inst count: \0");
 		putuint(total_x64inst_count);
-		if(prog.global_scope.funcs_count > 1)
+		if(final_func_count > 1)
 		{
 			putzstr(" (\0");
-			putuint(total_x64inst_count / prog.global_scope.funcs_count);
+			putuint(total_x64inst_count / final_func_count);
 			putzstr(" avg per func)\0");
 		}
 
@@ -191,7 +203,7 @@ dump_metrics : func(->)
 	}
 };
 
-dump_metrics_for : func(fn : function_t mut?, out_stmt_count : u64 mut?, out_irinst_count : u64 mut?, out_x64inst_count : u64 mut? ->)
+dump_metrics_for : func(fn : function_t mut?, out_stmt_count : u64 mut?, out_irinst_count : u64 mut?, out_x64inst_count : u64 mut? -> bool)
 {
 	colour_green_underline();
 	putchars([ast_decl_get_name(fn.node)], [ast_decl_get_name_len(fn.node)]);
@@ -260,6 +272,7 @@ dump_metrics_for : func(fn : function_t mut?, out_stmt_count : u64 mut?, out_iri
 		}
 	}
 	putchar('\n');
+	return is_optimised_away;
 };
 
 compile_timings_t : struct
