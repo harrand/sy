@@ -3,10 +3,8 @@ is_pow2 : func(n : u64 -> bool)
 	return (n > 0) && ((n & (n - 1)) == 0);
 };
 
-log2 : asm(_ : u64 weak, rdx : clobber -> rax : u64 weak)
+log2 : asm(_ : u64 weak -> rax : u64 weak)
 {
 	lzcnt rax, $0
-	mov rdx, imm32 63
-	sub rdx, rax
-	mov rax, rdx
+	xor rax, imm32 63
 };
