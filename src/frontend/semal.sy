@@ -170,9 +170,9 @@ semal : func(->)
 {
 	populate_structures();
 	populate_function_declarations();
+	populate_assemblies();
 	populate_globals();
 	populate_function_definitions();
-	populate_assemblies();
 };
 
 semal_func_collect_locals_usrdata : struct
