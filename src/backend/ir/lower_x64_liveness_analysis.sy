@@ -300,16 +300,8 @@ irfunc_liveness_analysis_x64 : func(state : lower_x64_register_allocation_state 
 		{
 			if(x64val_list_contains(inst_defs, cur_live.data # i))
 			{
-				// remove it from cur_live.data
-				// we just decrement the count and memcopy_backwards by 1 element around the index
-				if(i < (cur_live.count - 1))
-				{
-					memcopy(cur_live.data # i, cur_live.data # (i + 1), sizeof typeof([cur_live.data]) * (cur_live.count - i - 1));
-				}
-				if(i > 0)
-				{
-					i = i - 1;
-				}
+				// replace it with the last element and decrement the count
+				[cur_live.data # i] = [cur_live.data # (cur_live.count - 1)];
 				cur_live.count = (cur_live.count - 1);
 			}
 		}
