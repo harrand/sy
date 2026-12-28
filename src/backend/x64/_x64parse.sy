@@ -384,7 +384,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 			{
 				for(i = cursor + 1; i < code_len; i = i + 1)
 				{
-					if(!parseutil_is_digit([code # i]))
+					if(!parseutil_is_digit([code # i]) || (i == (code_len - 1)))
 					{
 						parseutil_parse_number(code # cursor, i - (cursor), ref number);
 						// immediate
@@ -406,6 +406,10 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 							curop_disp_is_negative = false;
 						}
 						cursor = i;
+						if(i >= (code_len - 1))
+						{
+							cursor = code_len;
+						}
 						i = code_len;
 					}
 				}
