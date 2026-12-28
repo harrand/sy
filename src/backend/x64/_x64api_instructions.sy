@@ -158,6 +158,24 @@ x64_not : func(op : x64val mut? ->)
 	x64_add_instruction(ref inst);
 };
 
+x64_bsr : func(dst : x64val mut?, src : x64val mut? ->)
+{
+	inst : x64inst mut := zero;
+	inst.tag = x64inst_tag.bsr;
+	x64inst_add_operand(ref inst, dst);
+	x64inst_add_operand(ref inst, src);
+	x64_add_instruction(ref inst);
+};
+
+x64_lzcnt : func(dst : x64val mut?, src : x64val mut? ->)
+{
+	inst : x64inst mut := zero;
+	inst.tag = x64inst_tag.lzcnt;
+	x64inst_add_operand(ref inst, dst);
+	x64inst_add_operand(ref inst, src);
+	x64_add_instruction(ref inst);
+};
+
 x64_lea : func(dst : x64val mut?, src : x64val mut? ->)
 {
 	inst : x64inst mut := zero;
