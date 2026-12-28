@@ -417,7 +417,7 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 				// its an input!
 				for(i = cursor + 1; i < code_len; i = i + 1)
 				{
-					if(!parseutil_is_digit([code # i]))
+					if(!parseutil_is_digit([code # i]) || (i == (code_len - 1)))
 					{
 						parseutil_parse_number(code # (cursor + 1), i - (cursor + 1), ref number);
 						// input N
@@ -437,6 +437,10 @@ x64_parse_asm : func(code : u8?, code_len : u64, inputs : x64val mut?, inputs_co
 						}
 						curop = [inputs # (number.i)];
 						cursor = i;
+						if(i >= (code_len - 1))
+						{
+							cursor = code_len;
+						}
 						i = code_len;
 					}
 				}
