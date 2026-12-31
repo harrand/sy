@@ -1,18 +1,3 @@
-alignment_padding_req : func(input :  u64, align : u64 -> u64)
-{
-	return (-input) & (align - 1);
-};
-
-align_up : func(input : u64, align : u64 -> u64)
-{
-	return input + alignment_padding_req(input, align);
-};
-
-align_up_pagesize : func(input : u64 -> u64)
-{
-	return align_up(input, 0x1000);
-};
-
 elf_data : struct
 {
 	base_vaddr : u64;

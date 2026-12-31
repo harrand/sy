@@ -1,3 +1,32 @@
+alignment_padding_req : func(input :  u64, align : u64 -> u64)
+{
+	return (-input) & (align - 1);
+};
+
+align_up : func(input : u64, align : u64 -> u64)
+{
+	return input + alignment_padding_req(input, align);
+};
+
+align_down : func(input : u64, align : u64 -> u64)
+{
+	if(align > input)
+	{
+		return 0;
+	}
+	return align_up(input - align, align);
+};
+
+align_up_pagesize : func(input : u64 -> u64)
+{
+	return align_up(input, 0x1000);
+};
+
+align_down_pagesize : func(input : u64 -> u64)
+{
+	return align_down(input, 0x1000);
+};
+
 memcopy : func(dst : u8 mut? weak, src : u8? weak, len : u64 ->)
 {
 	prepad : u64 mut := -(dst@u64) & 15;

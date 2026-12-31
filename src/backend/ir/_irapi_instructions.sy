@@ -243,7 +243,7 @@ ir_jmpif : func(cond : irval mut?, blkidx_true : u64, blkidx_false : u64 ->)
 	if(cond.tag == irval_tag.imm)
 	{
 		// just check it now
-		if([irval_imm_get_integer(cond)] == 0)
+		if([irval_imm_get_integer(cond)]@bool)
 		{
 			ir_jmp(blkidx_true);
 		}
