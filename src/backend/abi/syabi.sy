@@ -451,14 +451,7 @@ abi_serialise_val_to_syabi_aggregate : func(w : bwriter mut?, v : val mut?, ctx 
 			bwrite8(w, zero);
 		}
 		// write the chunk
-		if((chunks # i).tag == abi_chunk_tag.padding)
-		{
-			for(j = 0; j < (chunks # i).sz; j = j + 1)
-			{
-				bwrite8(w, zero);
-			}
-		}
-		else
+		if((chunks # i).tag != abi_chunk_tag.padding)
 		{
 			abi_serialise_val_to_syabi(w, members # i, ctx, relocs);
 		}
